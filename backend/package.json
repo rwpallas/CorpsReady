@@ -1,0 +1,13 @@
+{
+  "name": "corpsready-wearable-connector",
+  "version": "1.0.0",
+  "description": "Lightweight OPSEC-safe OAuth2 wearable connector & biometric normalizer for CorpsReady iOS (WHOOP, Garmin, Oura, Strava, COROS)",
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "test": "node --experimental-strip-types --test tests/corpsready.test.ts"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  }
+}

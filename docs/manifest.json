@@ -1,0 +1,10 @@
+{
+  "name": "CorpsReady — USMC Total Fitness",
+  "short_name": "CorpsReady",
+  "description": "Offline-first USMC biometric readiness, BCP, macronutrients, tailored plans, and 4-domain MCTF wellness app.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0d0c",
+  "theme_color": "#0b0d0c",
+  "orientation": "portrait"
+}

@@ -1,0 +1,141 @@
+import http from "node:http";
+import { URL } from "node:url";
+import {
+  WEARABLE_PROVIDERS,
+  buildOAuthAuthorizeRequest,
+  normalizeWearablePayload,
+  type ProviderSlug,
+} from "./providers/registry.ts";
+import { evaluateReadiness, evaluateUSMCBCP, aggregateRolling7DayActivity, synthesizeIndividualizedPlan } from "./analytics/readiness.ts";
+
+const PORT = Number(process.env.PORT ?? 8787);
+const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL ?? `http://localhost:${PORT}`;
+
+function sendJson(res: http.ServerResponse, status: number, body: unknown) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "X-OPSEC-GPS-Policy": "stripped",
+  });
+  res.end(JSON.stringify(body, null, 2));
+}
+
+async function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  if (chunks.length === 0) return {};
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf-8")) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+export function createServer() {
+  return http.createServer(async (req, res) => {
+    const url = new URL(req.url ?? "/", PUBLIC_BASE_URL);
+    const path = url.pathname;
+
+    if (req.method === "GET" && path === "/health") {
+      return sendJson(res, 200, {
+        service: "corpsready-wearable-connector",
+        status: "ok",
+        opsecPolicy: "gps_stripped_by_default",
+        providers: Object.keys(WEARABLE_PROVIDERS),
+      });
+    }
+
+    // List supported COTS wearables and their OPSEC transport profiles
+    if (req.method === "GET" && path === "/api/v1/wearables") {
+      return sendJson(res, 200, {
+        providers: Object.values(WEARABLE_PROVIDERS),
+      });
+    }
+
+    // Step 1 of OAuth2 PKCE flow: return provider authorize URL for iOS ASWebAuthenticationSession
+    const authMatch = path.match(/^\/api\/v1\/oauth\/([a-z]+)\/authorize$/);
+    if (req.method === "GET" && authMatch) {
+      const slug = authMatch[1] as ProviderSlug;
+      if (!(slug in WEARABLE_PROVIDERS)) {
+        return sendJson(res, 404, { error: `Unknown wearable provider: ${slug}` });
+      }
+      return sendJson(res, 200, buildOAuthAuthorizeRequest(slug, PUBLIC_BASE_URL));
+    }
+
+    // Sync & normalize wearable payload while guaranteeing GPS/location stripping
+    const syncMatch = path.match(/^\/api\/v1\/wearables\/([a-z]+)\/sync$/);
+    if (req.method === "POST" && syncMatch) {
+      const slug = syncMatch[1] as ProviderSlug;
+      if (!(slug in WEARABLE_PROVIDERS)) {
+        return sendJson(res, 404, { error: `Unknown wearable provider: ${slug}` });
+      }
+      const rawBody = await readJsonBody(req);
+      const normalized = normalizeWearablePayload(slug, rawBody);
+      return sendJson(res, 200, normalized);
+    }
+
+    // Evaluate USMC BCP + Real-Time Biometric Readiness
+    if (req.method === "POST" && path === "/api/v1/analytics/readiness") {
+      const body = await readJsonBody(req) as any;
+      const readiness = evaluateReadiness({
+        hrvMs: Number(body.hrvMs ?? 72),
+        baselineHrvMs: Number(body.baselineHrvMs ?? 68),
+        restingHeartRateBpm: Number(body.restingHeartRateBpm ?? 51),
+        baselineRhrBpm: Number(body.baselineRhrBpm ?? 52),
+        sleepHours: Number(body.sleepHours ?? 7.5),
+        restorativeSleepPercent: Number(body.restorativeSleepPercent ?? 40),
+        acuteStrain: Number(body.acuteStrain ?? 14.0),
+        chronicStrain: Number(body.chronicStrain ?? 12.2),
+      });
+      return sendJson(res, 200, readiness);
+    }
+
+    if (req.method === "POST" && path === "/api/v1/usmc/bcp") {
+      const body = await readJsonBody(req) as any;
+      const result = evaluateUSMCBCP({
+        age: Number(body.age ?? 25),
+        sex: body.sex === "female" ? "female" : "male",
+        heightInches: Number(body.heightInches ?? 70),
+        weightLbs: Number(body.weightLbs ?? 185),
+        bodyFatPercent: body.bodyFatPercent !== undefined ? Number(body.bodyFatPercent) : undefined,
+        pftScore: Number(body.pftScore ?? 275),
+        cftScore: Number(body.cftScore ?? 280),
+      });
+      return sendJson(res, 200, result);
+    }
+
+    if (req.method === "POST" && path === "/api/v1/analytics/activity-7d") {
+      const body = await readJsonBody(req) as any;
+      const sessions = Array.isArray(body.sessions) ? body.sessions : [];
+      const refDate = body.referenceDateISO ? new Date(String(body.referenceDateISO)) : new Date();
+      return sendJson(res, 200, aggregateRolling7DayActivity(sessions, refDate));
+    }
+
+    if (req.method === "POST" && path === "/api/v1/plans/generate") {
+      const body = await readJsonBody(req) as any;
+      return sendJson(
+        res,
+        200,
+        synthesizeIndividualizedPlan({
+          goal: String(body.goal ?? "ultra50K"),
+          customGoalTitle: body.customGoalTitle ? String(body.customGoalTitle) : undefined,
+          maxSessionMinutes: Number(body.maxSessionMinutes ?? 60),
+          allowWeekendLongSession: body.allowWeekendLongSession !== false,
+          restDaysPerWeek: Number(body.restDaysPerWeek ?? 1),
+          includeFullMobilityDay: body.includeFullMobilityDay !== false,
+          readinessScore: Number(body.readinessScore ?? 82),
+        })
+      );
+    }
+
+    return sendJson(res, 404, { error: "Endpoint not found" });
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const server = createServer();
+  server.listen(PORT, () => {
+    console.log(`CorpsReady OAuth2 Wearable Connector listening on ${PUBLIC_BASE_URL}`);
+  });
+}

@@ -1,0 +1,191 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { stripSensitiveLocationData, containsLocationKeys } from "../src/opsec/sanitizer.ts";
+import { buildOAuthAuthorizeRequest, normalizeWearablePayload } from "../src/providers/registry.ts";
+import { evaluateReadiness, evaluateUSMCBCP } from "../src/analytics/readiness.ts";
+
+test("OPSEC sanitizer recursively removes GPS coordinates, polylines, and unit identifiers", () => {
+  const rawStravaWorkout = {
+    name: "Camp Pendleton 15-Mile Pack Hike",
+    distance: 24140,
+    moving_time: 12900,
+    average_heartrate: 152,
+    start_latlng: [33.3046, -117.3506],
+    end_latlng: [33.3102, -117.3499],
+    map: {
+      id: "a123",
+      summary_polyline: "abcd_encoded_base_route_xyz",
+    },
+    meta: {
+      unit_uic: "M12345",
+      base_name: "MCB Camp Pendleton",
+      elevation_gain_m: 620,
+    },
+  };
+
+  const sanitized = stripSensitiveLocationData(rawStravaWorkout);
+  assert.equal(containsLocationKeys(sanitized), false);
+  assert.equal(sanitized.name, "Camp Pendleton 15-Mile Pack Hike");
+  assert.equal(sanitized.meta.elevation_gain_m, 620);
+  assert.equal("start_latlng" in sanitized, false);
+  assert.equal("map" in sanitized, false);
+  assert.equal("unit_uic" in sanitized.meta, false);
+});
+
+test("OAuth2 PKCE request builder supports WHOOP, Garmin, Oura, Strava, and COROS", () => {
+  const providers = ["whoop", "garmin", "oura", "strava", "coros"] as const;
+  for (const slug of providers) {
+    const req = buildOAuthAuthorizeRequest(slug, "https://api.corpsready.mil.example");
+    assert.equal(req.provider, slug);
+    assert.equal(req.pkceChallengeMethod, "S256");
+    assert.ok(req.authorizeUrl.includes("code_challenge="));
+    assert.ok(req.authorizeUrl.includes("code_challenge_method=S256"));
+  }
+});
+
+test("Wearable normalizer marks opsecGPSStripped and normalizes Strava telemetry", () => {
+  const normalized = normalizeWearablePayload("strava", {
+    name: "3-Mile PFT Run",
+    distance: 4828,
+    moving_time: 1140,
+    average_heartrate: 176,
+    calories: 395,
+    start_latlng: [34.75, -77.43],
+    summary_polyline: "secret_route",
+  });
+
+  assert.equal(normalized.opsecGPSStripped, true);
+  assert.equal(normalized.recentWorkouts[0].distanceMiles, 3.0);
+  assert.equal(normalized.recentWorkouts[0].durationMinutes, 19);
+  assert.equal(containsLocationKeys(normalized), false);
+});
+
+test("USMC BCP evaluator applies height-weight table, +1% 250+ bonus, and 285+ exemption", () => {
+  // Within weight standard: 70" male max is 192 lbs
+  const within = evaluateUSMCBCP({
+    age: 24,
+    sex: "male",
+    heightInches: 70,
+    weightLbs: 185,
+    pftScore: 260,
+    cftScore: 270,
+  });
+  assert.equal(within.status, "WITHIN_STANDARDS");
+  assert.equal(within.maxWeightLbs, 192);
+  assert.equal(within.maxBodyFatPercent, 19); // 18% base + 1% bonus for 250+ PFT & CFT
+
+  // Over max weight, but 285+ on BOTH PFT and CFT -> Exempt
+  const exempt = evaluateUSMCBCP({
+    age: 27,
+    sex: "male",
+    heightInches: 70,
+    weightLbs: 204,
+    pftScore: 288,
+    cftScore: 292,
+  });
+  assert.equal(exempt.status, "EXEMPT_285");
+
+  // Over max weight and body fat exceeds cap -> Tape/BCP check required
+  const tape = evaluateUSMCBCP({
+    age: 27,
+    sex: "male",
+    heightInches: 70,
+    weightLbs: 204,
+    bodyFatPercent: 22,
+    pftScore: 240,
+    cftScore: 245,
+  });
+  assert.equal(tape.status, "TAPE_REQUIRED");
+});
+
+test("Readiness engine distinguishes Peak Output vs. Auto-Deload fatigued state", () => {
+  const peak = evaluateReadiness({
+    hrvMs: 82,
+    baselineHrvMs: 70,
+    restingHeartRateBpm: 48,
+    baselineRhrBpm: 51,
+    sleepHours: 8.1,
+    restorativeSleepPercent: 44,
+    acuteStrain: 13.0,
+    chronicStrain: 12.0,
+  });
+  assert.equal(peak.band, "PEAK_OUTPUT");
+  assert.ok(peak.score >= 85);
+
+  const fatigued = evaluateReadiness({
+    hrvMs: 46,
+    baselineHrvMs: 72,
+    restingHeartRateBpm: 59,
+    baselineRhrBpm: 51,
+    sleepHours: 4.5,
+    restorativeSleepPercent: 22,
+    acuteStrain: 19.5,
+    chronicStrain: 11.5,
+  });
+  assert.equal(fatigued.band, "DELOAD_RECOVER");
+  assert.ok(fatigued.score < 55);
+  assert.ok(fatigued.acwr > 1.5);
+});
+
+test("Rolling 7-day physical activity excludes sessions older than 7 days and breaks down by modality", async () => {
+  const { aggregateRolling7DayActivity } = await import("../src/analytics/readiness.ts");
+  const ref = new Date("2026-12-11T18:00:00Z");
+
+  const result = aggregateRolling7DayActivity(
+    [
+      // Outside rolling 7-day window (10 days ago) — must be excluded
+      { dateISO: "2026-12-01T10:00:00Z", modality: "running", durationMinutes: 90, activeCalories: 900, distanceMiles: 10 },
+      // Inside rolling 7-day window
+      { dateISO: "2026-12-06T09:00:00Z", modality: "weightlifting", durationMinutes: 60, activeCalories: 420 },
+      { dateISO: "2026-12-07T09:00:00Z", modality: "running", durationMinutes: 40, activeCalories: 480, distanceMiles: 4.8 },
+      { dateISO: "2026-12-08T12:00:00Z", modality: "swimming", durationMinutes: 45, activeCalories: 460, distanceMiles: 1.2 },
+      { dateISO: "2026-12-09T07:30:00Z", modality: "rowing", durationMinutes: 30, activeCalories: 350, distanceMiles: 3.1 },
+      { dateISO: "2026-12-10T17:00:00Z", modality: "yoga", durationMinutes: 35, activeCalories: 140 },
+      { dateISO: "2026-12-11T06:00:00Z", modality: "running", durationMinutes: 30, activeCalories: 360, distanceMiles: 3.5 },
+    ],
+    ref
+  );
+
+  assert.equal(result.totalSessions, 6);
+  assert.equal(result.totalMinutes, 240);
+  assert.equal(result.activeDaysCount, 6);
+  assert.equal(result.byModality[0].modality, "running");
+  assert.equal(result.byModality[0].totalMinutes, 70);
+  assert.equal(result.byModality[0].sessionCount, 2);
+  assert.equal(result.byModality[0].totalDistanceMiles, 8.3);
+  assert.ok(result.byModality.some((m) => m.modality === "swimming" && m.totalMinutes === 45));
+  assert.ok(result.byModality.some((m) => m.modality === "rowing" && m.totalMinutes === 30));
+  assert.ok(result.byModality.some((m) => m.modality === "weightlifting" && m.totalMinutes === 60));
+  assert.ok(result.byModality.some((m) => m.modality === "yoga" && m.totalMinutes === 35));
+});
+
+test("Individualized planner supports 50K Ultramarathon and enforces 60m time cap, 1 rest day, and full mobility day", async () => {
+  const { synthesizeIndividualizedPlan } = await import("../src/analytics/readiness.ts");
+
+  const strictPlan = synthesizeIndividualizedPlan({
+    goal: "ultra50K",
+    maxSessionMinutes: 60,
+    allowWeekendLongSession: false,
+    restDaysPerWeek: 1,
+    includeFullMobilityDay: true,
+    readinessScore: 84,
+  });
+
+  assert.equal(strictPlan.schedule.length, 7);
+  assert.equal(strictPlan.restDaysCount, 1);
+  assert.equal(strictPlan.hasFullMobilityDay, true);
+  assert.ok(strictPlan.schedule.every((d) => d.durationMinutes <= 60));
+
+  const weekendLongPlan = synthesizeIndividualizedPlan({
+    goal: "ultra50K",
+    maxSessionMinutes: 60,
+    allowWeekendLongSession: true,
+    restDaysPerWeek: 1,
+    includeFullMobilityDay: true,
+    readinessScore: 84,
+  });
+  const sat = weekendLongPlan.schedule.find((d) => d.day === "SAT");
+  assert.ok(sat && sat.durationMinutes > 60);
+});
+
+

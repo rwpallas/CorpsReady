@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CorpsReady" />
+  <meta name="theme-color" content="#0b0d0c" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>CorpsReady — USMC Total Fitness &amp; Biometric Readiness Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #0b0d0c;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      color: #f2f4f2;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .tac-surface { background-color: #151917; border: 1px solid #28302b; }
+    .tac-elevated { background-color: #1c221f; border: 1px solid #303a34; }
+    .tac-scarlet { color: #e0485a; }
+    .bg-tac-scarlet { background-color: #a6192e; }
+    .bg-tac-scarlet:hover { background-color: #bd2038; }
+    .tac-gold { color: #d6b244; }
+    .bg-tac-gold { background-color: #c9a227; }
+    .tac-olive { color: #87a35a; }
+    .bg-tac-olive { background-color: #556b2f; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: #c9a227; }
+    .tab-active { color: #d6b244; border-top: 2px solid #c9a227; background: rgba(201, 162, 39, 0.08); }
+    .tab-inactive { color: #8c9690; border-top: 2px solid transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .breath-pulse { animation: pulseRing 4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#a6192e] selection:text-white">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5">
+    <!-- Top Prototype Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-[#252c28]">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#a6192e] flex items-center justify-center border border-[#d6b244]/50 shadow-lg">
+          <svg class="w-5 h-5 text-[#f7e7b4]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-wide text-[#f2f4f2]">CORPSREADY</h1>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[#242e1b] text-[#9ec16a] border border-[#3e522d] font-mono">iOS 17+ / watchOS</span>
+          </div>
+          <p class="text-xs text-[#9ca69f]">USMC Biometric Readiness, Tailored Plans, Macros &amp; Total Fitness Prototype</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span id="headerOpsecBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1a2219] border border-[#3c5234] text-[#8ec97a] font-mono">
+          <span class="w-2 h-2 rounded-full bg-[#4caf7d]"></span>
+          OPSEC: GPS STRIPPED
+        </span>
+        <span id="headerModeBadge" class="px-2.5 py-1 rounded-full bg-[#1a1f1c] border border-[#2f3833] text-[#d6b244] font-mono">
+          HYBRID SYNC
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Layout: Interactive iOS App + Live Telemetry Simulator Side Panel on Desktop -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- iOS App Container -->
+      <div class="lg:col-span-7 xl:col-span-7 w-full max-w-xl mx-auto lg:max-w-none">
+        <div class="rounded-3xl bg-[#0e100f] border-2 border-[#2a312d] shadow-2xl overflow-hidden flex flex-col">
+          <!-- Simulated iOS Status Bar -->
+          <div class="px-5 pt-3 pb-2 bg-[#121513] border-b border-[#222824] flex items-center justify-between text-xs font-mono text-[#a3ada7]">
+            <span id="iosClock">0545 LCL</span>
+            <div class="flex items-center gap-2">
+              <span id="statusCallsign" class="text-[#d6b244] font-semibold">DEVIL DOG</span>
+              <span>•</span>
+              <span id="statusWearablesCount">3 SENSORS</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Screen Content -->
+          <main id="screenContent" class="p-4 sm:p-5 space-y-4 min-h-[480px] max-h-[560px] overflow-y-auto"></main>
+
+          <!-- Bottom iOS Tab Bar -->
+          <nav class="grid grid-cols-6 bg-[#121513] border-t border-[#262d29] text-xs select-none" aria-label="Primary Tabs">
+            <button data-tab="readiness" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+              <span class="text-[11px] font-medium">Ready</span>
+            </button>
+            <button data-tab="fuel" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2.5 1.5-4.5 3-6 0 2 1 3 2 3 .5-2 0-4 0-6z"/></svg>
+              <span class="text-[11px] font-medium">Macros</span>
+            </button>
+            <button data-tab="plans" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              <span class="text-[11px] font-medium">Plans</span>
+            </button>
+            <button data-tab="wearables" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6l1 3h-8l1-3zm0 18h6l1-3h-8l1 3zM7 6h10a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>
+              <span class="text-[11px] font-medium">Devices</span>
+            </button>
+            <button data-tab="mctf" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
+              <span class="text-[11px] font-medium">MCTF</span>
+            </button>
+            <button data-tab="profile" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span class="text-[11px] font-medium">Profile</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right Panel: Live Wearable Telemetry & Scenario Simulator -->
+      <aside class="lg:col-span-5 xl:col-span-5 space-y-4">
+        <div class="tac-surface rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-[#d6b244]">Live Wearable Telemetry Simulator</h2>
+              <p class="text-xs text-[#9ca69f]">Adjust biometric inputs to test real-time readiness, plan auto-deload, and dynamic macros.</p>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-[#232b26] text-[#9ca69f]">LIVE</span>
+          </div>
+
+          <!-- Scenario Presets -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="applyScenario('peak')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#1d2a21] hover:bg-[#24382b] text-[#6ce09e] border border-[#2f4b37] transition">
+              Peak Garrison
+            </button>
+            <button onclick="applyScenario('ruck')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#2b2518] hover:bg-[#3a311e] text-[#f0be67] border border-[#4f4124] transition">
+              Post 15-Mi Ruck
+            </button>
+            <button onclick="applyScenario('field')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#2e1a1d] hover:bg-[#412227] text-[#f07683] border border-[#562930] transition">
+              Field Sleep Debt
+            </button>
+          </div>
+
+          <!-- Live Sliders -->
+          <div class="space-y-3 pt-1">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-[#b8c2bc]">HRV (SDNN / rMSSD)</span>
+                <span id="simHrvVal" class="font-mono tabular text-[#f2f4f2] font-semibold">76 ms</span>
+              </div>
+              <input id="simHrv" type="range" min="32" max="115" value="76" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-[#b8c2bc]">Resting Heart Rate</span>
+                <span id="simRhrVal" class="font-mono tabular text-[#f2f4f2] font-semibold">50 bpm</span>
+              </div>
+              <input id="simRhr" type="range" min="40" max="76" value="50" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-[#b8c2bc]">Last Night Sleep</span>
+                <span id="simSleepVal" class="font-mono tabular text-[#f2f4f2] font-semibold">7.6 hrs</span>
+              </div>
+              <input id="simSleep" type="range" min="3.0" max="9.5" step="0.1" value="7.6" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-[#b8c2bc]">Wearable Strain (0–21)</span>
+                <span id="simStrainVal" class="font-mono tabular text-[#f2f4f2] font-semibold">14.2</span>
+              </div>
+              <input id="simStrain" type="range" min="4.0" max="20.8" step="0.2" value="14.2" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-[#b8c2bc]">Active Calories Burned</span>
+                <span id="simCalVal" class="font-mono tabular text-[#f2f4f2] font-semibold">920 kcal</span>
+              </div>
+              <input id="simCal" type="range" min="250" max="2400" step="20" value="920" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Apple Watch Companion Glance -->
+        <div class="tac-surface rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#87a35a]">Apple Watch Companion Glance</h3>
+            <span class="text-xs font-mono text-[#9ca69f]">watchOS 10+ • Offline</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-40 shrink-0 rounded-[26px] bg-[#0a0c0b] border-2 border-[#39423d] p-3 text-center space-y-2 shadow-inner">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[#d6b244] font-bold">CR</span>
+                <span id="watchReadyPill" class="text-[#4caf7d] font-bold">86%</span>
+              </div>
+              <div class="rounded-lg bg-[#181d1a] py-1.5 px-2">
+                <div class="text-[11px] text-[#9ca69f]">RUCK LOAD</div>
+                <div class="flex items-center justify-center gap-2 mt-0.5">
+                  <button onclick="adjustWatchPack(-5)" class="w-5 h-5 rounded bg-[#27302a] text-xs font-bold">-</button>
+                  <span id="watchPackVal" class="font-mono text-sm font-bold text-[#f2f4f2]">55 lb</span>
+                  <button onclick="adjustWatchPack(5)" class="w-5 h-5 rounded bg-[#27302a] text-xs font-bold">+</button>
+                </div>
+              </div>
+              <button id="watchRuckBtn" onclick="toggleWatchRuck()" class="w-full py-1.5 rounded-full text-xs font-bold bg-[#556b2f] text-white transition">
+                START RUCK
+              </button>
+              <div class="text-[11px] font-mono text-[#7c8780]">GPS OFF • BLE HR</div>
+            </div>
+            <div class="text-xs text-[#b5bfb9] space-y-2 leading-relaxed">
+              <p><strong class="text-[#f2f4f2]">Austere / Field Ready:</strong> Logs rucks, PFT/CFT intervals, and HR zones locally without cellular service or GPS breadcrumbing.</p>
+              <p><strong class="text-[#f2f4f2]">Auto-Sync:</strong> Transfers encrypted workout summaries to iPhone via <code class="text-[#d6b244]">WatchConnectivity</code> &amp; HealthKit.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // ===== APPLICATION STATE =====
+    const MALE_MAX_WT = {58:132,59:136,60:141,61:145,62:150,63:155,64:160,65:165,66:170,67:175,68:181,69:186,70:192,71:197,72:203,73:208,74:214,75:220,76:226,77:232,78:238,79:244,80:250};
+    const FEMALE_MAX_WT = {58:120,59:124,60:128,61:132,62:137,63:141,64:146,65:150,66:155,67:160,68:165,69:170,70:175,71:180,72:185,73:190,74:195,75:201,76:206,77:212,78:217,79:223,80:228};
+
+    const MEAL_PRESETS = [
+      { name: "DFAC Grilled Chicken, Rice & Broccoli", cat: "Lunch / Chow", kcal: 640, p: 54, c: 72, f: 12 },
+      { name: "Chow Hall 4-Egg Omelet + Oatmeal", cat: "Breakfast", kcal: 690, p: 42, c: 64, f: 28 },
+      { name: "MRE Menu #1 (Chili w/ Beans, Full)", cat: "Field / Ration", kcal: 1250, p: 44, c: 165, f: 45 },
+      { name: "Ruck Fuel: Carb Gel + Electrolytes", cat: "Intra-Ruck", kcal: 220, p: 0, c: 54, f: 0 },
+      { name: "Post-PT Whey Isolate + Banana + PB", cat: "Recovery", kcal: 410, p: 36, c: 42, f: 11 },
+      { name: "Lean Steak, Sweet Potato & Greens", cat: "Dinner", kcal: 720, p: 58, c: 68, f: 22 }
+    ];
+
+    const GOALS = {
+      heavyHike15: {
+        name: "15-Mile Heavy Pack Hike (65 lb)",
+        weeks: 10,
+        nutritionFocus: "Sustained glycogen loading & sodium/electrolyte replacement (60g carbs/hr during rucks >90m).",
+        calAdj: 350, proteinPerLb: 1.0, fatShare: 0.24, sodiumBase: 3400,
+        sessions: (deload) => [
+          { day: "MON", title: "Posterior Chain & Core Armor", mins: 55, zone: "RPE 7–8", pack: null, modality: "Strength", rx: "Trap-Bar Deadlift 4x5, Bulgarian Split Squat 3x8/leg, Farmer Carries 4x50m, Plank 3x90s", fuel: "+40g post-lift protein & 60g carbs" },
+          { day: "TUE", title: "Zone 2 Aerobic Base Run", mins: 45, zone: "HR Zone 2", pack: null, modality: "Running", rx: "5 mi conversational pace; build aerobic floor while sparing joints", fuel: "Standard macros + 16 oz electrolytes" },
+          { day: "WED", title: "Mid-Week Fast Ruck", mins: 65, zone: "HR Zone 2–3", pack: deload ? 35 : 45, modality: "Rucking", rx: deload ? "4 mi @ 35 lb easy cadence (Auto-Deload)" : "6 mi @ 45 lb targeting 14:30/mi cadence — zero shuffle-running", fuel: "Pre-ruck 50g carbs + 750mg sodium" },
+          { day: "FRI", title: "Pull-Up Volume & Ankle Prep", mins: 40, zone: "Low CNS", pack: null, modality: "Strength", rx: "5x12 strict pull-ups, tibialis raises 3x20, soleus durability", fuel: "Omega-3s & high hydration" },
+          { day: "SAT", title: "Long Progressive Heavy Pack Hike", mins: deload ? 120 : 185, zone: "HR Zone 2–3", pack: deload ? 50 : 60, modality: "Rucking", weekendLong: true, rx: deload ? "8 mi @ 50 lb (Deload Volume)" : "12 mi @ 60 lb ILBE/FILBE; sock change & foot inspection at mile 6", fuel: "60g carbs/hr + 600mg sodium/hr; immediate post-hike meal" }
+        ]
+      },
+      pftPeak: {
+        name: "USMC PFT 285+ / 300 Peak",
+        weeks: 8,
+        nutritionFocus: "High-protein strength-to-weight power (1.0g/lb protein, targeted carbs around track intervals).",
+        calAdj: 100, proteinPerLb: 1.0, fatShare: 0.25, sodiumBase: 2600,
+        sessions: (deload) => [
+          { day: "MON", title: "Armstrong / Fighter Pull-Up Ladder", mins: 50, zone: "RPE 8", pack: null, rx: "5-set pull-up pyramid, weighted chin-ups 3x5, max-tension USMC plank 3x2:30", fuel: "Hit 1.0g/lb protein to protect pull-up strength" },
+          { day: "TUE", title: "3-Mile PFT Speed Intervals", mins: 45, zone: "HR Zone 4–5", pack: null, rx: deload ? "35 min Zone 2 easy flush (Auto-Deload)" : "6x800m @ 5 sec/mi faster than goal 3-mile pace (2 min rest)", fuel: "45g fast carbs 60m prior" },
+          { day: "THU", title: "Threshold Tempo Run + Core", mins: 45, zone: "HR Zone 4", pack: null, rx: "1 mi warmup, 2 mi @ PFT race pace, 1 mi cooldown + hollow-body holds", fuel: "Post-run protein + complex carbs" },
+          { day: "SAT", title: "Aerobic Over-Distance Run", mins: 55, zone: "HR Zone 2", pack: null, rx: "6 mi steady aerobic run to drive down 3-mile cardiac drift", fuel: "Balanced chow meal + 8h sleep focus" }
+        ]
+      },
+      cftPeak: {
+        name: "USMC CFT 300 Combat Readiness",
+        weeks: 8,
+        nutritionFocus: "Anaerobic glycogen stores + explosive upper-body endurance for 880 yd MTC, Ammo Cans & MUF.",
+        calAdj: 150, proteinPerLb: 1.0, fatShare: 0.25, sodiumBase: 2800,
+        sessions: (deload) => [
+          { day: "MON", title: "Ammo Can Press & Overhead Endurance", mins: 45, zone: "RPE 8", pack: null, rx: "30 lb ammo can press 4x40, push-press 4x6, face pulls 3x15", fuel: "Creatine monohydrate (OPSS NSF certified) + high protein" },
+          { day: "TUE", title: "880-Yard Movement to Contact Repeats", mins: 40, zone: "HR Zone 5", pack: null, rx: deload ? "30 min Zone 2 aerobic recovery" : "5x400m @ faster than 880-yd goal pace (2:30 rest)", fuel: "50g pre-session carbs" },
+          { day: "THU", title: "Maneuver Under Fire (MUF) Conditioning", mins: 50, zone: "HR Zone 4", pack: null, rx: "Shuttle sprints, low-crawl transitions, 40 yd buddy-drag sleds, 30 lb can carries", fuel: "Electrolytes + fast post-PT carbs" },
+          { day: "SAT", title: "Hybrid PFT/CFT Maintenance", mins: 50, zone: "HR Zone 2–3", pack: null, rx: "Pull-up 4x12 + 4 mi aerobic run + mobility", fuel: "Full recovery hydration" }
+        ]
+      },
+      marathon: {
+        name: "Marathon (26.2 mi) + PFT Retention",
+        weeks: 16,
+        nutritionFocus: "High-carbohydrate periodization (6–8 g/kg on long run days) while keeping pull-up strength sharp.",
+        calAdj: 420, proteinPerLb: 0.92, fatShare: 0.22, sodiumBase: 3200,
+        sessions: (deload) => [
+          { day: "MON", title: "Pull-Ups & Single-Leg Durability", mins: 45, zone: "RPE 7", pack: null, modality: "Strength", rx: "Strict Pull-Ups 4x12, Single-Leg RDL 3x8, Eccentric Calf Raises 3x15, Plank 3x2:00", fuel: "High protein tissue repair" },
+          { day: "TUE", title: "Lactate Threshold Cruise Miles", mins: 55, zone: "HR Zone 4", pack: null, modality: "Running", rx: deload ? "40 min easy Zone 2 jog (Auto-Deload)" : "2 mi warm-up, 4x1 mi @ 10K–HM pace (90s jog), 1.5 mi cooldown", fuel: "+50g pre-run carbs" },
+          { day: "WED", title: "Marathon Pace Aerobic Volume", mins: 65, zone: "HR Zone 3", pack: null, modality: "Running", rx: "8 mi with final 4 mi locked at goal marathon pace", fuel: "Practice race gel at min 35" },
+          { day: "FRI", title: "Easy Shakeout + Strides", mins: 35, zone: "HR Zone 2", pack: null, modality: "Running", rx: "3.5 mi easy + 4x100m strides", fuel: "+120g carbs Friday dinner" },
+          { day: "SAT", title: "Progressive Long Run", mins: deload ? 85 : 135, zone: "HR Zone 2", pack: null, modality: "Running", weekendLong: true, rx: deload ? "10 mi easy Zone 2" : "16 mi aerobic build; final 3 mi at goal marathon pace", fuel: "60–75g carbs/hr during run + electrolytes" }
+        ]
+      },
+      ultra50K: {
+        name: "50K Ultramarathon (31.1 mi)",
+        weeks: 18,
+        nutritionFocus: "Ultra-trail glycogen & gut training: 70–90g carbs/hr + 800–1000mg sodium/hr on back-to-back long runs.",
+        calAdj: 550, proteinPerLb: 0.92, fatShare: 0.22, sodiumBase: 4200,
+        sessions: (deload) => [
+          { day: "MON", title: "Trail Durability & Pull-Up Maintenance", mins: 50, zone: "RPE 7", pack: null, modality: "Strength", rx: "Weighted Pull-Ups 4x6, Step-Ups 3x10/leg, Single-Leg RDL 3x8, Eccentric Calf Raises 3x15, Plank 3x2:15", fuel: "1.0g/lb protein + collagen/vitamin C for tendon resilience" },
+          { day: "TUE", title: "Uphill Tempo & Trail Threshold", mins: 55, zone: "HR Zone 3–4", pack: null, modality: "Running", rx: deload ? "40 min Zone 2 easy trail flush (Auto-Deload)" : "15m warmup, 4x8m steady uphill threshold (3m jog), 10m cooldown", fuel: "50g pre-run carbs + 500mg sodium" },
+          { day: "WED", title: "Mid-Week Aerobic Volume Run", mins: 60, zone: "HR Zone 2", pack: null, modality: "Running", rx: "6–7 mi relaxed aerobic trail/road run; nasal-breathing cadence check", fuel: "Standard macros + electrolyte bottle" },
+          { day: "FRI", title: "Back-to-Back Fatigue Prep Run", mins: 50, zone: "HR Zone 2", pack: null, modality: "Running", rx: deload ? "35 min easy jog" : "5–6 mi easy miles on pre-loaded legs to prime Saturday ultra run", fuel: "Carb-load dinner (+120g carbs) + 1000mg sodium" },
+          { day: "SAT", title: "50K Long Trail Endurance Run", mins: deload ? 105 : 175, zone: "HR Zone 2", pack: null, modality: "Running", weekendLong: true, rx: deload ? "10 mi easy trail (Auto-Deload)" : "18–20 mi rolling trail; practice 50K race vest, power-hiking steep grades, and 75g carbs/hr", fuel: "Gut training: 75–90g carbs/hr + 800mg sodium/hr + recovery shake" }
+        ]
+      },
+      ironman: {
+        name: "Ironman / 70.3 Triathlon",
+        weeks: 20,
+        nutritionFocus: "Ultra-endurance fueling surplus on brick days; gut-trained 75–90g carbs/hr + sodium.",
+        calAdj: 650, proteinPerLb: 0.95, fatShare: 0.22, sodiumBase: 4000,
+        sessions: (deload) => [
+          { day: "MON", title: "CSS Endurance Swim + Pull-Ups", mins: 60, zone: "HR Zone 2", pack: null, modality: "Swimming", rx: "2,400m steady swim intervals + 4x12 USMC pull-ups", fuel: "Immediate post-swim carbs + whey" },
+          { day: "TUE", title: "Sweet-Spot Aero Cycling", mins: 70, zone: "88–93% FTP", pack: null, modality: "Cycling", rx: deload ? "50 min Zone 1–2 recovery spin" : "3x15 min Sweet-Spot @ 88% FTP (5 min easy)", fuel: "75g carbs/hr on bike" },
+          { day: "WED", title: "Tempo Run + USMC Plank", mins: 55, zone: "HR Zone 3", pack: null, modality: "Running", rx: "7 mi steady aerobic run + 3x2:30 planks", fuel: "1000mg sodium electrolyte reload" },
+          { day: "FRI", title: "Threshold Pool Swim", mins: 45, zone: "HR Zone 3", pack: null, modality: "Swimming", rx: "10x200m CSS pace w/ 20s rest", fuel: "Pre-swim 40g carbs" },
+          { day: "SAT", title: "Long Ride + Off-Bike Brick Run", mins: deload ? 120 : 210, zone: "HR Zone 2", pack: null, modality: "Cycling", weekendLong: true, rx: deload ? "2 hr Zone 2 ride (Deload)" : "3 hr endurance ride + 30 min off-the-bike transition run", fuel: "80g carbs/hr + 800mg sodium/hr" }
+        ]
+      },
+      bcpRecomp: {
+        name: "BCP Lean Cut & Tape Margin",
+        weeks: 8,
+        nutritionFocus: "Controlled 400 kcal deficit with 1.1g/lb high protein to shed waist inches while boosting pull-ups.",
+        calAdj: -400, proteinPerLb: 1.1, fatShare: 0.26, sodiumBase: 2400,
+        sessions: (deload) => [
+          { day: "MON", title: "Upper Strength & Pull-Up Progression", mins: 50, zone: "RPE 8", pack: null, modality: "Strength", rx: "Pull-Ups 5xMax-1, Incline DB Press 4x8, Bent-Over Rows 4x10, Plank 3x2:15", fuel: "High protein, lower fat dinner" },
+          { day: "TUE", title: "Zone 2 Fat-Oxidation Run", mins: 45, zone: "HR Zone 2", pack: null, modality: "Running", rx: "45 min conversational aerobic run (spares glycogen & recovery)", fuel: "Hydrate + lean protein meal" },
+          { day: "WED", title: "Lower Strength & Core Conditioning", mins: 45, zone: "RPE 7–8", pack: null, modality: "Strength", rx: "Front Squat 4x6, Romanian Deadlift 3x8, Sled Push 6x30m", fuel: "Time 50% of daily carbs around workout" },
+          { day: "FRI", title: "Metabolic Conditioning Circuit", mins: 40, zone: "HR Zone 3–4", pack: null, modality: "HIIT", rx: "Row/Bike intervals + 30 lb ammo-can presses + plank holds", fuel: "Lean recovery shake" },
+          { day: "SAT", title: "Incline Walk / Light Ruck", mins: 60, zone: "HR Zone 2", pack: 25, modality: "Rucking", weekendLong: true, rx: "60 min brisk incline walk or 25 lb ruck — high calorie burn, low fatigue", fuel: "Strict macro tracking; zero liquid calories" }
+        ]
+      },
+      custom: {
+        name: "Custom / Manual Fitness Goal",
+        weeks: 12,
+        nutritionFocus: "Fueling dynamically matched to your custom goal focus, daily time cap, and live wearable strain.",
+        calAdj: 180, proteinPerLb: 1.0, fatShare: 0.24, sodiumBase: 3000,
+        sessions: (deload) => {
+          const title = (state.constraints.customGoalTitle || "Custom Mission Goal").trim();
+          const focus = state.constraints.customFocus;
+          return [
+            { day: "MON", title: `${title}: Primary Strength & PFT`, mins: 55, zone: "RPE 7–8", pack: null, modality: "Strength", rx: `Compound supersets + 5 sets USMC pull-ups & 3x2:00 plank tailored to ${focus}`, fuel: "1.0g/lb protein across 4 meals" },
+            { day: "TUE", title: "Threshold Conditioning Intervals", mins: 50, zone: "HR Zone 4", pack: null, modality: "Running", rx: deload ? "35 min easy Zone 2 flush (Auto-Deload)" : "Goal-specific threshold intervals (4x6m @ Zone 4, 2m easy recovery)", fuel: "45g fast carbs 60m prior" },
+            { day: "WED", title: "Aerobic Base & Core Durability", mins: 50, zone: "HR Zone 2", pack: null, modality: "Running", rx: "Steady conversational aerobic output + anti-rotation core work", fuel: "Balanced macros + electrolytes" },
+            { day: "FRI", title: "Tactical Power & Skill Circuit", mins: 45, zone: "HR Zone 3–4", pack: null, modality: "HIIT", rx: "Loaded carries, sprint mechanics, and 30 lb ammo-can endurance", fuel: "Post-PT whey + banana" },
+            { day: "SAT", title: `Long Specific Build (${title})`, mins: deload ? 60 : 105, zone: "HR Zone 2–3", pack: null, modality: "Endurance", weekendLong: true, rx: deload ? "60 min easy aerobic progression (Auto-Deload)" : `Progressive long endurance/strength session directly targeting ${title}`, fuel: "60g carbs/hr if session >75m" }
+          ];
+        }
+      }
+    };
+
+    const MCTF_RESOURCES = [
+      { domain: "Physical", tag: "USMC HITT / MCTF", mins: 4, title: "Progressive Load Carriage: 15-Mile Heavy Pack Protocol", summary: "Prevent tibial stress fractures and lumbar overload by capping pack jumps at 10%/week and pacing at 15:00/mi without shuffle-running.", steps: ["Pack heaviest weight high & tight against upper thoracic spine.", "Shorten stride length; keep cadence crisp (~120–126 spm).", "Fuel 45–60g carbs + 600mg sodium every hour past 75 min.", "Pre-tape hot spots with Leukotape; swap dry merino socks at mile 8."] },
+      { domain: "Physical", tag: "DoD OPSS", mins: 3, title: "Operation Supplement Safety (OPSS) Check", summary: "Protect your career and liver/kidney health by verifying every pre-workout and recovery supplement against DoD prohibited ingredients.", steps: ["Only buy NSF Certified for Sport or Informed-Sport sealed products.", "Avoid proprietary stimulant blends and unverified fat burners.", "Cross-check labels on OPSS.org prior to use."] },
+      { domain: "Mental", tag: "USMC OSCAR", mins: 2, title: "Tactical Box Breathing & Physiological Sigh", summary: "Rapidly shift from fight-or-flight arousal back to calm precision before ranges, boards, or trying to sleep after duty watch.", steps: ["Use the interactive 4-4-4-4 Box Breathing pacer below for 4+ cycles.", "Double nasal inhale + long slow mouth exhale drops heart rate in 30 seconds.", "Pair with dark/cool rack environment to maximize REM & HRV."] },
+      { domain: "Mental", tag: "24/7 Confidential", mins: 2, title: "Military Crisis Line (988 Press 1) & Military OneSource", summary: "Free, confidential 24/7 mental fitness coaching, non-medical counseling, and crisis support for active duty Marines and families.", steps: ["Dial 988 then Press 1 (or text 838255) for immediate confidential support.", "Military OneSource (1-800-342-9647): 12 free confidential coaching sessions.", "Walk-in support via unit OSCAR mentors and MFLCs."] },
+      { domain: "Social", tag: "MCTF Social Domain", mins: 3, title: "Fireteam Cohesion & Small-Unit Check-Ins", summary: "Peer accountability and authentic connection are top protective factors against burnout and operational fatigue.", steps: ["Hold one 5-minute human check-in per week with your fireteam beyond tasking.", "Shared hard PT sessions forge durable trust and morale.", "Schedule dedicated family call blocks ahead of FTX or deployment workups."] },
+      { domain: "Social", tag: "MCCS Programs", mins: 3, title: "Marine & Family Readiness / Single Marine Program", summary: "Leverage installation community resources for barracks connection, spouse readiness, and relocation transition.", steps: ["Connect with your Unit Readiness Coordinator (URC).", "Join Single Marine Program (SMP) outdoor events and volunteer outings."] },
+      { domain: "Spiritual", tag: "MCO 6100.14", mins: 3, title: "Core Values Anchoring & Moral Resilience", summary: "Spiritual fitness builds inner strength, ethical clarity, and purpose anchored in Honor, Courage, and Commitment — religious or non-religious.", steps: ["Write 3 lines before rack: 1 win, 1 lesson, 1 thing you're grateful for.", "Reconnect to your personal 'Why' before demanding training evolutions.", "Debrief tough ethical moments with a trusted mentor or Chaplain."] },
+      { domain: "Spiritual", tag: "USN Chaplain Corps", mins: 2, title: "100% Privileged Confidentiality with Unit Chaplain", summary: "Navy Chaplains provide absolute privileged counsel to Marines of all faiths or no faith — zero reporting, zero record.", steps: ["Walk into your battalion Chaplain office anytime for zero-record talk.", "Explore CREDO retreats for personal resilience and marriage renewal."] }
+    ];
+
+    const state = {
+      activeTab: "readiness",
+      profile: {
+        callsign: "DEVIL DOG",
+        age: 25,
+        sex: "male",
+        heightInches: 70,
+        weightLbs: 184,
+        bodyFatPercent: 14.5,
+        tempo: "garrison",
+        stripGPS: true,
+        offlineOnly: false,
+        faceID: true
+      },
+      biometrics: {
+        hrvMs: 76,
+        baselineHrvMs: 69,
+        rhrBpm: 50,
+        baselineRhrBpm: 52,
+        sleepHours: 7.6,
+        restorativePct: 41,
+        vo2Max: 53.4,
+        dailyStrain: 14.2,
+        chronicStrain: 12.1,
+        activeCalories: 920
+      },
+      pft: { pullUps: 20, plankSec: 225, runSec: 1170 },
+      cft: { mtcSec: 168, ammoLifts: 108, mufSec: 138 },
+      selectedGoal: "ultra50K",
+      constraints: {
+        customGoalTitle: "Sub-20:00 3-Mile + 23 Pull-Ups",
+        customFocus: "Hybrid / Tactical",
+        customWeeks: 12,
+        maxSessionMinutes: 60,
+        allowWeekendLongSession: true,
+        restDaysPerWeek: 1,
+        includeFullMobilityDay: true,
+        equipmentAccess: "fullGym",
+        jointGuardrail: "none"
+      },
+      wearables: [
+        { id: "apple", name: "Apple Health / Watch", transport: "On-Device HealthKit", connected: true, metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Just now" },
+        { id: "whoop", name: "WHOOP", transport: "OAuth2 PKCE", connected: true, metrics: "Recovery • Strain • HRV • Sleep", lastSync: "12m ago" },
+        { id: "garmin", name: "Garmin Connect", transport: "OAuth2 PKCE", connected: true, metrics: "Body Battery • VO2 • Ruck (GPS Stripped)", lastSync: "28m ago" },
+        { id: "oura", name: "Oura Ring", transport: "OAuth2 PKCE", connected: false, metrics: "Readiness • HRV Balance • Temp Delta", lastSync: "Not linked" },
+        { id: "strava", name: "Strava", transport: "OAuth2 PKCE", connected: false, metrics: "Runs • Rucks • Pace (GPS Stripped)", lastSync: "Not linked" },
+        { id: "coros", name: "COROS", transport: "OAuth2 PKCE", connected: false, metrics: "EvoLab Load • Base Fitness • Pace", lastSync: "Not linked" }
+      ],
+      meals: [
+        { id: 1, name: "Chow Hall 4-Egg Omelet + Oatmeal", cat: "Breakfast", kcal: 690, p: 42, c: 64, f: 28 },
+        { id: 2, name: "DFAC Grilled Chicken, Rice & Broccoli", cat: "Lunch / Chow", kcal: 640, p: 54, c: 72, f: 12 }
+      ],
+      hydrationOz: 64,
+      mctfDomain: "Physical",
+      modalityFilter: "all",
+      workouts: [
+        { id: 101, daysAgo: 6, modality: "weightlifting", title: "Trap-Bar Deadlift & Pull-Up Ladder", mins: 55, kcal: 410, dist: 0, source: "WHOOP" },
+        { id: 102, daysAgo: 5, modality: "running", title: "3-Mile PFT Threshold Intervals", mins: 42, kcal: 520, dist: 5.0, source: "Garmin" },
+        { id: 103, daysAgo: 4, modality: "swimming", title: "Combat Side Stroke & Endurance Swim", mins: 45, kcal: 460, dist: 1.2, source: "Apple Watch" },
+        { id: 104, daysAgo: 3, modality: "rowing", title: "Concept2 5K Aerobic Row", mins: 30, kcal: 350, dist: 3.1, source: "WHOOP" },
+        { id: 105, daysAgo: 2, modality: "rucking", title: "8-Mile Heavy Pack Ruck (55 lb)", mins: 118, kcal: 1140, dist: 8.0, source: "Garmin" },
+        { id: 106, daysAgo: 1, modality: "yoga", title: "Hip & Thoracic Mobility Flow", mins: 35, kcal: 140, dist: 0, source: "Apple Watch" },
+        { id: 107, daysAgo: 0, modality: "running", title: "Zone 2 Base Run", mins: 38, kcal: 455, dist: 4.5, source: "Garmin" }
+      ],
+      watchPackLbs: 55,
+      watchRuckActive: false,
+      breathActive: false,
+      breathTimer: null,
+      breathTick: 0
+    };
+
+    function buildIndividualizedWeek(deload) {
+      const c = state.constraints;
+      const goal = GOALS[state.selectedGoal];
+      const cap = Math.max(25, Number(c.maxSessionMinutes) || 60);
+      const restDays = clamp(Number(c.restDaysPerWeek) || 0, 0, 3);
+      const pft = scorePFT();
+
+      const raw = goal.sessions(deload).map(s => {
+        const allowLong = Boolean(s.weekendLong && c.allowWeekendLongSession);
+        const mins = allowLong ? s.mins : Math.min(s.mins, cap);
+        let rx = s.rx;
+        if (mins < s.mins) {
+          rx = `[Time-Capped ${mins}m] ${rx} — compressed with supersets & tighter rest to fit your ${cap}m window.`;
+        }
+        if (c.equipmentAccess === "barracksMinimal") {
+          rx += " (Barracks adapt: pull-up bar, weighted pack & bodyweight progressions.)";
+        } else if (c.equipmentAccess === "fieldAustere") {
+          rx += " (Field/Austere adapt: ammo cans, ruck & bodyweight substitutions.)";
+        }
+        if (c.jointGuardrail === "lowerLimbProtect" && (s.modality === "Running" || s.title.toLowerCase().includes("run"))) {
+          rx = "[Shin/Joint Guard] Swap 50% road impact for Rowing, Cycling, or Swimming at matched HR zone. " + rx;
+        } else if (c.jointGuardrail === "shoulderFriendly" && (s.modality === "Strength" || s.title.toLowerCase().includes("strength"))) {
+          rx = "[Shoulder-Friendly] Use neutral-grip pull-ups & floor/landmine presses. " + rx;
+        }
+        return { ...s, mins, rx };
+      });
+
+      // Individualize for USMC PFT weak spots automatically
+      if (state.pft.pullUps < 18 && raw.length > 0) {
+        raw[0].rx += ` • PFT Focus: Add 3xSubmax Grease-the-Groove pull-ups (currently ${state.pft.pullUps} reps).`;
+      }
+
+      const daySlots = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+      const restSlots = new Set(["SUN", "WED", "FRI"].slice(0, restDays));
+      const mobilityDay = c.includeFullMobilityDay ? (restSlots.has("THU") ? "TUE" : "THU") : null;
+
+      const queue = [...raw];
+      return daySlots.map(day => {
+        if (restSlots.has(day)) {
+          return {
+            day,
+            kind: "rest",
+            title: "Full Rest & Parasympathetic Recovery",
+            mins: 0,
+            zone: "Complete Rest",
+            pack: null,
+            rx: "Zero structured training load. Focus on 8+ hrs sleep, light walk, and HRV rebound.",
+            fuel: "Hit full 1.0g/lb protein for tissue repair; steady hydration."
+          };
+        }
+        if (day === mobilityDay) {
+          return {
+            day,
+            kind: "mobility",
+            title: "Full Mobility, Yoga & Tissue Care Day",
+            mins: Math.min(cap, 45),
+            zone: "Zone 1 / Mobility",
+            pack: null,
+            rx: "25m hip/ankle/thoracic yoga flow, 10m calf/foot tissue work, 10m tactical 4-4-4-4 box breathing.",
+            fuel: "Omega-3s, collagen/vitamin C, and steady electrolytes."
+          };
+        }
+        const next = queue.shift() || {
+          title: "Optional Zone 2 Aerobic Flush",
+          mins: Math.min(cap, 35),
+          zone: "HR Zone 2",
+          pack: null,
+          rx: "Easy 30–35 min bike, row, swim, or walk to build aerobic base with minimal fatigue.",
+          fuel: "Standard macro baseline."
+        };
+        return { ...next, day, kind: "train" };
+      });
+    }
+
+    const MODALITIES = {
+      running:       { label: "Running",             color: "#d6b244", kcalPerMin: 11.5, hasDist: true },
+      rucking:       { label: "Rucking / Pack Hike", color: "#7ea14e", kcalPerMin: 9.8,  hasDist: true },
+      weightlifting: { label: "Weightlifting",       color: "#d64550", kcalPerMin: 7.4,  hasDist: false },
+      swimming:      { label: "Swimming",            color: "#3ea3b8", kcalPerMin: 10.2, hasDist: true },
+      rowing:        { label: "Rowing",              color: "#d97c43", kcalPerMin: 11.2, hasDist: true },
+      cycling:       { label: "Cycling",             color: "#5e83c7", kcalPerMin: 9.5,  hasDist: true },
+      yoga:          { label: "Yoga / Mobility",     color: "#52b788", kcalPerMin: 4.0,  hasDist: false },
+      hiit:          { label: "HIIT / CFT",          color: "#e09f3e", kcalPerMin: 11.0, hasDist: false }
+    };
+
+    function computeRolling7DayActivity() {
+      const inWindow = state.workouts.filter(w => w.daysAgo >= 0 && w.daysAgo <= 6);
+      const totalMins = inWindow.reduce((s, w) => s + w.mins, 0);
+      const totalKcal = inWindow.reduce((s, w) => s + w.kcal, 0);
+      const activeDays = new Set(inWindow.map(w => w.daysAgo)).size;
+
+      // Daily buckets ordered D-6 .. Today (index 0 = 6d ago, index 6 = today)
+      const daily = [6, 5, 4, 3, 2, 1, 0].map(daysAgo => {
+        const items = inWindow.filter(w => w.daysAgo === daysAgo);
+        const mins = items.reduce((s, w) => s + w.mins, 0);
+        return { daysAgo, label: daysAgo === 0 ? "TODAY" : `D-${daysAgo}`, mins, items };
+      });
+
+      // Breakdown per modality
+      const byModMap = {};
+      for (const w of inWindow) {
+        if (!byModMap[w.modality]) {
+          byModMap[w.modality] = { modality: w.modality, mins: 0, sessions: 0, kcal: 0, dist: 0 };
+        }
+        byModMap[w.modality].mins += w.mins;
+        byModMap[w.modality].sessions += 1;
+        byModMap[w.modality].kcal += w.kcal;
+        byModMap[w.modality].dist += w.dist || 0;
+      }
+
+      const breakdowns = Object.values(byModMap)
+        .map(m => ({
+          ...m,
+          meta: MODALITIES[m.modality] || MODALITIES.hiit,
+          sharePct: totalMins > 0 ? Math.round((m.mins / totalMins) * 100) : 0
+        }))
+        .sort((a, b) => b.mins - a.mins);
+
+      return { inWindow, totalMins, totalSessions: inWindow.length, totalKcal, activeDays, daily, breakdowns };
+    }
+
+    // ===== CORE CALCULATIONS =====
+    function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+    function scorePFT() {
+      const { pullUps, plankSec, runSec } = state.pft;
+      const { age, sex } = state.profile;
+      const maxPull = sex === "male" ? (age >= 36 ? 21 : 23) : (age >= 36 ? 10 : 11);
+      const minPull = sex === "male" ? 5 : 2;
+      const pullPts = pullUps >= maxPull ? 100 : (pullUps < minPull ? Math.max(0, pullUps * 8) : Math.round(40 + ((pullUps - minPull) / (maxPull - minPull)) * 60));
+      const plankPts = plankSec >= 225 ? 100 : (plankSec < 63 ? 0 : Math.round(40 + ((plankSec - 63) / (225 - 63)) * 60));
+      const fast = sex === "male" ? 1080 : 1260;
+      const slow = sex === "male" ? 1660 : 1850;
+      const runPts = runSec <= fast ? 100 : (runSec > slow ? 0 : Math.round(40 + ((slow - runSec) / (slow - fast)) * 60));
+      const total = pullPts + plankPts + runPts;
+      const cls = total >= 235 ? "1st Class" : total >= 200 ? "2nd Class" : total >= 150 ? "3rd Class" : "Below Min";
+      return { pullPts, plankPts, runPts, total, cls };
+    }
+
+    function scoreCFT() {
+      const { mtcSec, ammoLifts, mufSec } = state.cft;
+      const { sex } = state.profile;
+      const inv = (s, fast, slow) => s <= fast ? 100 : (s > slow ? 0 : Math.round(40 + ((slow - s) / (slow - fast)) * 60));
+      const mtcPts = inv(mtcSec, sex === "male" ? 158 : 190, sex === "male" ? 225 : 265);
+      const ammoMax = sex === "male" ? 115 : 75;
+      const ammoMin = sex === "male" ? 45 : 25;
+      const ammoPts = ammoLifts >= ammoMax ? 100 : (ammoLifts < ammoMin ? Math.max(0, ammoLifts) : Math.round(40 + ((ammoLifts - ammoMin) / (ammoMax - ammoMin)) * 60));
+      const mufPts = inv(mufSec, sex === "male" ? 126 : 170, sex === "male" ? 215 : 270);
+      const total = mtcPts + ammoPts + mufPts;
+      const cls = total >= 235 ? "1st Class" : total >= 200 ? "2nd Class" : total >= 150 ? "3rd Class" : "Below Min";
+      return { mtcPts, ammoPts, mufPts, total, cls };
+    }
+
+    function computeBCP() {
+      const p = state.profile;
+      const pft = scorePFT();
+      const cft = scoreCFT();
+      const h = clamp(Math.round(p.heightInches), 58, 80);
+      const maxWt = p.sex === "male" ? MALE_MAX_WT[h] : FEMALE_MAX_WT[h];
+      let baseBF = p.sex === "male" ? 18 : 26;
+      if (p.age >= 26 && p.age <= 35) baseBF += 1;
+      else if (p.age >= 36 && p.age <= 45) baseBF += 2;
+      else if (p.age >= 46) baseBF += 3;
+      const bonus = (pft.total >= 250 && cft.total >= 250) ? 1 : 0;
+      const maxBF = baseBF + bonus;
+
+      let status = "Tape / BF Check Required";
+      let badgeClass = "bg-[#3d1c20] text-[#f07683] border-[#6e2d35]";
+      if (pft.total >= 285 && cft.total >= 285) {
+        status = "Exempt (285+ PFT & CFT)";
+        badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+      } else if (p.weightLbs <= maxWt || p.bodyFatPercent <= maxBF) {
+        status = "Within BCP Standards";
+        badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+      }
+
+      const wtKg = p.weightLbs * 0.45359237;
+      const htCm = p.heightInches * 2.54;
+      const bmr = Math.round(10 * wtKg + 6.25 * htCm - 5 * p.age + (p.sex === "male" ? 5 : -161));
+      const tempoMult = p.tempo === "highOptempo" ? 1.9 : p.tempo === "fieldOps" ? 1.75 : 1.55;
+      const baselineTDEE = Math.round(bmr * tempoMult);
+
+      return { maxWt, margin: maxWt - p.weightLbs, maxBF, status, badgeClass, bmr, baselineTDEE };
+    }
+
+    function computeReadiness() {
+      const b = state.biometrics;
+      const hrvDeltaPct = ((b.hrvMs - b.baselineHrvMs) / b.baselineHrvMs) * 100;
+      const rhrDelta = b.rhrBpm - b.baselineRhrBpm;
+      const hrvScore = clamp(75 + hrvDeltaPct * 2.2, 15, 100);
+      const rhrScore = clamp(82 - rhrDelta * 5.0, 20, 100);
+      const sleepScore = clamp(clamp(b.sleepHours / 8.0, 0.35, 1.05) * 88 + clamp((b.restorativePct - 30) * 0.8, -12, 15), 15, 100);
+      const acwr = b.dailyStrain / Math.max(6, b.chronicStrain);
+      let acwrScore = 92, acwrLabel = "Optimal Conditioning (0.8–1.3)";
+      if (acwr > 1.5) { acwrScore = 35; acwrLabel = "Overreaching Alert — Injury Risk"; }
+      else if (acwr > 1.3) { acwrScore = 65; acwrLabel = "Elevated Load — Prioritize Fueling"; }
+      else if (acwr < 0.8) { acwrScore = 78; acwrLabel = "Taper / Fresh Zone (<0.8)"; }
+
+      const score = Math.round(clamp(hrvScore * 0.35 + rhrScore * 0.2 + sleepScore * 0.25 + acwrScore * 0.2, 10, 99));
+      let band = "PEAK OUTPUT", color = "#4caf7d", directive = "Green Light: Parasympathetic recovery high. Cleared for PFT/CFT PRs, track speed, or heavy load carriage.";
+      if (score < 55) {
+        band = "AUTO-DELOAD"; color = "#e05260";
+        directive = "High Fatigue / Sleep Debt Detected: Auto-scaling training load by 30%. Swap speed work for Zone 2 mobility, hydration, and Box Breathing.";
+      } else if (score < 80) {
+        band = "OPERATIONAL"; color = "#e09f3e";
+        directive = "Operational Readiness: Execute prescribed volume with disciplined HR zone pacing. Add +30g post-PT carbs and target 8h sleep tonight.";
+      }
+      return { score, band, color, directive, hrvDeltaPct, rhrDelta, acwr, acwrLabel };
+    }
+
+    function computeMacros() {
+      const p = state.profile;
+      const b = state.biometrics;
+      const bcp = computeBCP();
+      const goal = GOALS[state.selectedGoal];
+      const wearableTDEE = bcp.bmr * 1.22 + b.activeCalories;
+      const blendedTDEE = bcp.baselineTDEE * 0.35 + wearableTDEE * 0.65;
+      let adj = goal.calAdj;
+      let proteinPerLb = goal.proteinPerLb;
+      let sodium = goal.sodiumBase;
+      if (bcp.status.includes("Tape") && state.selectedGoal !== "bcpRecomp") {
+        adj = Math.min(adj, -200);
+        proteinPerLb = Math.max(proteinPerLb, 1.05);
+      }
+      if (b.dailyStrain >= 16.0) { adj += 250; sodium += 600; }
+
+      const calories = Math.max(1650, Math.round(blendedTDEE + adj));
+      const protein = Math.round(p.weightLbs * proteinPerLb);
+      const fat = Math.round((calories * goal.fatShare) / 9);
+      const carbs = Math.round(Math.max(400, calories - protein * 4 - fat * 9) / 4);
+      const hydrationOz = Math.round(p.weightLbs * 0.6 + b.dailyStrain * 2.2);
+      return { calories, protein, carbs, fat, hydrationOz, sodium };
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    // ===== RENDERERS =====
+    function renderReadinessTab() {
+      const r = computeReadiness();
+      const b = state.biometrics;
+      const bcp = computeBCP();
+      const pft = scorePFT();
+      const cft = scoreCFT();
+      const circ = 2 * Math.PI * 40;
+      const dashOffset = circ * (1 - r.score / 100);
+
+      // 7-day trend points (last point is live today)
+      const trendDays = ["D-6","D-5","D-4","D-3","D-2","D-1","TODAY"];
+      const hrvSeries = [67, 71, 65, 73, 70, 68, b.hrvMs];
+      const maxHrv = Math.max(95, ...hrvSeries);
+      const minHrv = Math.min(35, ...hrvSeries);
+      const pts = hrvSeries.map((val, i) => {
+        const x = 22 + i * 48;
+        const y = 84 - ((val - minHrv) / Math.max(1, maxHrv - minHrv)) * 62;
+        return `${x},${y.toFixed(1)}`;
+      }).join(" ");
+
+      return `
+        <div class="space-y-4">
+          <!-- Hero Readiness Card -->
+          <div class="tac-surface rounded-2xl p-4" style="border-color: ${r.color}55">
+            <div class="flex items-center gap-4">
+              <div class="relative w-24 h-24 shrink-0">
+                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                  <circle cx="48" cy="48" r="40" fill="none" stroke="#222824" stroke-width="8"/>
+                  <circle cx="48" cy="48" r="40" fill="none" stroke="${r.color}" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="text-2xl font-bold tabular text-[#f2f4f2]">${r.score}</span>
+                  <span class="text-[11px] font-mono text-[#8e9992]">READY</span>
+                </div>
+              </div>
+              <div class="space-y-1.5 min-w-0">
+                <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full font-mono" style="background:${r.color}22;color:${r.color};border:1px solid ${r.color}55">${r.band}</span>
+                <p class="text-xs sm:text-sm text-[#e5ebe7] leading-snug">${r.directive}</p>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-[#252c28] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-mono text-[#d6b244] font-semibold">ACWR ${r.acwr.toFixed(2)}</span>
+              <span class="text-[#9ca69f]">${r.acwrLabel}</span>
+            </div>
+          </div>
+
+          <!-- Real-Time Biometric Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="tac-surface rounded-xl p-3">
+              <div class="text-xs font-mono text-[#87928b]">HRV (SDNN)</div>
+              <div class="text-xl font-bold tabular mt-0.5">${b.hrvMs} <span class="text-xs font-normal text-[#9ca69f]">ms</span></div>
+              <div class="text-xs font-mono mt-1 ${r.hrvDeltaPct >= 0 ? 'text-[#4caf7d]' : 'text-[#e05260]'}">${r.hrvDeltaPct >= 0 ? '+' : ''}${r.hrvDeltaPct.toFixed(1)}% vs 14d</div>
+            </div>
+            <div class="tac-surface rounded-xl p-3">
+              <div class="text-xs font-mono text-[#87928b]">RESTING HR</div>
+              <div class="text-xl font-bold tabular mt-0.5">${b.rhrBpm} <span class="text-xs font-normal text-[#9ca69f]">bpm</span></div>
+              <div class="text-xs font-mono mt-1 ${r.rhrDelta <= 0 ? 'text-[#4caf7d]' : 'text-[#e09f3e]'}">${r.rhrDelta > 0 ? '+' : ''}${r.rhrDelta.toFixed(0)} bpm vs base</div>
+            </div>
+            <div class="tac-surface rounded-xl p-3">
+              <div class="text-xs font-mono text-[#87928b]">SLEEP</div>
+              <div class="text-xl font-bold tabular mt-0.5">${b.sleepHours.toFixed(1)} <span class="text-xs font-normal text-[#9ca69f]">hrs</span></div>
+              <div class="text-xs font-mono mt-1 text-[#87a35a]">${b.restorativePct}% REM + Deep</div>
+            </div>
+            <div class="tac-surface rounded-xl p-3">
+              <div class="text-xs font-mono text-[#87928b]">VO2 MAX / STRAIN</div>
+              <div class="text-xl font-bold tabular mt-0.5">${b.vo2Max.toFixed(1)}</div>
+              <div class="text-xs font-mono mt-1 text-[#d6b244]">Strain ${b.dailyStrain.toFixed(1)} / 21</div>
+            </div>
+          </div>
+
+          <!-- 7-Day HRV Trend SVG -->
+          <div class="tac-surface rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">7-Day HRV Recovery Trend</span>
+              <span class="text-xs font-mono text-[#87928b]">Baseline: ${b.baselineHrvMs} ms</span>
+            </div>
+            <svg viewBox="0 0 330 105" class="w-full h-28 overflow-visible">
+              <line x1="15" y1="52" x2="320" y2="52" stroke="#36423a" stroke-dasharray="4 4" stroke-width="1"/>
+              <polyline fill="none" stroke="${r.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
+              ${hrvSeries.map((val, i) => {
+                const x = 22 + i * 48;
+                const y = 84 - ((val - minHrv) / Math.max(1, maxHrv - minHrv)) * 62;
+                return `
+                  <circle cx="${x}" cy="${y.toFixed(1)}" r="${i === 6 ? 4.5 : 3}" fill="${i === 6 ? r.color : '#151917'}" stroke="${r.color}" stroke-width="2"/>
+                  <text x="${x}" y="100" text-anchor="middle" fill="#87928b" font-size="11" font-family="monospace">${trendDays[i]}</text>
+                `;
+              }).join("")}
+            </svg>
+          </div>
+
+          <!-- Rolling 7-Day Physical Activity & Modality Breakdown -->
+          ${(() => {
+            const act = computeRolling7DayActivity();
+            const hrs = Math.floor(act.totalMins / 60);
+            const remMins = act.totalMins % 60;
+            const maxDayMins = Math.max(60, ...act.daily.map(d => d.mins));
+            const filteredLogs = state.modalityFilter === "all"
+              ? act.inWindow.slice().sort((a, b) => a.daysAgo - b.daysAgo)
+              : act.inWindow.filter(w => w.modality === state.modalityFilter).sort((a, b) => a.daysAgo - b.daysAgo);
+
+            return `
+              <div class="tac-surface rounded-2xl p-4 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Rolling 7-Day Physical Activity</div>
+                    <div class="text-xs text-[#9ca69f]">Trailing 7-day window • Multi-wearable rollup</div>
+                  </div>
+                  <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#1e2918] text-[#9ec16a] border border-[#3a4f2d]">${act.activeDays}/7 DAYS</span>
+                </div>
+
+                <!-- 7-Day Totals Strip -->
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="p-2.5 rounded-xl bg-[#1a201d] border border-[#27302b]">
+                    <div class="text-[11px] font-mono text-[#87928b]">TOTAL TIME</div>
+                    <div class="text-base font-bold tabular text-[#f2f4f2] mt-0.5">${hrs}h ${remMins}m</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[#1a201d] border border-[#27302b]">
+                    <div class="text-[11px] font-mono text-[#87928b]">SESSIONS</div>
+                    <div class="text-base font-bold tabular text-[#f2f4f2] mt-0.5">${act.totalSessions}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[#1a201d] border border-[#27302b]">
+                    <div class="text-[11px] font-mono text-[#87928b]">ACTIVE KCAL</div>
+                    <div class="text-base font-bold tabular text-[#d6b244] mt-0.5">${act.totalKcal.toLocaleString()}</div>
+                  </div>
+                </div>
+
+                <!-- Stacked 7-Day Daily Volume Bar Chart -->
+                <div class="pt-1">
+                  <div class="flex justify-between text-[11px] font-mono text-[#87928b] mb-1">
+                    <span>DAILY VOLUME BY MODALITY</span>
+                    <span>PEAK: ${maxDayMins}m</span>
+                  </div>
+                  <svg viewBox="0 0 330 96" class="w-full h-24 overflow-visible">
+                    <line x1="8" y1="74" x2="322" y2="74" stroke="#2c3530" stroke-width="1"/>
+                    ${act.daily.map((d, i) => {
+                      const x = 14 + i * 45;
+                      const barW = 26;
+                      let yCursor = 74;
+                      const segments = d.items.map(item => {
+                        const segH = Math.max(4, (item.mins / maxDayMins) * 60);
+                        yCursor -= segH;
+                        const col = (MODALITIES[item.modality] || MODALITIES.hiit).color;
+                        return `<rect x="${x}" y="${yCursor.toFixed(1)}" width="${barW}" height="${segH.toFixed(1)}" rx="2" fill="${col}"/>`;
+                      }).join("");
+                      return `
+                        ${d.mins === 0 ? `<rect x="${x}" y="70" width="${barW}" height="4" rx="2" fill="#232a26"/>` : segments}
+                        ${d.mins > 0 ? `<text x="${x + barW/2}" y="${Math.max(10, yCursor - 4).toFixed(1)}" text-anchor="middle" fill="#b8c2bc" font-size="10" font-family="monospace">${d.mins}m</text>` : ''}
+                        <text x="${x + barW/2}" y="90" text-anchor="middle" fill="${d.daysAgo === 0 ? '#d6b244' : '#87928b'}" font-size="10" font-family="monospace">${d.label}</text>
+                      `;
+                    }).join("")}
+                  </svg>
+                </div>
+
+                <!-- Breakdown by Modality (Clickable Filter) -->
+                <div class="space-y-2 pt-1 border-t border-[#252c28]">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold uppercase tracking-wider text-[#9ca69f]">Breakdown by Modality</span>
+                    ${state.modalityFilter !== "all" ? `<button onclick="setModalityFilter('all')" class="text-xs text-[#d6b244] hover:underline">Show All</button>` : `<span class="text-[11px] text-[#7c8780]">Tap to filter</span>`}
+                  </div>
+                  ${act.breakdowns.map(m => {
+                    const isSelected = state.modalityFilter === m.modality;
+                    return `
+                      <button onclick="setModalityFilter('${isSelected ? 'all' : m.modality}')" class="w-full text-left p-2 rounded-xl transition ${isSelected ? 'bg-[#232b26] border border-[#d6b244]/60' : 'bg-[#181d1a] hover:bg-[#1e2421] border border-transparent'}">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                          <span class="flex items-center gap-2 font-semibold text-[#f2f4f2]">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${m.meta.color}"></span>
+                            ${m.meta.label}
+                          </span>
+                          <span class="font-mono tabular text-[#b8c2bc]">${m.mins}m • ${m.sessions}x${m.dist > 0 ? ` • ${m.dist.toFixed(1)} mi` : ''} (${m.sharePct}%)</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
+                          <div class="h-full rounded-full" style="width:${m.sharePct}%;background:${m.meta.color}"></div>
+                        </div>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                <!-- Quick Log Workout (Updates 7-Day Window Live) -->
+                <div class="pt-2 border-t border-[#252c28] space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider text-[#87a35a]">+ Log Activity into Rolling 7-Day Window</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="logModality" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                      ${Object.entries(MODALITIES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}
+                    </select>
+                    <select id="logDaysAgo" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                      <option value="0">Today</option>
+                      <option value="1">1 day ago (D-1)</option>
+                      <option value="2">2 days ago (D-2)</option>
+                      <option value="3">3 days ago (D-3)</option>
+                      <option value="4">4 days ago (D-4)</option>
+                      <option value="5">5 days ago (D-5)</option>
+                      <option value="6">6 days ago (D-6)</option>
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <input id="logMins" type="number" min="5" max="360" value="40" placeholder="Min" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]"/>
+                    <input id="logDist" type="number" min="0" max="100" step="0.1" placeholder="Miles (opt)" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]"/>
+                    <button onclick="addWorkoutSession()" class="px-3 py-2 rounded-lg bg-tac-olive hover:bg-[#668039] text-white text-xs font-bold">Add</button>
+                  </div>
+                </div>
+
+                <!-- Filtered Session List -->
+                <div class="pt-2 border-t border-[#252c28] space-y-1.5">
+                  <div class="text-[11px] font-mono text-[#87928b]">RECENT 7-DAY SESSIONS (${filteredLogs.length})</div>
+                  ${filteredLogs.map(w => {
+                    const meta = MODALITIES[w.modality] || MODALITIES.hiit;
+                    return `
+                      <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-[#222925] last:border-0">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${meta.color}"></span>
+                            <span class="font-medium text-[#e7ede9] truncate">${w.title}</span>
+                          </div>
+                          <div class="font-mono text-[11px] text-[#8e9992]">${w.daysAgo === 0 ? 'Today' : `D-${w.daysAgo}`} • ${w.mins}m • ${w.kcal} kcal${w.dist > 0 ? ` • ${w.dist} mi` : ''} • ${w.source}</div>
+                        </div>
+                        <button onclick="removeWorkout(${w.id})" class="text-[#8e9992] hover:text-[#e05260] px-1.5">✕</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          })()}
+
+          <!-- Active Mission Summary -->
+          <div class="tac-surface rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Active Mission &amp; Standards</span>
+              <span class="text-xs px-2 py-0.5 rounded-full border ${bcp.badgeClass}">${bcp.status}</span>
+            </div>
+            <div class="text-sm font-bold text-[#f2f4f2]">${GOALS[state.selectedGoal].name}</div>
+            <div class="text-xs font-mono text-[#9ca69f]">PFT ${pft.total}/300 (${pft.cls}) • CFT ${cft.total}/300 (${cft.cls})</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFuelTab() {
+      const t = computeMacros();
+      const sums = state.meals.reduce((acc, m) => ({
+        kcal: acc.kcal + m.kcal, p: acc.p + m.p, c: acc.c + m.c, f: acc.f + m.f
+      }), { kcal: 0, p: 0, c: 0, f: 0 });
+
+      const bar = (label, cur, max, color) => {
+        const pct = Math.min(100, Math.round((cur / Math.max(1, max)) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold text-[#e5ebe7]">${label}</span>
+              <span class="font-mono tabular text-[#a3ada7]">${cur}g / ${max}g (${pct}%)</span>
+            </div>
+            <div class="h-2 rounded-full bg-[#222925] overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${color}"></div>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="space-y-4">
+          <!-- Live Macro Budget -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Dynamic Fuel Target</div>
+                <div class="text-2xl font-bold tabular mt-0.5">${sums.kcal} <span class="text-sm font-normal text-[#9ca69f]">/ ${t.calories} kcal</span></div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-mono text-[#87928b]">SODIUM</div>
+                <div class="text-sm font-bold font-mono text-[#87a35a]">${t.sodium} mg</div>
+              </div>
+            </div>
+
+            ${bar("Protein", sums.p, t.protein, "#d64550")}
+            ${bar("Carbohydrates", sums.c, t.carbs, "#c9a227")}
+            ${bar("Healthy Fats", sums.f, t.fat, "#6b7f47")}
+
+            <p class="text-xs text-[#9ca69f] pt-1">Auto-calibrated for ${state.profile.weightLbs} lb, ${GOALS[state.selectedGoal].name}, and ${state.biometrics.activeCalories} wearable active kcal.</p>
+          </div>
+
+          <!-- Hydration Strip -->
+          <div class="tac-surface rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-mono text-[#87928b]">HYDRATION (CANTEENS)</div>
+              <div class="text-base font-bold tabular">${state.hydrationOz} / ${t.hydrationOz} oz <span class="text-xs text-[#87a35a]">(${(state.hydrationOz/32).toFixed(1)} qts)</span></div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="addHydration(16)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-tac-olive text-white">+16 oz</button>
+              <button onclick="addHydration(-16)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#232a26] text-[#9ca69f]">-16</button>
+            </div>
+          </div>
+
+          <!-- Quick Add Chow Hall / MRE -->
+          <div class="tac-surface rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Quick Log: Chow Hall / MRE / Field Fuel</div>
+            <div class="space-y-2">
+              ${MEAL_PRESETS.map((m, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#1a201d] border border-[#28312c]">
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-semibold text-[#f2f4f2] truncate">${m.name}</div>
+                    <div class="text-xs font-mono text-[#9ca69f]">${m.kcal} kcal • P ${m.p}g • C ${m.c}g • F ${m.f}g</div>
+                  </div>
+                  <button onclick="quickAddMeal(${idx})" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#283324] hover:bg-[#35462f] text-[#9ec16a] text-xs font-bold border border-[#425739]">+ Add</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Custom Macro Logger -->
+          <div class="tac-surface rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#9ca69f]">Custom Macro Entry (Syncs to HealthKit)</div>
+            <input id="customMealName" type="text" placeholder="Meal name (e.g. Barracks Turkey Wrap)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]"/>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="customP" type="number" placeholder="Protein g" value="40" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2] font-mono"/>
+              <input id="customC" type="number" placeholder="Carbs g" value="55" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2] font-mono"/>
+              <input id="customF" type="number" placeholder="Fat g" value="14" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2] font-mono"/>
+            </div>
+            <button onclick="addCustomMeal()" class="w-full py-2 rounded-xl bg-tac-scarlet text-white text-xs font-bold tracking-wide">LOG MEAL TO DAILY MACROS</button>
+          </div>
+
+          <!-- Logged Today -->
+          <div class="tac-surface rounded-2xl p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9ca69f]">Logged Today (${state.meals.length})</span>
+              <button onclick="clearMeals()" class="text-xs text-[#e05260] hover:underline">Reset Day</button>
+            </div>
+            ${state.meals.length === 0 ? `<p class="text-xs text-[#7c8780]">No meals logged yet.</p>` : state.meals.map(m => `
+              <div class="flex items-center justify-between text-xs py-1.5 border-b border-[#232a26] last:border-0">
+                <div>
+                  <div class="font-medium text-[#e7ede9]">${m.name}</div>
+                  <div class="font-mono text-[#8e9992]">${m.kcal} kcal • P${m.p} / C${m.c} / F${m.f}</div>
+                </div>
+                <button onclick="removeMeal(${m.id})" class="text-[#8e9992] hover:text-[#e05260] px-2">✕</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlansTab() {
+      const r = computeReadiness();
+      const deload = r.score < 55;
+      const goal = GOALS[state.selectedGoal];
+      const c = state.constraints;
+      const pft = scorePFT();
+      const cft = scoreCFT();
+      const sessions = buildIndividualizedWeek(deload);
+      const totalWeeks = state.selectedGoal === "custom" ? c.customWeeks : goal.weeks;
+
+      return `
+        <div class="space-y-4">
+          <!-- Goal Selector + Manual Custom Goal -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#d6b244]">Mission &amp; Endurance Goal</label>
+            <select id="goalSelect" onchange="changeGoal(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-[#101312] border border-[#343f39] text-sm text-[#f2f4f2] font-semibold">
+              ${Object.entries(GOALS).map(([k, g]) => `<option value="${k}" ${k === state.selectedGoal ? 'selected' : ''}>${g.name} (${k === 'custom' ? c.customWeeks : g.weeks} wks)</option>`).join("")}
+            </select>
+
+            ${state.selectedGoal === "custom" ? `
+              <div class="p-3 rounded-xl bg-[#181f1b] border border-[#324236] space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">Manual Fitness Goal Input</div>
+                <input id="customGoalInput" type="text" value="${c.customGoalTitle.replace(/"/g, '&quot;')}" placeholder="e.g. First 50K Trail Ultra, Sub-19 3-Mile, 25 Pull-Ups" onchange="updateConstraint('customGoalTitle', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]"/>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-[#9ca69f] mb-1">Primary Focus Bias</label>
+                    <select onchange="updateConstraint('customFocus', this.value)" class="w-full px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                      ${["Hybrid / Tactical", "Endurance / Distance", "Strength & Power", "Speed & Body Comp"].map(f => `<option value="${f}" ${c.customFocus === f ? 'selected' : ''}>${f}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-[#9ca69f] mb-1">Target Timeline (${c.customWeeks} wks)</label>
+                    <input type="range" min="4" max="24" value="${c.customWeeks}" oninput="updateConstraint('customWeeks', Number(this.value))" class="w-full mt-2"/>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <p class="text-xs text-[#b5bfb9]">${goal.nutritionFocus}</p>
+            <div class="text-xs font-semibold px-3 py-2 rounded-xl" style="background:${r.color}1a;color:${r.color};border:1px solid ${r.color}44">
+              ${deload
+                ? `AUTO-DELOAD ACTIVE (Readiness ${r.score}): Volume scaled 30% • Cap ${c.maxSessionMinutes}m • ${c.restDaysPerWeek} Rest • ${c.includeFullMobilityDay ? '1 Full Mobility Day' : 'No Mobility Day'}`
+                : `Individualized (Readiness ${r.score}): Cap ${c.maxSessionMinutes}m${c.allowWeekendLongSession ? ' (Sat long allowed)' : ' strict'} • ${c.restDaysPerWeek} Rest Day${c.restDaysPerWeek === 1 ? '' : 's'} • ${c.includeFullMobilityDay ? '1 Full Mobility Day' : 'No Mobility Day'}`}
+            </div>
+          </div>
+
+          <!-- Individualized Training Constraints Panel -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3 border-[#3c4d32]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">Individualized Training Constraints</span>
+              <span class="text-[11px] font-mono text-[#87928b]">LIVE REBUILD</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-[#c9d2cc]">Max Time / Session</span>
+                  <span class="font-mono font-bold text-[#d6b244]">${c.maxSessionMinutes} min (${(c.maxSessionMinutes / 60).toFixed(2).replace(/\.00$/, '')} hr)</span>
+                </div>
+                <input type="range" min="30" max="120" step="15" value="${c.maxSessionMinutes}" oninput="updateConstraint('maxSessionMinutes', Number(this.value))" class="w-full"/>
+              </div>
+
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-[#c9d2cc]">Full Rest Days / Week</span>
+                  <span class="font-mono font-bold text-[#d6b244]">${c.restDaysPerWeek} day${c.restDaysPerWeek === 1 ? '' : 's'}</span>
+                </div>
+                <input type="range" min="0" max="3" step="1" value="${c.restDaysPerWeek}" oninput="updateConstraint('restDaysPerWeek', Number(this.value))" class="w-full"/>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#1a201d] border border-[#29332d] cursor-pointer">
+                <span class="text-[#e7ede9] font-medium">Include 1 Full Mobility Day</span>
+                <input type="checkbox" ${c.includeFullMobilityDay ? 'checked' : ''} onchange="updateConstraint('includeFullMobilityDay', this.checked)" class="w-4 h-4 accent-[#c9a227]"/>
+              </label>
+
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#1a201d] border border-[#29332d] cursor-pointer">
+                <span class="text-[#e7ede9] font-medium">Allow Long Sat Run / Ruck</span>
+                <input type="checkbox" ${c.allowWeekendLongSession ? 'checked' : ''} onchange="updateConstraint('allowWeekendLongSession', this.checked)" class="w-4 h-4 accent-[#c9a227]"/>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[11px] text-[#9ca69f] mb-1">Equipment / Environment</label>
+                <select onchange="updateConstraint('equipmentAccess', this.value)" class="w-full px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                  <option value="fullGym" ${c.equipmentAccess === 'fullGym' ? 'selected' : ''}>Full Gym + Track</option>
+                  <option value="barracksMinimal" ${c.equipmentAccess === 'barracksMinimal' ? 'selected' : ''}>Barracks (Pull-Up Bar + Pack)</option>
+                  <option value="fieldAustere" ${c.equipmentAccess === 'fieldAustere' ? 'selected' : ''}>Field / Austere (Bodyweight + Ruck)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#9ca69f] mb-1">Joint / Injury Guardrail</label>
+                <select onchange="updateConstraint('jointGuardrail', this.value)" class="w-full px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                  <option value="none" ${c.jointGuardrail === 'none' ? 'selected' : ''}>None</option>
+                  <option value="lowerLimbProtect" ${c.jointGuardrail === 'lowerLimbProtect' ? 'selected' : ''}>Lower-Limb / Shin-Splint Guard</option>
+                  <option value="shoulderFriendly" ${c.jointGuardrail === 'shoulderFriendly' ? 'selected' : ''}>Shoulder-Friendly</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive USMC PFT & CFT Calculator -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC PFT &amp; CFT Score Engine</span>
+              ${(pft.total >= 285 && cft.total >= 285) ? `<span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#1d3124] text-[#6ce09e] border border-[#31583e]">285+ BCP EXEMPT</span>` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-bold text-[#f2f4f2]">PFT SCORE</span>
+                  <span class="font-mono text-sm font-bold text-[#d6b244]">${pft.total}/300 (${pft.cls})</span>
+                </div>
+                <div class="text-xs">
+                  <div class="flex justify-between"><span>Pull-Ups</span><span class="font-mono">${state.pft.pullUps} (${pft.pullPts} pts)</span></div>
+                  <input type="range" min="0" max="28" value="${state.pft.pullUps}" oninput="updatePFT('pullUps', this.value)" class="w-full"/>
+                </div>
+                <div class="text-xs">
+                  <div class="flex justify-between"><span>Plank</span><span class="font-mono">${fmtTime(state.pft.plankSec)} (${pft.plankPts} pts)</span></div>
+                  <input type="range" min="60" max="240" step="5" value="${state.pft.plankSec}" oninput="updatePFT('plankSec', this.value)" class="w-full"/>
+                </div>
+                <div class="text-xs">
+                  <div class="flex justify-between"><span>3-Mile Run</span><span class="font-mono">${fmtTime(state.pft.runSec)} (${pft.runPts} pts)</span></div>
+                  <input type="range" min="1050" max="1740" step="10" value="${state.pft.runSec}" oninput="updatePFT('runSec', this.value)" class="w-full"/>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-bold text-[#f2f4f2]">CFT SCORE</span>
+                  <span class="font-mono text-sm font-bold text-[#87a35a]">${cft.total}/300 (${cft.cls})</span>
+                </div>
+                <div class="text-xs">
+                  <div class="flex justify-between"><span>880 yd MTC</span><span class="font-mono">${fmtTime(state.cft.mtcSec)} (${cft.mtcPts} pts)</span></div>
+                  <input type="range" min="150" max="240" step="2" value="${state.cft.mtcSec}" oninput="updateCFT('mtcSec', this.value)" class="w-full"/>
+                </div>
+                <div class="text-xs">
+                  <div class="flex justify-between"><span>Ammo Cans (30lb)</span><span class="font-mono">${state.cft.ammoLifts} (${cft.ammoPts} pts)</span></div>
+                  <input type="range" min="35" max="125" value="${state.cft.ammoLifts}" oninput="updateCFT('ammoLifts', this.value)" class="w-full"/>
+                </div>
+                <div class="text-xs">
+                  <div class="flex justify-between"><span>Maneuver Under Fire</span><span class="font-mono">${fmtTime(state.cft.mufSec)} (${cft.mufPts} pts)</span></div>
+                  <input type="range" min="120" max="225" step="2" value="${state.cft.mufSec}" oninput="updateCFT('mufSec', this.value)" class="w-full"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full 7-Day Individualized Schedule (MON - SUN) -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Week ${Math.min(4, totalWeeks)}/${totalWeeks} Individualized 7-Day Split</span>
+              <span class="text-xs font-mono text-[#9ca69f]">${sessions.reduce((a, s) => a + s.mins, 0)}m total</span>
+            </div>
+            <div class="space-y-2.5">
+              ${sessions.map(s => {
+                const badgeStyle = s.kind === "rest"
+                  ? "bg-[#232926] text-[#9ca69f]"
+                  : s.kind === "mobility"
+                  ? "bg-[#1d3126] text-[#52b788]"
+                  : "bg-[#3b1920] text-[#f07683]";
+                const borderStyle = s.kind === "mobility" ? "border-[#2f4b3b]" : "border-[#28312c]";
+                return `
+                  <div class="p-3 rounded-xl bg-[#1a201d] border ${borderStyle} space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-2 py-0.5 rounded ${badgeStyle} font-mono text-xs font-bold">${s.day}</span>
+                        <span class="text-xs sm:text-sm font-bold text-[#f2f4f2] truncate">${s.title}</span>
+                      </div>
+                      <span class="text-xs font-mono text-[#9ca69f] shrink-0">${s.mins === 0 ? 'REST' : `${s.mins}m`}</span>
+                    </div>
+                    <p class="text-xs text-[#d6ded9]">${s.rx}</p>
+                    <div class="flex flex-wrap gap-2 pt-0.5 text-xs">
+                      <span class="px-2 py-0.5 rounded bg-[#222b1e] text-[#9ec16a] font-mono">${s.zone}</span>
+                      ${s.pack ? `<span class="px-2 py-0.5 rounded bg-[#2d2616] text-[#e8c65e] font-mono">${s.pack} lb Pack</span>` : ''}
+                    </div>
+                    <div class="text-xs text-[#d6b244]">Fuel: ${s.fuel}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWearablesTab() {
+      return `
+        <div class="space-y-4">
+          <div class="tac-surface rounded-2xl p-4 border-[#3e522d] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">Hybrid OPSEC Telemetry Pipeline</span>
+              <button onclick="syncAllWearables()" class="px-2.5 py-1 rounded-lg bg-[#25311d] hover:bg-[#314226] text-[#9ec16a] text-xs font-bold border border-[#425739]">Sync All</button>
+            </div>
+            <p class="text-xs text-[#aeb8b1]">Apple HealthKit operates 100% on-device. WHOOP, Garmin, Oura, Strava, and COROS use OAuth2 PKCE with automatic GPS &amp; route polyline stripping.</p>
+            ${state.profile.offlineOnly ? `<p class="text-xs text-[#f0be67] font-semibold">Offline-Only Field Mode is ON in Profile: cloud OAuth APIs paused; HealthKit active.</p>` : ''}
+          </div>
+
+          <div class="space-y-2.5">
+            ${state.wearables.map(w => `
+              <div class="tac-surface rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-bold text-[#f2f4f2]">${w.name}</span>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded-full ${w.connected ? 'bg-[#1d3124] text-[#6ce09e] border border-[#31583e]' : 'bg-[#222825] text-[#8c9690]'}">
+                      ${w.connected ? 'CONNECTED' : 'DISCONNECTED'}
+                    </span>
+                  </div>
+                  <div class="text-xs font-mono text-[#d6b244]">${w.transport} • ${w.lastSync}</div>
+                  <div class="text-xs text-[#9ca69f]">${w.metrics}</div>
+                </div>
+                <button onclick="toggleWearable('${w.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${w.connected ? 'bg-[#252c28] hover:bg-[#323b36] text-[#d3dbd6]' : 'bg-tac-scarlet text-white'}">
+                  ${w.connected ? 'Disconnect' : 'Connect'}
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMCTFTab() {
+      const domains = ["Physical", "Mental", "Social", "Spiritual"];
+      const filtered = MCTF_RESOURCES.filter(r => r.domain === state.mctfDomain);
+      const phases = ["INHALE (4s)", "HOLD (4s)", "EXHALE (4s)", "HOLD (4s)"];
+      const currentPhase = state.breathActive ? phases[Math.floor(state.breathTick / 4) % 4] : "READY — 4-4-4-4 BOX BREATHING";
+      const phaseSec = state.breathActive ? (4 - (state.breathTick % 4)) : 4;
+
+      return `
+        <div class="space-y-4">
+          <!-- Domain Filter Pills -->
+          <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#151917] border border-[#28302b]">
+            ${domains.map(d => `
+              <button onclick="setMctfDomain('${d}')" class="py-2 rounded-lg text-xs font-bold transition ${state.mctfDomain === d ? 'bg-tac-scarlet text-white shadow' : 'text-[#9ca69f] hover:text-white'}">${d}</button>
+            `).join("")}
+          </div>
+
+          <!-- Interactive Tactical Box Breathing Tool -->
+          <div class="tac-surface rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Tactical Down-Regulation (Offline)</div>
+              <div id="breathPhaseLabel" class="text-sm font-bold text-[#f2f4f2] font-mono">${currentPhase}</div>
+              <button onclick="toggleBreathing()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.breathActive ? 'bg-[#a6192e] text-white' : 'bg-tac-olive text-white'}">
+                ${state.breathActive ? 'Stop Drill' : 'Start Box Breathing'}
+              </button>
+            </div>
+            <div id="breathCircle" class="w-16 h-16 shrink-0 rounded-full border-2 border-[#87a35a] bg-[#1e2918] flex items-center justify-center font-mono text-lg font-bold text-[#9ec16a] ${state.breathActive ? 'breath-pulse' : ''}">
+              ${phaseSec}s
+            </div>
+          </div>
+
+          <!-- Curated Offline Guides -->
+          <div class="space-y-3">
+            ${filtered.map(res => `
+              <div class="tac-surface rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono font-bold text-[#d6b244]">${res.tag}</span>
+                  <span class="text-[#87928b]">${res.mins} min • Offline Cached</span>
+                </div>
+                <h3 class="text-sm font-bold text-[#f2f4f2]">${res.title}</h3>
+                <p class="text-xs text-[#aeb8b1] leading-relaxed">${res.summary}</p>
+                <ul class="space-y-1 pt-1">
+                  ${res.steps.map(st => `<li class="text-xs text-[#dce4df] flex gap-2"><span class="text-[#87a35a]">▸</span><span>${st}</span></li>`).join("")}
+                </ul>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfileTab() {
+      const p = state.profile;
+      const bcp = computeBCP();
+      const ft = Math.floor(p.heightInches / 12);
+      const inch = p.heightInches % 12;
+
+      return `
+        <div class="space-y-4">
+          <!-- Anthropometrics Input -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Marine Anthropometrics (OPSEC-Safe)</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-[#9ca69f] mb-1">Callsign / Alias</label>
+                <input type="text" value="${p.callsign}" oninput="updateProfile('callsign', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]"/>
+              </div>
+              <div>
+                <label class="block text-xs text-[#9ca69f] mb-1">Biological Sex (USMC Tables)</label>
+                <select onchange="updateProfile('sex', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                  <option value="male" ${p.sex === 'male' ? 'selected' : ''}>Male</option>
+                  <option value="female" ${p.sex === 'female' ? 'selected' : ''}>Female</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              <div class="text-xs">
+                <div class="flex justify-between mb-1"><span>Age</span><span class="font-mono font-bold">${p.age} years</span></div>
+                <input type="range" min="17" max="55" value="${p.age}" oninput="updateProfile('age', Number(this.value))" class="w-full"/>
+              </div>
+              <div class="text-xs">
+                <div class="flex justify-between mb-1"><span>Height</span><span class="font-mono font-bold">${p.heightInches} in (${ft}'${inch}")</span></div>
+                <input type="range" min="58" max="80" value="${p.heightInches}" oninput="updateProfile('heightInches', Number(this.value))" class="w-full"/>
+              </div>
+              <div class="text-xs">
+                <div class="flex justify-between mb-1"><span>Weight</span><span class="font-mono font-bold">${p.weightLbs} lbs</span></div>
+                <input type="range" min="100" max="275" value="${p.weightLbs}" oninput="updateProfile('weightLbs', Number(this.value))" class="w-full"/>
+              </div>
+              <div class="text-xs">
+                <div class="flex justify-between mb-1"><span>Estimated / Taped Body Fat %</span><span class="font-mono font-bold">${p.bodyFatPercent.toFixed(1)}%</span></div>
+                <input type="range" min="6" max="32" step="0.5" value="${p.bodyFatPercent}" oninput="updateProfile('bodyFatPercent', Number(this.value))" class="w-full"/>
+              </div>
+              <div>
+                <label class="block text-xs text-[#9ca69f] mb-1">Operational Tempo</label>
+                <select onchange="updateProfile('tempo', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                  <option value="garrison" ${p.tempo === 'garrison' ? 'selected' : ''}>Garrison</option>
+                  <option value="fieldOps" ${p.tempo === 'fieldOps' ? 'selected' : ''}>Field / FTX</option>
+                  <option value="highOptempo" ${p.tempo === 'highOptempo' ? 'selected' : ''}>High OPTEMPO / Deployment</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- USMC BCP Live Readout -->
+          <div class="tac-surface rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC BCP Standard (MCO 6110.3A)</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full border ${bcp.badgeClass}">${bcp.status}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-[#1a201d]">
+                <div class="text-[#87928b]">Max Weight for ${p.heightInches}"</div>
+                <div class="text-base font-bold font-mono mt-0.5">${bcp.maxWt} lbs</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#1a201d]">
+                <div class="text-[#87928b]">Weight Margin</div>
+                <div class="text-base font-bold font-mono mt-0.5 ${bcp.margin >= 0 ? 'text-[#4caf7d]' : 'text-[#e09f3e]'}">${bcp.margin >= 0 ? '+' : ''}${bcp.margin} lbs</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#1a201d]">
+                <div class="text-[#87928b]">Max Allowable BF%</div>
+                <div class="text-base font-bold font-mono mt-0.5">${bcp.maxBF}%</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[#1a201d]">
+                <div class="text-[#87928b]">BMR / Baseline TDEE</div>
+                <div class="text-base font-bold font-mono mt-0.5">${bcp.bmr} / ${bcp.baselineTDEE}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OPSEC Toggles -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">OPSEC &amp; Field Security Controls</div>
+            ${[
+              ["stripGPS", "Strip GPS &amp; Route Coordinates", "Drops lat/lng and polylines from Strava, Garmin &amp; COROS"],
+              ["offlineOnly", "Offline-Only Field Mode", "Disables cloud OAuth sync; uses local HealthKit &amp; Watch only"],
+              ["faceID", "Face ID + NSFileProtectionComplete", "Hardware-encrypted on-device storage"]
+            ].map(([key, title, desc]) => `
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div class="text-xs font-semibold text-[#f2f4f2]">${title}</div>
+                  <div class="text-xs text-[#8e9992]">${desc}</div>
+                </div>
+                <input type="checkbox" ${p[key] ? 'checked' : ''} onchange="updateProfile('${key}', this.checked)" class="w-4 h-4 accent-[#c9a227]"/>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      saveState();
+      const content = document.getElementById("screenContent");
+      const r = computeReadiness();
+
+      // Update chrome badges
+      document.getElementById("statusCallsign").textContent = (state.profile.callsign || "MARINE").toUpperCase();
+      const connectedCount = state.wearables.filter(w => w.connected).length;
+      document.getElementById("statusWearablesCount").textContent = `${connectedCount} SENSOR${connectedCount === 1 ? '' : 'S'}`;
+      document.getElementById("headerOpsecBadge").innerHTML = state.profile.stripGPS
+        ? `<span class="w-2 h-2 rounded-full bg-[#4caf7d]"></span> OPSEC: GPS STRIPPED`
+        : `<span class="w-2 h-2 rounded-full bg-[#e09f3e]"></span> GPS ALLOWED`;
+      document.getElementById("headerModeBadge").textContent = state.profile.offlineOnly ? "OFFLINE HEALTHKIT ONLY" : "HYBRID SYNC";
+
+      // Update Watch Glance
+      const watchPill = document.getElementById("watchReadyPill");
+      watchPill.textContent = `${r.score}%`;
+      watchPill.style.color = r.color;
+
+      // Update Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle("tab-active", active);
+        btn.classList.toggle("tab-inactive", !active);
+      });
+
+      if (state.activeTab === "readiness") content.innerHTML = renderReadinessTab();
+      else if (state.activeTab === "fuel") content.innerHTML = renderFuelTab();
+      else if (state.activeTab === "plans") content.innerHTML = renderPlansTab();
+      else if (state.activeTab === "wearables") content.innerHTML = renderWearablesTab();
+      else if (state.activeTab === "mctf") content.innerHTML = renderMCTFTab();
+      else content.innerHTML = renderProfileTab();
+    }
+
+    // ===== INTERACTIVE ACTIONS =====
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    function syncSimulatorInputs() {
+      document.getElementById("simHrv").value = state.biometrics.hrvMs;
+      document.getElementById("simHrvVal").textContent = `${state.biometrics.hrvMs} ms`;
+      document.getElementById("simRhr").value = state.biometrics.rhrBpm;
+      document.getElementById("simRhrVal").textContent = `${state.biometrics.rhrBpm} bpm`;
+      document.getElementById("simSleep").value = state.biometrics.sleepHours;
+      document.getElementById("simSleepVal").textContent = `${state.biometrics.sleepHours.toFixed(1)} hrs`;
+      document.getElementById("simStrain").value = state.biometrics.dailyStrain;
+      document.getElementById("simStrainVal").textContent = state.biometrics.dailyStrain.toFixed(1);
+      document.getElementById("simCal").value = state.biometrics.activeCalories;
+      document.getElementById("simCalVal").textContent = `${state.biometrics.activeCalories} kcal`;
+    }
+
+    ["simHrv", "simRhr", "simSleep", "simStrain", "simCal"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "simHrv") state.biometrics.hrvMs = v;
+        if (id === "simRhr") state.biometrics.rhrBpm = v;
+        if (id === "simSleep") state.biometrics.sleepHours = v;
+        if (id === "simStrain") state.biometrics.dailyStrain = v;
+        if (id === "simCal") state.biometrics.activeCalories = v;
+        syncSimulatorInputs();
+        render();
+      });
+    });
+
+    window.applyScenario = function(type) {
+      if (type === "peak") {
+        Object.assign(state.biometrics, { hrvMs: 84, rhrBpm: 48, sleepHours: 8.1, restorativePct: 45, dailyStrain: 12.6, activeCalories: 840 });
+      } else if (type === "ruck") {
+        Object.assign(state.biometrics, { hrvMs: 62, rhrBpm: 54, sleepHours: 6.9, restorativePct: 34, dailyStrain: 18.6, activeCalories: 1980 });
+      } else {
+        Object.assign(state.biometrics, { hrvMs: 44, rhrBpm: 61, sleepHours: 4.3, restorativePct: 21, dailyStrain: 19.4, activeCalories: 1350 });
+      }
+      syncSimulatorInputs();
+      render();
+    };
+
+    window.addHydration = (oz) => { state.hydrationOz = Math.max(0, state.hydrationOz + oz); render(); };
+    window.quickAddMeal = (idx) => {
+      const p = MEAL_PRESETS[idx];
+      state.meals.push({ id: Date.now() + Math.random(), ...p });
+      render();
+    };
+    window.addCustomMeal = () => {
+      const name = document.getElementById("customMealName").value.trim() || "Custom Tactical Meal";
+      const p = Math.max(0, Number(document.getElementById("customP").value) || 0);
+      const c = Math.max(0, Number(document.getElementById("customC").value) || 0);
+      const f = Math.max(0, Number(document.getElementById("customF").value) || 0);
+      state.meals.push({ id: Date.now(), name, cat: "Custom", kcal: p*4 + c*4 + f*9, p, c, f });
+      render();
+    };
+    window.removeMeal = (id) => { state.meals = state.meals.filter(m => m.id !== id); render(); };
+    window.clearMeals = () => { state.meals = []; render(); };
+    window.changeGoal = (g) => { state.selectedGoal = g; render(); };
+    window.updateConstraint = (k, v) => { state.constraints[k] = v; render(); };
+    window.updatePFT = (k, v) => { state.pft[k] = Number(v); render(); };
+    window.updateCFT = (k, v) => { state.cft[k] = Number(v); render(); };
+    window.updateProfile = (k, v) => { state.profile[k] = v; render(); };
+    window.setMctfDomain = (d) => { state.mctfDomain = d; render(); };
+    window.setModalityFilter = (m) => { state.modalityFilter = m; render(); };
+    window.addWorkoutSession = () => {
+      const modEl = document.getElementById("logModality");
+      const dayEl = document.getElementById("logDaysAgo");
+      const minEl = document.getElementById("logMins");
+      const distEl = document.getElementById("logDist");
+      const modality = modEl ? modEl.value : "running";
+      const daysAgo = dayEl ? clamp(Number(dayEl.value) || 0, 0, 6) : 0;
+      const mins = minEl ? clamp(Number(minEl.value) || 30, 5, 360) : 30;
+      const dist = distEl && distEl.value !== "" ? Math.max(0, Number(distEl.value) || 0) : 0;
+      const meta = MODALITIES[modality] || MODALITIES.hiit;
+      const kcal = Math.round(mins * meta.kcalPerMin);
+      const activeSources = state.wearables.filter(w => w.connected).map(w => w.name.split(" ")[0]);
+      const source = activeSources[0] || "Manual";
+
+      state.workouts.push({
+        id: Date.now() + Math.random(),
+        daysAgo,
+        modality,
+        title: `${meta.label} Session`,
+        mins,
+        kcal,
+        dist,
+        source
+      });
+
+      // If logged for Today, reflect burn in live active calories so Macro targets update too
+      if (daysAgo === 0) {
+        state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + kcal, 250, 2400);
+        syncSimulatorInputs();
+      }
+      render();
+    };
+    window.removeWorkout = (id) => {
+      state.workouts = state.workouts.filter(w => w.id !== id);
+      render();
+    };
+
+    window.toggleWearable = (id) => {
+      const w = state.wearables.find(x => x.id === id);
+      if (!w) return;
+      if (!w.connected && w.id !== "apple" && state.profile.offlineOnly) {
+        alert("Offline-Only Field Mode is enabled in Profile. Disable it to authorize cloud OAuth2 wearables.");
+        return;
+      }
+      w.connected = !w.connected;
+      w.lastSync = w.connected ? "Just now" : "Not linked";
+      render();
+    };
+
+    window.syncAllWearables = () => {
+      state.wearables.forEach(w => { if (w.connected) w.lastSync = "Just now"; });
+      render();
+    };
+
+    window.adjustWatchPack = (delta) => {
+      state.watchPackLbs = clamp(state.watchPackLbs + delta, 20, 85);
+      document.getElementById("watchPackVal").textContent = `${state.watchPackLbs} lb`;
+    };
+
+    window.toggleWatchRuck = () => {
+      state.watchRuckActive = !state.watchRuckActive;
+      const btn = document.getElementById("watchRuckBtn");
+      btn.textContent = state.watchRuckActive ? "RUCK ACTIVE • STOP" : "START RUCK";
+      btn.style.backgroundColor = state.watchRuckActive ? "#a6192e" : "#556b2f";
+    };
+
+    window.toggleBreathing = () => {
+      state.breathActive = !state.breathActive;
+      if (state.breathTimer) { clearInterval(state.breathTimer); state.breathTimer = null; }
+      state.breathTick = 0;
+      if (state.breathActive) {
+        state.breathTimer = setInterval(() => {
+          state.breathTick++;
+          if (state.activeTab === "mctf") {
+            const phases = ["INHALE (4s)", "HOLD (4s)", "EXHALE (4s)", "HOLD (4s)"];
+            const el = document.getElementById("breathPhaseLabel");
+            const c = document.getElementById("breathCircle");
+            if (el) el.textContent = phases[Math.floor(state.breathTick / 4) % 4];
+            if (c) c.textContent = `${4 - (state.breathTick % 4)}s`;
+          }
+        }, 1000);
+      }
+      render();
+    };
+
+    // ===== LOCALSTORAGE PERSISTENCE (ON-DEVICE iPHONE STORAGE) =====
+    const STORAGE_KEY = "corpsready_iphone_state_v1";
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.profile) Object.assign(state.profile, saved.profile);
+        if (saved.biometrics) Object.assign(state.biometrics, saved.biometrics);
+        if (saved.pft) Object.assign(state.pft, saved.pft);
+        if (saved.cft) Object.assign(state.cft, saved.cft);
+        if (saved.constraints) Object.assign(state.constraints, saved.constraints);
+        if (saved.selectedGoal && GOALS[saved.selectedGoal]) state.selectedGoal = saved.selectedGoal;
+        if (Array.isArray(saved.meals)) state.meals = saved.meals;
+        if (Array.isArray(saved.workouts)) state.workouts = saved.workouts;
+        if (Array.isArray(saved.wearables)) state.wearables = saved.wearables;
+        if (typeof saved.hydrationOz === "number") state.hydrationOz = saved.hydrationOz;
+      } catch (e) {}
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          profile: state.profile,
+          biometrics: state.biometrics,
+          pft: state.pft,
+          cft: state.cft,
+          constraints: state.constraints,
+          selectedGoal: state.selectedGoal,
+          meals: state.meals,
+          workouts: state.workouts,
+          wearables: state.wearables,
+          hydrationOz: state.hydrationOz
+        }));
+      } catch (e) {}
+    }
+    loadSavedState();
+
+    syncSimulatorInputs();
+    render();
+  </script>
+</body>
+</html>
