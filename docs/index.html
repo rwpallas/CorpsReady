@@ -511,10 +511,14 @@
         activeCalories: 920
       },
       telemetryMeta: {
-        sourceName: "Apple Health / Watch",
-        linkMode: "On-Device Baseline",
+        sourceId: null,
+        sourceName: null,
+        linkMode: null,
         updatedAtISO: null,
-        lastFields: []
+        sleepSourceId: null,
+        sleepSourceName: null,
+        sleepLinkMode: null,
+        preferredSleepSourceId: null
       },
       pft: { pullUps: 18, plankSec: 215, runSec: 1200 },
       cft: { mtcSec: 182, ammoLifts: 96, mufSec: 155 },
@@ -541,12 +545,12 @@
         targetServiceScores: { army: 450, navy: 90, airForce: 90, spaceForce: 90, coastGuard: 90 }
       },
       wearables: [
-        { id: "apple", slug: "apple_health", name: "Apple Health / Watch", transport: "HealthKit / iOS Shortcuts", connected: true, linkMode: "On-Device", metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Just now" },
         { id: "whoop", slug: "whoop", name: "WHOOP", transport: "API v1 / CSV / Guided", connected: false, linkMode: "Not linked", metrics: "Recovery • Strain • HRV • Sleep", lastSync: "Tap Link to setup" },
-        { id: "garmin", slug: "garmin", name: "Garmin Connect", transport: "CSV / TCX / GPX / Guided", connected: false, linkMode: "Not linked", metrics: "Body Battery • VO2 • Ruck (GPS Stripped)", lastSync: "Tap Link to setup" },
-        { id: "oura", slug: "oura", name: "Oura Ring", transport: "API v2 PAT / JSON / Guided", connected: false, linkMode: "Not linked", metrics: "Readiness • HRV Balance • Temp Delta", lastSync: "Tap Link to setup" },
+        { id: "garmin", slug: "garmin", name: "Garmin Connect", transport: "CSV / TCX / GPX / Guided", connected: false, linkMode: "Not linked", metrics: "Body Battery • VO2 • Sleep • Ruck (GPS Stripped)", lastSync: "Tap Link to setup" },
+        { id: "oura", slug: "oura", name: "Oura Ring", transport: "API v2 PAT / JSON / Guided", connected: false, linkMode: "Not linked", metrics: "Readiness • HRV Balance • Sleep • Temp Delta", lastSync: "Tap Link to setup" },
         { id: "strava", slug: "strava", name: "Strava", transport: "Live API v3 / CSV / GPX", connected: false, linkMode: "Not linked", metrics: "Runs • Rucks • Pace (GPS Stripped)", lastSync: "Tap Link to setup" },
-        { id: "coros", slug: "coros", name: "COROS", transport: "CSV / TCX / GPX / Guided", connected: false, linkMode: "Not linked", metrics: "EvoLab Load • Base Fitness • Pace", lastSync: "Tap Link to setup" }
+        { id: "coros", slug: "coros", name: "COROS", transport: "CSV / TCX / GPX / Guided", connected: false, linkMode: "Not linked", metrics: "EvoLab Load • Base Fitness • Pace", lastSync: "Tap Link to setup" },
+        { id: "apple", slug: "apple_health", name: "Apple Health / Watch", transport: "HealthKit / iOS Shortcuts", connected: false, linkMode: "Not linked", metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Tap Link to setup" }
       ],
       wearableHub: {
         backendUrl: "",
@@ -1251,6 +1255,51 @@
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
+    function resolveTelemetryAttribution() {
+      const linked = (state.wearables || []).filter(w => w.connected);
+      const linkedById = Object.fromEntries(linked.map(w => [w.id, w]));
+      const meta = state.telemetryMeta || {};
+      const sleepPriority = ["whoop", "oura", "garmin", "coros", "apple", "strava"];
+
+      let sleepWearable = null;
+      if (meta.preferredSleepSourceId && linkedById[meta.preferredSleepSourceId]) {
+        sleepWearable = linkedById[meta.preferredSleepSourceId];
+      } else if (meta.sleepSourceId && linkedById[meta.sleepSourceId]) {
+        sleepWearable = linkedById[meta.sleepSourceId];
+      } else {
+        for (const id of sleepPriority) {
+          if (linkedById[id]) { sleepWearable = linkedById[id]; break; }
+        }
+      }
+
+      const linkedNames = linked.map(w => w.name);
+      let topSourceLabel = "No Wearable Linked";
+      let topModeLabel = "Sample Baseline";
+      if (linkedNames.length > 0) {
+        topSourceLabel = linkedNames.join(" • ");
+        topModeLabel = sleepWearable
+          ? `Sleep: ${sleepWearable.name}${meta.sleepLinkMode && meta.sleepSourceId === sleepWearable.id ? ` (${meta.sleepLinkMode})` : ''}`
+          : (linked[0].linkMode || "Linked");
+      } else if (meta.sourceId === "simulator") {
+        topSourceLabel = "Live Simulator";
+        topModeLabel = "Manual Slider";
+      }
+
+      const sleepSourceShort = sleepWearable
+        ? sleepWearable.name.replace(" Connect", "").replace(" / Watch", "")
+        : (meta.sourceId === "simulator" ? "Simulator" : "Unlinked");
+
+      return {
+        linked,
+        sleepWearable,
+        topSourceLabel,
+        topModeLabel,
+        sleepSourceName: sleepWearable ? sleepWearable.name : sleepSourceShort,
+        sleepSourceShort,
+        updatedAtISO: meta.updatedAtISO || null
+      };
+    }
+
     // ===== RENDERERS =====
     function renderReadinessTab() {
       const r = computeReadiness();
@@ -1272,10 +1321,10 @@
         return `${x},${y.toFixed(1)}`;
       }).join(" ");
 
-      const meta = state.telemetryMeta || { sourceName: "Apple Health / Watch", linkMode: "Baseline", updatedAtISO: null, lastFields: [] };
-      const syncTimeLabel = meta.updatedAtISO
-        ? new Date(meta.updatedAtISO).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : "Ready";
+      const attr = resolveTelemetryAttribution();
+      const syncTimeLabel = attr.updatedAtISO
+        ? new Date(attr.updatedAtISO).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : (attr.linked.length > 0 ? "Synced" : "Setup");
       const totalSleepMins = Math.round(b.sleepHours * 60);
       const sleepH = Math.floor(totalSleepMins / 60);
       const sleepM = totalSleepMins % 60;
@@ -1292,9 +1341,10 @@
           <div class="tac-surface rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 border-[#354632]">
             <div class="min-w-0">
               <div class="text-[10px] font-mono uppercase tracking-wider text-[#9ec16a]">Operational Telemetry Source</div>
-              <div class="text-xs font-semibold text-[#e7ede9] truncate">${meta.sourceName} • <span class="text-[#d6b244]">${meta.linkMode}</span> <span class="text-[#8e9992] font-mono">(${syncTimeLabel})</span></div>
+              <div class="text-xs font-semibold text-[#e7ede9] truncate">${attr.topSourceLabel}</div>
+              <div class="text-[11px] font-mono text-[#d6b244] truncate">${attr.topModeLabel} <span class="text-[#8e9992]">(${syncTimeLabel})</span></div>
             </div>
-            <button onclick="switchTab('wearables')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#232f1e] hover:bg-[#2f4029] border border-[#425739] text-[11px] font-bold text-[#9ec16a]">Upload / Sync</button>
+            <button onclick="switchTab('wearables')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#232f1e] hover:bg-[#2f4029] border border-[#425739] text-[11px] font-bold text-[#9ec16a]">${attr.linked.length > 0 ? 'Upload / Sync' : 'Link Device'}</button>
           </div>
 
           <!-- Hero Readiness Card -->
@@ -1343,7 +1393,7 @@
               <div class="h-1.5 rounded-full bg-[#222925] overflow-hidden mt-1.5">
                 <div class="h-full rounded-full" style="width:${sleepBarPct}%;background:${sleepStatus.color}"></div>
               </div>
-              <div class="text-[11px] font-mono mt-1 text-[#87a35a] truncate">${b.restorativePct}% REM+Deep • ${meta.sourceName.split(" ")[0]}</div>
+              <div class="text-[11px] font-mono mt-1 text-[#87a35a] truncate">${b.restorativePct}% REM+Deep • ${attr.sleepSourceShort}</div>
             </div>
             <div class="tac-surface rounded-xl p-3">
               <div class="text-xs font-mono text-[#87928b]">VO2 MAX / STRAIN</div>
@@ -2154,6 +2204,28 @@
             ` : ''}
           </div>
 
+          ${(() => {
+            const attr = resolveTelemetryAttribution();
+            if (attr.linked.length < 1) return '';
+            return `
+              <div class="tac-surface rounded-2xl p-3.5 space-y-2 border-[#384a36]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#9ec16a]">Active Sleep Source (Operational Overview)</span>
+                  <span class="text-[11px] font-mono text-[#d6b244]">${attr.sleepSourceName}</span>
+                </div>
+                ${attr.linked.length > 1 ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${attr.linked.map(lw => `
+                      <button onclick="setPreferredSleepSource('${lw.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${attr.sleepWearable && attr.sleepWearable.id === lw.id ? 'bg-tac-olive text-white border-[#7c9c4a]' : 'bg-[#171c19] text-[#aeb8b1] border-[#2c3630] hover:text-white'}">
+                        Use ${lw.name} for Sleep
+                      </button>
+                    `).join("")}
+                  </div>
+                ` : `<div class="text-[11px] text-[#9ca69f]">Sleep &amp; readiness metrics pull automatically from your linked <strong>${attr.sleepSourceName}</strong> data.</div>`}
+              </div>
+            `;
+          })()}
+
           <!-- Optional SENTINEL Backend Connector URL -->
           <div class="tac-surface rounded-2xl p-3.5 space-y-1.5">
             <div class="flex items-center justify-between">
@@ -2537,10 +2609,11 @@
         if (id === "simStrain") state.biometrics.dailyStrain = v;
         if (id === "simCal") state.biometrics.activeCalories = v;
         state.telemetryMeta = {
+          ...(state.telemetryMeta || {}),
+          sourceId: "simulator",
           sourceName: "Live Simulator",
           linkMode: "Manual Slider",
-          updatedAtISO: new Date().toISOString(),
-          lastFields: [id]
+          updatedAtISO: new Date().toISOString()
         };
         syncSimulatorInputs();
         render();
@@ -3006,22 +3079,49 @@
       w.connected = false;
       w.linkMode = "Not linked";
       w.lastSync = "Tap Link to setup";
-      state.wearableHub.statusMsg = `Disconnected ${w.name}. Local biometric cache retained.`;
+      const meta = state.telemetryMeta || {};
+      if (meta.sourceId === id) { meta.sourceId = null; meta.sourceName = null; meta.linkMode = null; }
+      if (meta.sleepSourceId === id) { meta.sleepSourceId = null; meta.sleepSourceName = null; meta.sleepLinkMode = null; }
+      if (meta.preferredSleepSourceId === id) { meta.preferredSleepSourceId = null; }
+      state.telemetryMeta = meta;
+      const attr = resolveTelemetryAttribution();
+      state.wearableHub.statusMsg = `Disconnected ${w.name}. Active sleep source: ${attr.sleepSourceName}.`;
       render();
     };
 
-    function markWearableLinked(id, linkMode, msg) {
+    window.setPreferredSleepSource = (id) => {
+      const w = state.wearables.find(x => x.id === id && x.connected);
+      if (!w) return;
+      state.telemetryMeta = {
+        ...(state.telemetryMeta || {}),
+        preferredSleepSourceId: id,
+        sleepSourceId: id,
+        sleepSourceName: w.name,
+        sleepLinkMode: w.linkMode || "Linked"
+      };
+      state.wearableHub.statusMsg = `Operational Overview Sleep source set to ${w.name} ✓`;
+      render();
+    };
+
+    function markWearableLinked(id, linkMode, msg, opts = {}) {
       const w = state.wearables.find(x => x.id === id);
       if (w) {
         w.connected = true;
         w.linkMode = linkMode;
         w.lastSync = "Just now";
       }
+      const prev = state.telemetryMeta || {};
+      const prevSleepStillLinked = prev.sleepSourceId && state.wearables.some(x => x.id === prev.sleepSourceId && x.connected);
+      const shouldSetSleepSource = opts.updatedSleep === true || !prevSleepStillLinked;
       state.telemetryMeta = {
+        ...prev,
+        sourceId: id,
         sourceName: w ? w.name : "Wearable",
         linkMode,
         updatedAtISO: new Date().toISOString(),
-        lastFields: ["sleep", "hrv", "rhr", "strain"]
+        sleepSourceId: shouldSetSleepSource ? id : prev.sleepSourceId,
+        sleepSourceName: shouldSetSleepSource ? (w ? w.name : "Wearable") : prev.sleepSourceName,
+        sleepLinkMode: shouldSetSleepSource ? linkMode : prev.sleepLinkMode
       };
       state.wearableHub.statusMsg = msg;
       syncSimulatorInputs();
@@ -3120,7 +3220,7 @@
           if (typeof tel.activeCalories === "number") state.biometrics.activeCalories = clamp(Math.round(tel.activeCalories), 200, 3500);
           hub.isFetching = false;
           hub.tokenInput = "";
-          markWearableLinked(id, "Live API", `Synced live ${w.name} telemetry (Sleep ${state.biometrics.sleepHours.toFixed(1)}h / ${state.biometrics.restorativePct}% REM+Deep, HRV ${state.biometrics.hrvMs}ms) — Operational Overview updated ✓`);
+          markWearableLinked(id, "Live API", `Synced live ${w.name} telemetry (Sleep ${state.biometrics.sleepHours.toFixed(1)}h / ${state.biometrics.restorativePct}% REM+Deep, HRV ${state.biometrics.hrvMs}ms) — Operational Overview updated ✓`, { updatedSleep: typeof tel.sleepHours === "number" });
           return;
         }
 
@@ -3150,7 +3250,7 @@
           if (addedKcal > 0) state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + addedKcal, 250, 3500);
           hub.isFetching = false;
           hub.tokenInput = "";
-          markWearableLinked(id, "Live API", `Pulled ${Array.isArray(sanitizedActs) ? Math.min(3, sanitizedActs.length) : 0} live Strava workouts (GPS maps & coordinates stripped) — Operational Overview updated ✓`);
+          markWearableLinked(id, "Live API", `Pulled ${Array.isArray(sanitizedActs) ? Math.min(3, sanitizedActs.length) : 0} live Strava workouts (GPS maps & coordinates stripped) — Operational Overview updated ✓`, { updatedSleep: false });
           return;
         }
 
@@ -3189,7 +3289,7 @@
         });
         state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + kcal, 250, 3500);
         state.biometrics.dailyStrain = clamp(Number((state.biometrics.dailyStrain + mins * 0.05).toFixed(1)), 0, 21);
-        markWearableLinked(wearableId, "TCX/GPX Import", `Imported ${filename} (${mins} min, ${kcal} kcal${distMi ? `, ${distMi} mi` : ""}). Stripped ${latTags} GPS coordinates — Operational Overview updated ✓`);
+        markWearableLinked(wearableId, "TCX/GPX Import", `Imported ${filename} (${mins} min, ${kcal} kcal${distMi ? `, ${distMi} mi` : ""}). Stripped ${latTags} GPS coordinates — Operational Overview updated ✓`, { updatedSleep: false });
         return;
       }
 
@@ -3223,7 +3323,7 @@
           if (kcal !== null) state.biometrics.activeCalories = clamp(Math.round(kcal), 200, 3500);
           if (strain !== null) state.biometrics.dailyStrain = clamp(strain, 0, 21);
           if (vo2 !== null) state.biometrics.vo2Max = clamp(vo2, 25, 85);
-          markWearableLinked(wearableId, "JSON Import", `Imported ${filename} — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm. Operational Overview updated ✓`);
+          markWearableLinked(wearableId, "JSON Import", `Imported ${filename} — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm. Operational Overview updated ✓`, { updatedSleep: sleep !== null });
           return;
         } catch (e) {
           state.wearableHub.statusMsg = `Invalid JSON in ${filename}.`;
@@ -3319,7 +3419,7 @@
           mins, kcal: Math.round(kcal || mins * 10), dist: dist || 0, source: w.name
         });
       }
-      markWearableLinked(wearableId, "CSV Import", `Imported ${filename} — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm. Operational Overview updated ✓`);
+      markWearableLinked(wearableId, "CSV Import", `Imported ${filename} — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm. Operational Overview updated ✓`, { updatedSleep: sleep !== null });
     }
 
     window.handleWearableFileImport = (event, wearableId) => {
@@ -3358,7 +3458,7 @@
       state.biometrics.dailyStrain = clamp(val("gStrain", state.biometrics.dailyStrain), 0, 21);
       state.biometrics.activeCalories = clamp(Math.round(val("gKcal", state.biometrics.activeCalories)), 200, 3500);
       state.biometrics.vo2Max = clamp(val("gVo2", state.biometrics.vo2Max), 25, 85);
-      markWearableLinked(wearableId, "Guided Input", `Updated biometrics (Sleep ${state.biometrics.sleepHours.toFixed(1)}h / ${state.biometrics.restorativePct}% REM+Deep, HRV ${state.biometrics.hrvMs}ms) — Operational Overview updated ✓`);
+      markWearableLinked(wearableId, "Guided Input", `Updated biometrics (Sleep ${state.biometrics.sleepHours.toFixed(1)}h / ${state.biometrics.restorativePct}% REM+Deep, HRV ${state.biometrics.hrvMs}ms) — Operational Overview updated ✓`, { updatedSleep: true });
     };
 
     window.toggleShortcutsBridge = () => {
@@ -3390,7 +3490,7 @@
       if (clean.restorativePct !== undefined) state.biometrics.restorativePct = clamp(Math.round(Number(clean.restorativePct)), 10, 75);
       if (clean.kcal !== undefined) state.biometrics.activeCalories = clamp(Math.round(Number(clean.kcal)), 200, 3500);
       if (clean.strain !== undefined) state.biometrics.dailyStrain = clamp(Number(clean.strain), 0, 21);
-      markWearableLinked(clean.source || "apple", "iOS Shortcuts", `Synced Apple Health via iOS Shortcuts — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms. Operational Overview updated ✓`);
+      markWearableLinked(clean.source || "apple", "iOS Shortcuts", `Synced Apple Health via iOS Shortcuts — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms. Operational Overview updated ✓`, { updatedSleep: parsedSleep !== null });
     }
 
     function ingestShortcutsUrlSync() {
@@ -3485,8 +3585,37 @@
         if (Array.isArray(saved.wearables)) {
           saved.wearables.forEach(sw => {
             const target = state.wearables.find(w => w.id === sw.id);
-            if (target) Object.assign(target, sw);
+            if (!target) return;
+            // Migrate legacy fake-connected Apple Health if user never actually synced Apple via Shortcuts/CSV/Guided
+            if (sw.id === "apple" && sw.connected && (!sw.linkMode || sw.linkMode === "On-Device")) {
+              const otherLinked = saved.wearables.some(x => x.id !== "apple" && x.connected);
+              if (otherLinked) {
+                target.connected = false;
+                target.linkMode = "Not linked";
+                target.lastSync = "Tap Link to setup";
+                return;
+              }
+            }
+            Object.assign(target, sw);
           });
+        }
+        // Clear any stale telemetryMeta referencing a disconnected wearable (e.g., legacy Apple default)
+        const isLinked = (id) => state.wearables.some(w => w.id === id && w.connected);
+        if (state.telemetryMeta.sleepSourceId && !isLinked(state.telemetryMeta.sleepSourceId)) {
+          state.telemetryMeta.sleepSourceId = null;
+          state.telemetryMeta.sleepSourceName = null;
+          state.telemetryMeta.sleepLinkMode = null;
+        }
+        if (state.telemetryMeta.sourceId && state.telemetryMeta.sourceId !== "simulator" && !isLinked(state.telemetryMeta.sourceId)) {
+          state.telemetryMeta.sourceId = null;
+          state.telemetryMeta.sourceName = null;
+          state.telemetryMeta.linkMode = null;
+        }
+        if (state.telemetryMeta.sourceName && state.telemetryMeta.sourceName.toLowerCase().includes("apple") && !isLinked("apple")) {
+          state.telemetryMeta.sourceId = null;
+          state.telemetryMeta.sourceName = null;
+          state.telemetryMeta.sleepSourceId = null;
+          state.telemetryMeta.sleepSourceName = null;
         }
         if (saved.wearableHub && typeof saved.wearableHub.backendUrl === "string") {
           state.wearableHub.backendUrl = saved.wearableHub.backendUrl;

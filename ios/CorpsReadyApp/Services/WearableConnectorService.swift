@@ -19,12 +19,12 @@ public struct ParsedWearableImportResult {
 @MainActor
 public final class WearableConnectorService: NSObject, ObservableObject {
     @Published public var connections: [WearableConnectionState] = [
-        WearableConnectionState(provider: .appleHealth, isConnected: true, lastSyncedAt: Date(), opsecGPSStripped: true, priorityRank: 1),
-        WearableConnectionState(provider: .whoop, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 2),
-        WearableConnectionState(provider: .garmin, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 3),
-        WearableConnectionState(provider: .oura, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 4),
-        WearableConnectionState(provider: .strava, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 5),
-        WearableConnectionState(provider: .coros, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 6)
+        WearableConnectionState(provider: .whoop, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 1),
+        WearableConnectionState(provider: .garmin, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 2),
+        WearableConnectionState(provider: .oura, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 3),
+        WearableConnectionState(provider: .strava, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 4),
+        WearableConnectionState(provider: .coros, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 5),
+        WearableConnectionState(provider: .appleHealth, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 6)
     ]
 
     @Published public var backendBaseURLString: String {
@@ -41,6 +41,21 @@ public final class WearableConnectorService: NSObject, ObservableObject {
         let saved = UserDefaults.standard.string(forKey: "sentinel_backend_url")
         self.backendBaseURLString = (saved?.isEmpty == false ? saved! : backendBaseURL.absoluteString)
         super.init()
+    }
+
+    /// Returns the highest-priority currently connected recovery/sleep provider (WHOOP -> Oura -> Garmin -> COROS -> Apple Health -> Strava).
+    public func preferredConnectedSleepProvider() -> WearableProvider? {
+        let order: [WearableProvider] = [.whoop, .oura, .garmin, .coros, .appleHealth, .strava]
+        for candidate in order {
+            if connections.contains(where: { $0.provider == candidate && $0.isConnected }) {
+                return candidate
+            }
+        }
+        return nil
+    }
+
+    public func isProviderConnected(_ provider: WearableProvider) -> Bool {
+        connections.contains(where: { $0.provider == provider && $0.isConnected })
     }
 
     public func disconnect(_ provider: WearableProvider) {
@@ -111,9 +126,11 @@ public final class WearableConnectorService: NSObject, ObservableObject {
 
             let sanitized = OPSECSanitizer.stripSensitiveFields(from: raw)
             let telemetry = (sanitized["telemetry"] as? [String: Any]) ?? sanitized
+            let hasSleep = telemetry["sleepHours"] != nil
             let snapshot = BiometricSnapshot(
                 date: Date(),
                 source: provider,
+                sleepSource: hasSleep ? provider : (isProviderConnected(currentSnapshot.sleepSource) ? currentSnapshot.sleepSource : provider),
                 hrvMs: (telemetry["hrvMs"] as? Double) ?? currentSnapshot.hrvMs,
                 restingHeartRateBpm: (telemetry["restingHeartRateBpm"] as? Double) ?? currentSnapshot.restingHeartRateBpm,
                 sleepHours: (telemetry["sleepHours"] as? Double) ?? currentSnapshot.sleepHours,
@@ -141,8 +158,9 @@ public final class WearableConnectorService: NSObject, ObservableObject {
     ) -> ParsedWearableImportResult {
         let lower = filename.lowercased()
         var strippedGps = 0
+        let fallbackSleepSource = isProviderConnected(currentSnapshot.sleepSource) ? currentSnapshot.sleepSource : provider
 
-        // 1. TCX / GPX XML
+        // 1. TCX / GPX XML (activity-only: preserves existing linked sleepSource)
         if lower.hasSuffix(".tcx") || lower.hasSuffix(".gpx") || content.contains("<TrainingCenterDatabase") || content.contains("<gpx") {
             let latMatches = content.components(separatedBy: "LatitudeDegrees").count - 1
             let gpxMatches = content.components(separatedBy: "lat=\"").count - 1
@@ -165,6 +183,7 @@ public final class WearableConnectorService: NSObject, ObservableObject {
             let updatedSnapshot = BiometricSnapshot(
                 date: Date(),
                 source: provider,
+                sleepSource: fallbackSleepSource,
                 hrvMs: currentSnapshot.hrvMs,
                 restingHeartRateBpm: currentSnapshot.restingHeartRateBpm,
                 sleepHours: currentSnapshot.sleepHours,
@@ -185,7 +204,8 @@ public final class WearableConnectorService: NSObject, ObservableObject {
                 let sanitized = OPSECSanitizer.stripSensitiveFields(from: raw)
                 let hrv = numberValue(sanitized, keys: ["hrv", "hrvMs", "hrv_ms", "average_hrv"]) ?? currentSnapshot.hrvMs
                 let rhr = numberValue(sanitized, keys: ["rhr", "restingHeartRate", "restingHeartRateBpm", "resting_hr", "lowest_heart_rate"]) ?? currentSnapshot.restingHeartRateBpm
-                let sleep = parseSleepHours(from: sanitized["sleepHours"] ?? sanitized["sleep_hours"] ?? sanitized["sleep"] ?? sanitized["total_sleep_duration"] ?? sanitized["asleep_duration_min"], headerHint: sanitized["total_sleep_duration"] != nil ? "sec" : sanitized["asleep_duration_min"] != nil ? "min" : "") ?? currentSnapshot.sleepHours
+                let parsedSleep = parseSleepHours(from: sanitized["sleepHours"] ?? sanitized["sleep_hours"] ?? sanitized["sleep"] ?? sanitized["total_sleep_duration"] ?? sanitized["asleep_duration_min"], headerHint: sanitized["total_sleep_duration"] != nil ? "sec" : sanitized["asleep_duration_min"] != nil ? "min" : "")
+                let sleep = parsedSleep ?? currentSnapshot.sleepHours
                 var restorative = numberValue(sanitized, keys: ["restorativeSleepPercent", "restorativePct", "rem_deep_pct"]) ?? currentSnapshot.restorativeSleepPercent
                 if sanitized["restorativeSleepPercent"] == nil && sanitized["restorativePct"] == nil && sleep > 0 {
                     let deepH = parseSleepHours(from: sanitized["deep_sleep_duration"] ?? sanitized["deepSleepMinutes"], headerHint: sanitized["deep_sleep_duration"] != nil ? "sec" : "min") ?? 0
@@ -201,6 +221,7 @@ public final class WearableConnectorService: NSObject, ObservableObject {
                 let snap = BiometricSnapshot(
                     date: Date(),
                     source: provider,
+                    sleepSource: parsedSleep != nil ? provider : fallbackSleepSource,
                     hrvMs: hrv,
                     restingHeartRateBpm: rhr,
                     sleepHours: sleep,
@@ -248,7 +269,8 @@ public final class WearableConnectorService: NSObject, ObservableObject {
             ["asleep duration", "total sleep", "sleep duration", "sleep hours", "sleep time", "time asleep", "sleep"],
             excluding: ["score", "performance", "efficiency", "need", "debt", "onset", "deep", "rem", "light", "awake"]
         )
-        let sleep = sleepIdx.flatMap { parseSleepHours(from: values[$0], headerHint: headers[$0]) } ?? currentSnapshot.sleepHours
+        let parsedSleep = sleepIdx.flatMap { parseSleepHours(from: values[$0], headerHint: headers[$0]) }
+        let sleep = parsedSleep ?? currentSnapshot.sleepHours
 
         var restorative = csvDouble(["restorative", "rem+deep", "rem + deep"]) ?? currentSnapshot.restorativeSleepPercent
         if columnIndex(["restorative", "rem+deep", "rem + deep"]) == nil && sleep > 0 {
@@ -283,6 +305,7 @@ public final class WearableConnectorService: NSObject, ObservableObject {
         let snap = BiometricSnapshot(
             date: Date(),
             source: provider,
+            sleepSource: parsedSleep != nil ? provider : fallbackSleepSource,
             hrvMs: hrv,
             restingHeartRateBpm: rhr,
             sleepHours: sleep,

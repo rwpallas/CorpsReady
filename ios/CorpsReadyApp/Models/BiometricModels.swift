@@ -69,6 +69,8 @@ public struct BiometricSnapshot: Identifiable, Codable {
     public let id: UUID
     public let date: Date
     public let source: WearableProvider
+    /// Wearable provider that specifically supplied the current sleep duration & stages.
+    public let sleepSource: WearableProvider
     /// Heart Rate Variability (SDNN / rMSSD normalized in milliseconds).
     public let hrvMs: Double
     /// Resting Heart Rate (beats per minute).
@@ -90,6 +92,7 @@ public struct BiometricSnapshot: Identifiable, Codable {
         id: UUID = UUID(),
         date: Date = Date(),
         source: WearableProvider,
+        sleepSource: WearableProvider? = nil,
         hrvMs: Double,
         restingHeartRateBpm: Double,
         sleepHours: Double,
@@ -102,6 +105,7 @@ public struct BiometricSnapshot: Identifiable, Codable {
         self.id = id
         self.date = date
         self.source = source
+        self.sleepSource = sleepSource ?? source
         self.hrvMs = hrvMs
         self.restingHeartRateBpm = restingHeartRateBpm
         self.sleepHours = sleepHours

@@ -13,14 +13,17 @@ public struct ReadinessDashboardView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     // OPSEC + Live Telemetry Source Strip
+                    let connectedNames = coordinator.wearables.connections.filter { $0.isConnected }.map { $0.provider.rawValue }
+                    let activeSourceText = connectedNames.isEmpty ? snap.source.rawValue : connectedNames.joined(separator: " • ")
                     HStack {
                         Label(coordinator.profile.stripGPSMetadata ? "OPSEC: GPS STRIPPED" : "GPS ACTIVE", systemImage: "lock.shield.fill")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(TacticalTheme.olive)
                         Spacer()
-                        Text("\(snap.source.rawValue.uppercased()) • \(snap.date.formatted(date: .omitted, time: .shortened))")
+                        Text("\(activeSourceText.uppercased()) • \(snap.date.formatted(date: .omitted, time: .shortened))")
                             .font(.caption2.monospaced())
                             .foregroundStyle(TacticalTheme.gold)
+                            .lineLimit(1)
                     }
                     .padding(.horizontal, 4)
 
@@ -83,6 +86,9 @@ public struct ReadinessDashboardView: View {
                     let sleepMinsTotal = Int((snap.sleepHours * 60.0).rounded())
                     let sleepStatusLabel = snap.sleepHours >= 7.5 ? "OPTIMAL" : (snap.sleepHours >= 6.5 ? "ADEQUATE" : "SLEEP DEBT")
                     let sleepAccent: Color = snap.sleepHours >= 7.5 ? TacticalTheme.readyGreen : (snap.sleepHours >= 6.5 ? TacticalTheme.gold : TacticalTheme.scarlet)
+                    let resolvedSleepSource = coordinator.wearables.isProviderConnected(snap.sleepSource)
+                        ? snap.sleepSource
+                        : (coordinator.wearables.preferredConnectedSleepProvider() ?? snap.sleepSource)
 
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                         TelemetryTile(
@@ -100,7 +106,7 @@ public struct ReadinessDashboardView: View {
                         TelemetryTile(
                             title: "SLEEP • \(sleepStatusLabel)",
                             value: String(format: "%.1f hr (%dh %02dm)", snap.sleepHours, sleepMinsTotal / 60, sleepMinsTotal % 60),
-                            delta: "\(Int(snap.restorativeSleepPercent))% REM+Deep • \(snap.source.rawValue)",
+                            delta: "\(Int(snap.restorativeSleepPercent))% REM+Deep • \(resolvedSleepSource.rawValue)",
                             accent: sleepAccent
                         )
                         TelemetryTile(
