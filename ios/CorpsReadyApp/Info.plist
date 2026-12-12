@@ -37,6 +37,10 @@
 	<string>ATHENA writes logged macronutrients, hydration, and completed USMC workouts back to Apple Health.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Protect your ATHENA biometric readiness and fitness records with Face ID.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>ATHENA uses the camera to scan barcodes, read Nutrition Facts labels offline on-device, and estimate plated meal macros (EXIF/GPS metadata is stripped before any upload).</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ATHENA reads selected meal or nutrition label photos to extract macronutrients with EXIF location metadata removed.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

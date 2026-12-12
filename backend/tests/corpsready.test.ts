@@ -218,5 +218,40 @@ test("MCO 6100.13A fitness standards enforce exact age- and sex-specific maximum
   assert.equal(male52.ammoMaxReps, 95);
 });
 
+test("Nutrition label OCR parser extracts calories, protein, carbs, fat, and sodium from MRE & bar labels", async () => {
+  const { parseNutritionLabelText } = await import("../src/nutrition/scanner.ts");
+  const sampleMreLabel = `
+    Nutrition Facts
+    Serving Size 1 Pouch
+    Calories 420
+    Total Fat 14g
+    Sodium 980mg
+    Total Carbohydrate 52g
+    Protein 22g
+  `;
+  const parsed = parseNutritionLabelText(sampleMreLabel);
+  assert.ok(parsed);
+  assert.equal(parsed.calories, 420);
+  assert.equal(parsed.fatGrams, 14);
+  assert.equal(parsed.sodiumMg, 980);
+  assert.equal(parsed.carbsGrams, 52);
+  assert.equal(parsed.proteinGrams, 22);
+  assert.equal(parsed.exifStripped, true);
+});
+
+test("Plated meal vision analyzer rejects unstripped EXIF payloads and returns structured macros when stripped", async () => {
+  const { analyzePlatedMealPhoto } = await import("../src/nutrition/scanner.ts");
+  await assert.rejects(
+    () => analyzePlatedMealPhoto({ opsecExifStripped: false, mealHint: "DFAC chicken plate" }),
+    /OPSEC_VIOLATION/
+  );
+
+  const ok = await analyzePlatedMealPhoto({ opsecExifStripped: true, mealHint: "Steak and sweet potato" });
+  assert.equal(ok.exifStripped, true);
+  assert.ok(ok.calories > 500);
+  assert.ok(ok.proteinGrams >= 40);
+});
+
+
 
 

@@ -7,6 +7,7 @@ import {
   type ProviderSlug,
 } from "./providers/registry.ts";
 import { evaluateReadiness, evaluateUSMCBCP, aggregateRolling7DayActivity, synthesizeIndividualizedPlan } from "./analytics/readiness.ts";
+import { parseNutritionLabelText, analyzePlatedMealPhoto } from "./nutrition/scanner.ts";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL ?? `http://localhost:${PORT}`;
@@ -132,6 +133,29 @@ export function createServer() {
           targetCftScore: body.targetCftScore !== undefined ? Number(body.targetCftScore) : undefined,
         })
       );
+    }
+
+    if (req.method === "POST" && path === "/api/v1/nutrition/parse-label") {
+      const body = await readJsonBody(req) as any;
+      const parsed = parseNutritionLabelText(String(body.ocrText ?? ""));
+      if (!parsed) {
+        return sendJson(res, 422, { error: "Could not detect nutrition facts fields from OCR text." });
+      }
+      return sendJson(res, 200, parsed);
+    }
+
+    if (req.method === "POST" && path === "/api/v1/nutrition/analyze-photo") {
+      const body = await readJsonBody(req) as any;
+      try {
+        const result = await analyzePlatedMealPhoto({
+          imageBase64: body.imageBase64 ? String(body.imageBase64) : undefined,
+          mealHint: body.mealHint ? String(body.mealHint) : "",
+          opsecExifStripped: body.opsecExifStripped === true,
+        });
+        return sendJson(res, 200, result);
+      } catch (err: any) {
+        return sendJson(res, 400, { error: err?.message ?? "OPSEC EXIF check failed" });
+      }
     }
 
     return sendJson(res, 404, { error: "Endpoint not found" });

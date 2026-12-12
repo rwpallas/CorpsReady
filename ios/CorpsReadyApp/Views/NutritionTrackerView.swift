@@ -6,6 +6,7 @@ public struct NutritionTrackerView: View {
     @State private var customProtein = "40"
     @State private var customCarbs = "55"
     @State private var customFat = "12"
+    @State private var showingScanner = false
 
     public init() {}
 
@@ -137,6 +138,20 @@ public struct NutritionTrackerView: View {
             }
             .background(TacticalTheme.background)
             .navigationTitle("Nutrition & Macros")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingScanner = true
+                    } label: {
+                        Label("Scan Meal", systemImage: "camera.viewfinder")
+                            .foregroundStyle(TacticalTheme.gold)
+                    }
+                }
+            }
+            .sheet(isPresented: $showingScanner) {
+                MealScannerSheetView()
+                    .environmentObject(coordinator)
+            }
         }
     }
 }
