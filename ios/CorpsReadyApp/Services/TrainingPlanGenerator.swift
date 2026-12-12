@@ -1,53 +1,113 @@
 import Foundation
 
-/// USMC PFT/CFT scoring calculator (MCO 6100.13A reference curves) and
-/// Readiness-adjusted tailored training plan generator.
+/// Official MCO 6100.13A (w/ Admin CH-5) event standards for a Marine's age bracket and sex.
+/// Every max represents the 100-point ceiling; every min represents the passing floor (40 pts; 60 pts for female pull-ups).
+public struct USMCAgeBracketStandards: Codable {
+    public let bracketLabel: String
+    // PFT
+    public let pullUpsMax: Int
+    public let pullUpsMin: Int
+    public let pullUpsMinPoints: Int
+    public let plankMaxSeconds: Int   // 3:45 (225s) universal
+    public let plankMinSeconds: Int   // 1:10 (70s) universal
+    public let runMaxSeconds: Int     // 100 pts (fastest cap)
+    public let runMinSeconds: Int     // 40 pts (passing floor)
+    // CFT
+    public let mtcMaxSeconds: Int     // 100 pts (fastest cap)
+    public let mtcMinSeconds: Int     // 40 pts (passing floor)
+    public let ammoMaxReps: Int       // 100 pts
+    public let ammoMinReps: Int       // 40 pts
+    public let mufMaxSeconds: Int     // 100 pts (fastest cap)
+    public let mufMinSeconds: Int     // 40 pts (passing floor)
+}
+
+/// USMC PFT/CFT scoring calculator (exact MCO 6100.13A w/ Admin CH-5 age-bracket limits)
+/// and readiness-adjusted tailored training plan generator.
 public enum TrainingPlanGenerator {
+    public static func standards(age: Int, sex: BiologicalSex) -> USMCAgeBracketStandards {
+        switch sex {
+        case .male:
+            switch age {
+            case ...20:
+                return USMCAgeBracketStandards(bracketLabel: "17–20", pullUpsMax: 20, pullUpsMin: 4, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1080, runMinSeconds: 1660, mtcMaxSeconds: 160, mtcMinSeconds: 225, ammoMaxReps: 106, ammoMinReps: 62, mufMaxSeconds: 127, mufMinSeconds: 197)
+            case 21...25:
+                return USMCAgeBracketStandards(bracketLabel: "21–25", pullUpsMax: 23, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1080, runMinSeconds: 1660, mtcMaxSeconds: 158, mtcMinSeconds: 225, ammoMaxReps: 115, ammoMinReps: 67, mufMaxSeconds: 124, mufMinSeconds: 198)
+            case 26...30:
+                return USMCAgeBracketStandards(bracketLabel: "26–30", pullUpsMax: 23, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1080, runMinSeconds: 1680, mtcMaxSeconds: 159, mtcMinSeconds: 228, ammoMaxReps: 116, ammoMinReps: 67, mufMaxSeconds: 125, mufMinSeconds: 202)
+            case 31...35:
+                return USMCAgeBracketStandards(bracketLabel: "31–35", pullUpsMax: 23, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1080, runMinSeconds: 1700, mtcMaxSeconds: 162, mtcMinSeconds: 231, ammoMaxReps: 120, ammoMinReps: 67, mufMaxSeconds: 130, mufMinSeconds: 210)
+            case 36...40:
+                return USMCAgeBracketStandards(bracketLabel: "36–40", pullUpsMax: 21, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1080, runMinSeconds: 1720, mtcMaxSeconds: 165, mtcMinSeconds: 238, ammoMaxReps: 110, ammoMinReps: 67, mufMaxSeconds: 136, mufMinSeconds: 222)
+            case 41...45:
+                return USMCAgeBracketStandards(bracketLabel: "41–45", pullUpsMax: 20, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1110, runMinSeconds: 1760, mtcMaxSeconds: 172, mtcMinSeconds: 251, ammoMaxReps: 106, ammoMinReps: 66, mufMaxSeconds: 143, mufMinSeconds: 239)
+            case 46...50:
+                return USMCAgeBracketStandards(bracketLabel: "46–50", pullUpsMax: 19, pullUpsMin: 4, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1140, runMinSeconds: 1800, mtcMaxSeconds: 181, mtcMinSeconds: 268, ammoMaxReps: 100, ammoMinReps: 65, mufMaxSeconds: 160, mufMinSeconds: 254)
+            default:
+                return USMCAgeBracketStandards(bracketLabel: "51+", pullUpsMax: 18, pullUpsMin: 3, pullUpsMinPoints: 40, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1170, runMinSeconds: 1980, mtcMaxSeconds: 185, mtcMinSeconds: 307, ammoMaxReps: 95, ammoMinReps: 16, mufMaxSeconds: 172, mufMinSeconds: 369)
+            }
+        case .female:
+            switch age {
+            case ...20:
+                return USMCAgeBracketStandards(bracketLabel: "17–20", pullUpsMax: 7, pullUpsMin: 1, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1260, runMinSeconds: 1850, mtcMaxSeconds: 199, mtcMinSeconds: 276, ammoMaxReps: 66, ammoMinReps: 30, mufMaxSeconds: 175, mufMinSeconds: 293)
+            case 21...25:
+                return USMCAgeBracketStandards(bracketLabel: "21–25", pullUpsMax: 11, pullUpsMin: 3, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1260, runMinSeconds: 1850, mtcMaxSeconds: 193, mtcMinSeconds: 281, ammoMaxReps: 74, ammoMinReps: 30, mufMaxSeconds: 165, mufMinSeconds: 274)
+            case 26...30:
+                return USMCAgeBracketStandards(bracketLabel: "26–30", pullUpsMax: 12, pullUpsMin: 4, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1260, runMinSeconds: 1870, mtcMaxSeconds: 190, mtcMinSeconds: 285, ammoMaxReps: 75, ammoMinReps: 30, mufMaxSeconds: 162, mufMinSeconds: 280)
+            case 31...35:
+                return USMCAgeBracketStandards(bracketLabel: "31–35", pullUpsMax: 11, pullUpsMin: 3, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1260, runMinSeconds: 1890, mtcMaxSeconds: 192, mtcMinSeconds: 286, ammoMaxReps: 72, ammoMinReps: 30, mufMaxSeconds: 169, mufMinSeconds: 284)
+            case 36...40:
+                return USMCAgeBracketStandards(bracketLabel: "36–40", pullUpsMax: 10, pullUpsMin: 3, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1260, runMinSeconds: 1910, mtcMaxSeconds: 198, mtcMinSeconds: 295, ammoMaxReps: 70, ammoMinReps: 30, mufMaxSeconds: 173, mufMinSeconds: 296)
+            case 41...45:
+                return USMCAgeBracketStandards(bracketLabel: "41–45", pullUpsMax: 8, pullUpsMin: 2, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1290, runMinSeconds: 1950, mtcMaxSeconds: 205, mtcMinSeconds: 298, ammoMaxReps: 62, ammoMinReps: 28, mufMaxSeconds: 177, mufMinSeconds: 301)
+            case 46...50:
+                return USMCAgeBracketStandards(bracketLabel: "46–50", pullUpsMax: 6, pullUpsMin: 2, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1320, runMinSeconds: 2010, mtcMaxSeconds: 219, mtcMinSeconds: 326, ammoMaxReps: 53, ammoMinReps: 26, mufMaxSeconds: 215, mufMinSeconds: 306)
+            default:
+                return USMCAgeBracketStandards(bracketLabel: "51+", pullUpsMax: 4, pullUpsMin: 2, pullUpsMinPoints: 60, plankMaxSeconds: 225, plankMinSeconds: 70, runMaxSeconds: 1350, runMinSeconds: 2160, mtcMaxSeconds: 235, mtcMinSeconds: 352, ammoMaxReps: 44, ammoMinReps: 6, mufMaxSeconds: 224, mufMinSeconds: 393)
+            }
+        }
+    }
+
     public static func scorePFT(_ input: PFTInput) -> PFTScoreBreakdown {
-        // Pull-ups: Male 21–25 max 23 reps = 100 pts; Female max 11 reps = 100 pts (age-adjusted approximation)
-        let maxPullUps = input.sex == .male ? (input.age >= 36 ? 21 : 23) : (input.age >= 36 ? 10 : 11)
-        let minPullUps = input.sex == .male ? 5 : 2
+        let std = standards(age: input.age, sex: input.sex)
+        let clampedPullUps = min(input.pullUps, std.pullUpsMax)
         let pullUpPts: Int
-        if input.pullUps >= maxPullUps {
+        if clampedPullUps >= std.pullUpsMax {
             pullUpPts = 100
-        } else if input.pullUps < minPullUps {
-            pullUpPts = max(0, input.pullUps * 8)
+        } else if clampedPullUps < std.pullUpsMin {
+            pullUpPts = 0
         } else {
-            let ratio = Double(input.pullUps - minPullUps) / Double(max(1, maxPullUps - minPullUps))
-            pullUpPts = Int((40.0 + ratio * 60.0).rounded())
+            let span = Double(max(1, std.pullUpsMax - std.pullUpsMin))
+            let ratio = Double(clampedPullUps - std.pullUpsMin) / span
+            let minPts = Double(std.pullUpsMinPoints)
+            pullUpPts = Int((minPts + ratio * (100.0 - minPts)).rounded())
         }
 
-        // Plank: Universal standard — 3:45 (225s) = 100 pts, 1:03 (63s) = 40 pts
+        // Plank: Universal standard — 3:45 (225s) = 100 pts, 1:10 (70s) = 40 pts
+        let clampedPlank = min(input.plankSeconds, std.plankMaxSeconds)
         let plankPts: Int
-        if input.plankSeconds >= 225 {
+        if clampedPlank >= std.plankMaxSeconds {
             plankPts = 100
-        } else if input.plankSeconds < 63 {
+        } else if clampedPlank < std.plankMinSeconds {
             plankPts = 0
         } else {
-            let ratio = Double(input.plankSeconds - 63) / Double(225 - 63)
+            let ratio = Double(clampedPlank - std.plankMinSeconds) / Double(std.plankMaxSeconds - std.plankMinSeconds)
             plankPts = Int((40.0 + ratio * 60.0).rounded())
         }
 
-        // 3-Mile Run: Male 18:00 (1080s) = 100, 27:40 (1660s) = 40; Female 21:00 (1260s) = 100, 30:50 (1850s) = 40
-        let fastSec = input.sex == .male ? 1080 : 1260
-        let slowSec = input.sex == .male ? 1660 : 1850
-        let runPts: Int
-        if input.threeMileRunSeconds <= fastSec {
-            runPts = 100
-        } else if input.threeMileRunSeconds > slowSec {
-            runPts = 0
-        } else {
-            let ratio = Double(slowSec - input.threeMileRunSeconds) / Double(slowSec - fastSec)
-            runPts = Int((40.0 + ratio * 60.0).rounded())
-        }
+        // 3-Mile Run: Age & sex bracketed per MCO 6100.13A
+        let runPts = linearInverseScore(seconds: input.threeMileRunSeconds, fast: std.runMaxSeconds, slow: std.runMinSeconds)
 
         let total = pullUpPts + plankPts + runPts
+        let failedAnyEvent = (pullUpPts == 0 || plankPts == 0 || runPts == 0)
         let classification: String
-        switch total {
-        case 235...300: classification = "1st Class"
-        case 200...234: classification = "2nd Class"
-        case 150...199: classification = "3rd Class"
-        default: classification = "Below Minimum"
+        if failedAnyEvent || total < 150 {
+            classification = "Below Minimum"
+        } else if total >= 235 {
+            classification = "1st Class"
+        } else if total >= 200 {
+            classification = "2nd Class"
+        } else {
+            classification = "3rd Class"
         }
 
         return PFTScoreBreakdown(
@@ -56,36 +116,39 @@ public enum TrainingPlanGenerator {
             runPoints: runPts,
             totalScore: total,
             classification: classification,
-            bcpExemptEligible: total >= 285
+            bcpExemptEligible: !failedAnyEvent && total >= 285
         )
     }
 
     public static func scoreCFT(_ input: CFTInput) -> CFTScoreBreakdown {
-        // Movement to Contact (880 yd): Male 2:38 (158s) = 100; Female 3:10 (190s) = 100
-        let mtcFast = input.sex == .male ? 158 : 190
-        let mtcSlow = input.sex == .male ? 225 : 265
-        let mtcPts = linearInverseScore(seconds: input.mtcSeconds, fast: mtcFast, slow: mtcSlow)
+        let std = standards(age: input.age, sex: input.sex)
+        let mtcPts = linearInverseScore(seconds: input.mtcSeconds, fast: std.mtcMaxSeconds, slow: std.mtcMinSeconds)
 
-        // Ammo Can Lifts (30 lb, 2 min): Male 115 = 100; Female 75 = 100
-        let ammoMax = input.sex == .male ? 115 : 75
-        let ammoMin = input.sex == .male ? 45 : 25
+        let clampedAmmo = min(input.ammoCanLifts, std.ammoMaxReps)
         let ammoPts: Int
-        if input.ammoCanLifts >= ammoMax {
+        if clampedAmmo >= std.ammoMaxReps {
             ammoPts = 100
-        } else if input.ammoCanLifts < ammoMin {
-            ammoPts = max(0, input.ammoCanLifts)
+        } else if clampedAmmo < std.ammoMinReps {
+            ammoPts = 0
         } else {
-            let ratio = Double(input.ammoCanLifts - ammoMin) / Double(ammoMax - ammoMin)
+            let ratio = Double(clampedAmmo - std.ammoMinReps) / Double(max(1, std.ammoMaxReps - std.ammoMinReps))
             ammoPts = Int((40.0 + ratio * 60.0).rounded())
         }
 
-        // Maneuver Under Fire (MUF): Male 2:06 (126s) = 100; Female 2:50 (170s) = 100
-        let mufFast = input.sex == .male ? 126 : 170
-        let mufSlow = input.sex == .male ? 215 : 270
-        let mufPts = linearInverseScore(seconds: input.mufSeconds, fast: mufFast, slow: mufSlow)
+        let mufPts = linearInverseScore(seconds: input.mufSeconds, fast: std.mufMaxSeconds, slow: std.mufMinSeconds)
 
         let total = mtcPts + ammoPts + mufPts
-        let classification = total >= 235 ? "1st Class" : (total >= 200 ? "2nd Class" : (total >= 150 ? "3rd Class" : "Below Minimum"))
+        let failedAnyEvent = (mtcPts == 0 || ammoPts == 0 || mufPts == 0)
+        let classification: String
+        if failedAnyEvent || total < 150 {
+            classification = "Below Minimum"
+        } else if total >= 235 {
+            classification = "1st Class"
+        } else if total >= 200 {
+            classification = "2nd Class"
+        } else {
+            classification = "3rd Class"
+        }
 
         return CFTScoreBreakdown(mtcPoints: mtcPts, ammoCanPoints: ammoPts, mufPoints: mufPts, totalScore: total, classification: classification)
     }

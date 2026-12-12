@@ -195,4 +195,28 @@ test("Individualized planner supports 50K Ultramarathon and enforces 60m time ca
   assert.ok(sat && sat.durationMinutes > 60);
 });
 
+test("MCO 6100.13A fitness standards enforce exact age- and sex-specific maximums (including age 43)", async () => {
+  const { getUSMCFitnessStandards } = await import("../src/analytics/readiness.ts");
+
+  const male43 = getUSMCFitnessStandards(43, "male");
+  assert.equal(male43.bracketLabel, "41–45");
+  assert.equal(male43.pullUpsMax, 20);
+  assert.equal(male43.plankMaxSec, 225);
+  assert.equal(male43.runMaxSec, 1110); // 18:30
+  assert.equal(male43.mtcMaxSec, 172);  // 2:52
+  assert.equal(male43.ammoMaxReps, 106);
+  assert.equal(male43.mufMaxSec, 143);  // 2:23
+
+  const female43 = getUSMCFitnessStandards(43, "female");
+  assert.equal(female43.bracketLabel, "41–45");
+  assert.equal(female43.pullUpsMax, 8);
+  assert.equal(female43.ammoMaxReps, 62);
+
+  const male52 = getUSMCFitnessStandards(52, "male");
+  assert.equal(male52.bracketLabel, "51+");
+  assert.equal(male52.pullUpsMax, 18);
+  assert.equal(male52.ammoMaxReps, 95);
+});
+
+
 

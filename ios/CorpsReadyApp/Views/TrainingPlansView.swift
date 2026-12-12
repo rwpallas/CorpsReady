@@ -77,10 +77,11 @@ public struct TrainingPlansView: View {
                     .font(.subheadline)
                     .tacticalCard()
 
-                    // USMC PFT & CFT Benchmark Card
+                    // USMC PFT & CFT Benchmark Card (Age & Sex Bracketed per MCO 6100.13A)
+                    let std = TrainingPlanGenerator.standards(age: coordinator.profile.age, sex: coordinator.profile.biologicalSex)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text("USMC PFT & CFT BENCHMARKS")
+                            Text("MCO 6100.13A • \(coordinator.profile.biologicalSex.rawValue.uppercased()) \(std.bracketLabel)")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(TacticalTheme.gold)
                             Spacer()
@@ -95,9 +96,12 @@ public struct TrainingPlansView: View {
                             }
                         }
 
-                        Stepper("Pull-Ups: \(coordinator.pftInput.pullUps)", value: $coordinator.pftInput.pullUps, in: 0...35)
-                        Stepper("Plank: \(formatTime(coordinator.pftInput.plankSeconds))", value: $coordinator.pftInput.plankSeconds, in: 60...240, step: 15)
-                        Stepper("3-Mile Run: \(formatTime(coordinator.pftInput.threeMileRunSeconds))", value: $coordinator.pftInput.threeMileRunSeconds, in: 1020...1800, step: 15)
+                        Stepper("Pull-Ups: \(min(coordinator.pftInput.pullUps, std.pullUpsMax)) / \(std.pullUpsMax) max", value: $coordinator.pftInput.pullUps, in: 0...std.pullUpsMax)
+                        Stepper("Plank: \(formatTime(min(coordinator.pftInput.plankSeconds, std.plankMaxSeconds))) / \(formatTime(std.plankMaxSeconds)) max", value: $coordinator.pftInput.plankSeconds, in: std.plankMinSeconds...std.plankMaxSeconds, step: 5)
+                        Stepper("3-Mile Run: \(formatTime(max(coordinator.pftInput.threeMileRunSeconds, std.runMaxSeconds))) (\(formatTime(std.runMaxSeconds)) max)", value: $coordinator.pftInput.threeMileRunSeconds, in: std.runMaxSeconds...std.runMinSeconds, step: 10)
+                        Stepper("880 yd MTC: \(formatTime(max(coordinator.cftInput.mtcSeconds, std.mtcMaxSeconds))) (\(formatTime(std.mtcMaxSeconds)) max)", value: $coordinator.cftInput.mtcSeconds, in: std.mtcMaxSeconds...std.mtcMinSeconds, step: 2)
+                        Stepper("Ammo Cans: \(min(coordinator.cftInput.ammoCanLifts, std.ammoMaxReps)) / \(std.ammoMaxReps) max", value: $coordinator.cftInput.ammoCanLifts, in: 0...std.ammoMaxReps)
+                        Stepper("MUF: \(formatTime(max(coordinator.cftInput.mufSeconds, std.mufMaxSeconds))) (\(formatTime(std.mufMaxSeconds)) max)", value: $coordinator.cftInput.mufSeconds, in: std.mufMaxSeconds...std.mufMinSeconds, step: 2)
 
                         Divider().overlay(TacticalTheme.border)
 

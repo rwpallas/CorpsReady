@@ -249,4 +249,49 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
   };
 }
 
+export interface USMCFitnessBracketStandards {
+  bracketLabel: string;
+  pullUpsMax: number;
+  pullUpsMin: number;
+  pullUpsMinPoints: number;
+  plankMaxSec: number;
+  plankMinSec: number;
+  runMaxSec: number;
+  runMinSec: number;
+  mtcMaxSec: number;
+  mtcMinSec: number;
+  ammoMaxReps: number;
+  ammoMinReps: number;
+  mufMaxSec: number;
+  mufMinSec: number;
+}
+
+const MALE_MCO_STANDARDS: Array<{ maxAge: number; std: USMCFitnessBracketStandards }> = [
+  { maxAge: 20, std: { bracketLabel: "17–20", pullUpsMax: 20, pullUpsMin: 4, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1080, runMinSec: 1660, mtcMaxSec: 160, mtcMinSec: 225, ammoMaxReps: 106, ammoMinReps: 62, mufMaxSec: 127, mufMinSec: 197 } },
+  { maxAge: 25, std: { bracketLabel: "21–25", pullUpsMax: 23, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1080, runMinSec: 1660, mtcMaxSec: 158, mtcMinSec: 225, ammoMaxReps: 115, ammoMinReps: 67, mufMaxSec: 124, mufMinSec: 198 } },
+  { maxAge: 30, std: { bracketLabel: "26–30", pullUpsMax: 23, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1080, runMinSec: 1680, mtcMaxSec: 159, mtcMinSec: 228, ammoMaxReps: 116, ammoMinReps: 67, mufMaxSec: 125, mufMinSec: 202 } },
+  { maxAge: 35, std: { bracketLabel: "31–35", pullUpsMax: 23, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1080, runMinSec: 1700, mtcMaxSec: 162, mtcMinSec: 231, ammoMaxReps: 120, ammoMinReps: 67, mufMaxSec: 130, mufMinSec: 210 } },
+  { maxAge: 40, std: { bracketLabel: "36–40", pullUpsMax: 21, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1080, runMinSec: 1720, mtcMaxSec: 165, mtcMinSec: 238, ammoMaxReps: 110, ammoMinReps: 67, mufMaxSec: 136, mufMinSec: 222 } },
+  { maxAge: 45, std: { bracketLabel: "41–45", pullUpsMax: 20, pullUpsMin: 5, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1110, runMinSec: 1760, mtcMaxSec: 172, mtcMinSec: 251, ammoMaxReps: 106, ammoMinReps: 66, mufMaxSec: 143, mufMinSec: 239 } },
+  { maxAge: 50, std: { bracketLabel: "46–50", pullUpsMax: 19, pullUpsMin: 4, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1140, runMinSec: 1800, mtcMaxSec: 181, mtcMinSec: 268, ammoMaxReps: 100, ammoMinReps: 65, mufMaxSec: 160, mufMinSec: 254 } },
+  { maxAge: 99, std: { bracketLabel: "51+",   pullUpsMax: 18, pullUpsMin: 3, pullUpsMinPoints: 40, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1170, runMinSec: 1980, mtcMaxSec: 185, mtcMinSec: 307, ammoMaxReps: 95,  ammoMinReps: 16, mufMaxSec: 172, mufMinSec: 369 } },
+];
+
+const FEMALE_MCO_STANDARDS: Array<{ maxAge: number; std: USMCFitnessBracketStandards }> = [
+  { maxAge: 20, std: { bracketLabel: "17–20", pullUpsMax: 7,  pullUpsMin: 1, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1260, runMinSec: 1850, mtcMaxSec: 199, mtcMinSec: 276, ammoMaxReps: 66, ammoMinReps: 30, mufMaxSec: 175, mufMinSec: 293 } },
+  { maxAge: 25, std: { bracketLabel: "21–25", pullUpsMax: 11, pullUpsMin: 3, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1260, runMinSec: 1850, mtcMaxSec: 193, mtcMinSec: 281, ammoMaxReps: 74, ammoMinReps: 30, mufMaxSec: 165, mufMinSec: 274 } },
+  { maxAge: 30, std: { bracketLabel: "26–30", pullUpsMax: 12, pullUpsMin: 4, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1260, runMinSec: 1870, mtcMaxSec: 190, mtcMinSec: 285, ammoMaxReps: 75, ammoMinReps: 30, mufMaxSec: 162, mufMinSec: 280 } },
+  { maxAge: 35, std: { bracketLabel: "31–35", pullUpsMax: 11, pullUpsMin: 3, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1260, runMinSec: 1890, mtcMaxSec: 192, mtcMinSec: 286, ammoMaxReps: 72, ammoMinReps: 30, mufMaxSec: 169, mufMinSec: 284 } },
+  { maxAge: 40, std: { bracketLabel: "36–40", pullUpsMax: 10, pullUpsMin: 3, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1260, runMinSec: 1910, mtcMaxSec: 198, mtcMinSec: 295, ammoMaxReps: 70, ammoMinReps: 30, mufMaxSec: 173, mufMinSec: 296 } },
+  { maxAge: 45, std: { bracketLabel: "41–45", pullUpsMax: 8,  pullUpsMin: 2, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1290, runMinSec: 1950, mtcMaxSec: 205, mtcMinSec: 298, ammoMaxReps: 62, ammoMinReps: 28, mufMaxSec: 177, mufMinSec: 301 } },
+  { maxAge: 50, std: { bracketLabel: "46–50", pullUpsMax: 6,  pullUpsMin: 2, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1320, runMinSec: 2010, mtcMaxSec: 219, mtcMinSec: 326, ammoMaxReps: 53, ammoMinReps: 26, mufMaxSec: 215, mufMinSec: 306 } },
+  { maxAge: 99, std: { bracketLabel: "51+",   pullUpsMax: 4,  pullUpsMin: 2, pullUpsMinPoints: 60, plankMaxSec: 225, plankMinSec: 70, runMaxSec: 1350, runMinSec: 2160, mtcMaxSec: 235, mtcMinSec: 352, ammoMaxReps: 44, ammoMinReps: 6,  mufMaxSec: 224, mufMinSec: 393 } },
+];
+
+export function getUSMCFitnessStandards(age: number, sex: Sex): USMCFitnessBracketStandards {
+  const table = sex === "female" ? FEMALE_MCO_STANDARDS : MALE_MCO_STANDARDS;
+  return (table.find((row) => age <= row.maxAge) ?? table[table.length - 1]).std;
+}
+
+
 

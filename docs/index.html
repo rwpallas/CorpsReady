@@ -566,36 +566,83 @@
       return { inWindow, totalMins, totalSessions: inWindow.length, totalKcal, activeDays, daily, breakdowns };
     }
 
+    // ===== OFFICIAL MCO 6100.13A (w/ ADMIN CH-5) 8-BRACKET PFT & CFT LIMITS =====
+    const MCO_STANDARDS = {
+      male: [
+        { maxAge: 20, label: "17–20", pullMax: 20, pullMin: 4, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1080, runMin: 1660, mtcMax: 160, mtcMin: 225, ammoMax: 106, ammoMin: 62, mufMax: 127, mufMin: 197 },
+        { maxAge: 25, label: "21–25", pullMax: 23, pullMin: 5, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1080, runMin: 1660, mtcMax: 158, mtcMin: 225, ammoMax: 115, ammoMin: 67, mufMax: 124, mufMin: 198 },
+        { maxAge: 30, label: "26–30", pullMax: 23, pullMin: 5, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1080, runMin: 1680, mtcMax: 159, mtcMin: 228, ammoMax: 116, ammoMin: 67, mufMax: 125, mufMin: 202 },
+        { maxAge: 35, label: "31–35", pullMax: 23, pullMin: 5, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1080, runMin: 1700, mtcMax: 162, mtcMin: 231, ammoMax: 120, ammoMin: 67, mufMax: 130, mufMin: 210 },
+        { maxAge: 40, label: "36–40", pullMax: 21, pullMin: 5, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1080, runMin: 1720, mtcMax: 165, mtcMin: 238, ammoMax: 110, ammoMin: 67, mufMax: 136, mufMin: 222 },
+        { maxAge: 45, label: "41–45", pullMax: 20, pullMin: 5, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1110, runMin: 1760, mtcMax: 172, mtcMin: 251, ammoMax: 106, ammoMin: 66, mufMax: 143, mufMin: 239 },
+        { maxAge: 50, label: "46–50", pullMax: 19, pullMin: 4, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1140, runMin: 1800, mtcMax: 181, mtcMin: 268, ammoMax: 100, ammoMin: 65, mufMax: 160, mufMin: 254 },
+        { maxAge: 99, label: "51+",   pullMax: 18, pullMin: 3, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1170, runMin: 1980, mtcMax: 185, mtcMin: 307, ammoMax: 95,  ammoMin: 16, mufMax: 172, mufMin: 369 }
+      ],
+      female: [
+        { maxAge: 20, label: "17–20", pullMax: 7,  pullMin: 1, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1260, runMin: 1850, mtcMax: 199, mtcMin: 276, ammoMax: 66, ammoMin: 30, mufMax: 175, mufMin: 293 },
+        { maxAge: 25, label: "21–25", pullMax: 11, pullMin: 3, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1260, runMin: 1850, mtcMax: 193, mtcMin: 281, ammoMax: 74, ammoMin: 30, mufMax: 165, mufMin: 274 },
+        { maxAge: 30, label: "26–30", pullMax: 12, pullMin: 4, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1260, runMin: 1870, mtcMax: 190, mtcMin: 285, ammoMax: 75, ammoMin: 30, mufMax: 162, mufMin: 280 },
+        { maxAge: 35, label: "31–35", pullMax: 11, pullMin: 3, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1260, runMin: 1890, mtcMax: 192, mtcMin: 286, ammoMax: 72, ammoMin: 30, mufMax: 169, mufMin: 284 },
+        { maxAge: 40, label: "36–40", pullMax: 10, pullMin: 3, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1260, runMin: 1910, mtcMax: 198, mtcMin: 295, ammoMax: 70, ammoMin: 30, mufMax: 173, mufMin: 296 },
+        { maxAge: 45, label: "41–45", pullMax: 8,  pullMin: 2, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1290, runMin: 1950, mtcMax: 205, mtcMin: 298, ammoMax: 62, ammoMin: 28, mufMax: 177, mufMin: 301 },
+        { maxAge: 50, label: "46–50", pullMax: 6,  pullMin: 2, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1320, runMin: 2010, mtcMax: 219, mtcMin: 326, ammoMax: 53, ammoMin: 26, mufMax: 215, mufMin: 306 },
+        { maxAge: 99, label: "51+",   pullMax: 4,  pullMin: 2, pullMinPts: 60, plankMax: 225, plankMin: 70, runMax: 1350, runMin: 2160, mtcMax: 235, mtcMin: 352, ammoMax: 44, ammoMin: 6,  mufMax: 224, mufMin: 393 }
+      ]
+    };
+
+    function getMCOStandards(age = state.profile.age, sex = state.profile.sex) {
+      const rows = sex === "female" ? MCO_STANDARDS.female : MCO_STANDARDS.male;
+      return rows.find(r => age <= r.maxAge) || rows[rows.length - 1];
+    }
+
+    function clampFitnessInputsToMCO() {
+      const s = getMCOStandards();
+      state.pft.pullUps = clamp(state.pft.pullUps, 0, s.pullMax);
+      state.pft.plankSec = clamp(state.pft.plankSec, s.plankMin, s.plankMax);
+      state.pft.runSec = clamp(state.pft.runSec, s.runMax, s.runMin);
+      state.cft.mtcSec = clamp(state.cft.mtcSec, s.mtcMax, s.mtcMin);
+      state.cft.ammoLifts = clamp(state.cft.ammoLifts, 0, s.ammoMax);
+      state.cft.mufSec = clamp(state.cft.mufSec, s.mufMax, s.mufMin);
+    }
+
     // ===== CORE CALCULATIONS =====
     function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
     function scorePFT() {
-      const { pullUps, plankSec, runSec } = state.pft;
-      const { age, sex } = state.profile;
-      const maxPull = sex === "male" ? (age >= 36 ? 21 : 23) : (age >= 36 ? 10 : 11);
-      const minPull = sex === "male" ? 5 : 2;
-      const pullPts = pullUps >= maxPull ? 100 : (pullUps < minPull ? Math.max(0, pullUps * 8) : Math.round(40 + ((pullUps - minPull) / (maxPull - minPull)) * 60));
-      const plankPts = plankSec >= 225 ? 100 : (plankSec < 63 ? 0 : Math.round(40 + ((plankSec - 63) / (225 - 63)) * 60));
-      const fast = sex === "male" ? 1080 : 1260;
-      const slow = sex === "male" ? 1660 : 1850;
-      const runPts = runSec <= fast ? 100 : (runSec > slow ? 0 : Math.round(40 + ((slow - runSec) / (slow - fast)) * 60));
+      const s = getMCOStandards();
+      const pullUps = clamp(state.pft.pullUps, 0, s.pullMax);
+      const plankSec = clamp(state.pft.plankSec, 0, s.plankMax);
+      const runSec = state.pft.runSec;
+
+      const pullPts = pullUps >= s.pullMax ? 100
+        : (pullUps < s.pullMin ? 0 : Math.round(s.pullMinPts + ((pullUps - s.pullMin) / Math.max(1, s.pullMax - s.pullMin)) * (100 - s.pullMinPts)));
+      const plankPts = plankSec >= s.plankMax ? 100
+        : (plankSec < s.plankMin ? 0 : Math.round(40 + ((plankSec - s.plankMin) / (s.plankMax - s.plankMin)) * 60));
+      const runPts = runSec <= s.runMax ? 100
+        : (runSec > s.runMin ? 0 : Math.round(40 + ((s.runMin - runSec) / (s.runMin - s.runMax)) * 60));
+
       const total = pullPts + plankPts + runPts;
-      const cls = total >= 235 ? "1st Class" : total >= 200 ? "2nd Class" : total >= 150 ? "3rd Class" : "Below Min";
-      return { pullPts, plankPts, runPts, total, cls };
+      const failed = pullPts === 0 || plankPts === 0 || runPts === 0 || total < 150;
+      const cls = failed ? "Below Min" : total >= 235 ? "1st Class" : total >= 200 ? "2nd Class" : "3rd Class";
+      return { pullPts, plankPts, runPts, total, cls, std: s };
     }
 
     function scoreCFT() {
-      const { mtcSec, ammoLifts, mufSec } = state.cft;
-      const { sex } = state.profile;
-      const inv = (s, fast, slow) => s <= fast ? 100 : (s > slow ? 0 : Math.round(40 + ((slow - s) / (slow - fast)) * 60));
-      const mtcPts = inv(mtcSec, sex === "male" ? 158 : 190, sex === "male" ? 225 : 265);
-      const ammoMax = sex === "male" ? 115 : 75;
-      const ammoMin = sex === "male" ? 45 : 25;
-      const ammoPts = ammoLifts >= ammoMax ? 100 : (ammoLifts < ammoMin ? Math.max(0, ammoLifts) : Math.round(40 + ((ammoLifts - ammoMin) / (ammoMax - ammoMin)) * 60));
-      const mufPts = inv(mufSec, sex === "male" ? 126 : 170, sex === "male" ? 215 : 270);
+      const s = getMCOStandards();
+      const mtcSec = state.cft.mtcSec;
+      const ammoLifts = clamp(state.cft.ammoLifts, 0, s.ammoMax);
+      const mufSec = state.cft.mufSec;
+
+      const inv = (val, fast, slow) => val <= fast ? 100 : (val > slow ? 0 : Math.round(40 + ((slow - val) / (slow - fast)) * 60));
+      const mtcPts = inv(mtcSec, s.mtcMax, s.mtcMin);
+      const ammoPts = ammoLifts >= s.ammoMax ? 100
+        : (ammoLifts < s.ammoMin ? 0 : Math.round(40 + ((ammoLifts - s.ammoMin) / Math.max(1, s.ammoMax - s.ammoMin)) * 60));
+      const mufPts = inv(mufSec, s.mufMax, s.mufMin);
+
       const total = mtcPts + ammoPts + mufPts;
-      const cls = total >= 235 ? "1st Class" : total >= 200 ? "2nd Class" : total >= 150 ? "3rd Class" : "Below Min";
-      return { mtcPts, ammoPts, mufPts, total, cls };
+      const failed = mtcPts === 0 || ammoPts === 0 || mufPts === 0 || total < 150;
+      const cls = failed ? "Below Min" : total >= 235 ? "1st Class" : total >= 200 ? "2nd Class" : "3rd Class";
+      return { mtcPts, ammoPts, mufPts, total, cls, std: s };
     }
 
     function computeBCP() {
@@ -1134,7 +1181,10 @@
           <!-- Interactive USMC PFT & CFT Current + Individualized Goal Engine -->
           <div class="tac-surface rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC PFT &amp; CFT Current vs. Goal Scores</span>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC PFT &amp; CFT Current vs. Goal Scores</span>
+                <div class="text-[11px] font-mono text-[#9ec16a]">MCO 6100.13A • ${state.profile.sex.toUpperCase()} AGE ${state.profile.age} (${pft.std.label} BRACKET)</div>
+              </div>
               ${(pft.total >= 285 && cft.total >= 285) ? `<span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#1d3124] text-[#6ce09e] border border-[#31583e]">285+ BCP EXEMPT</span>` : ''}
             </div>
 
@@ -1165,16 +1215,16 @@
                 </div>
 
                 <div class="text-xs">
-                  <div class="flex justify-between"><span>Pull-Ups</span><span class="font-mono">${state.pft.pullUps} (${pft.pullPts} pts)</span></div>
-                  <input type="range" min="0" max="28" value="${state.pft.pullUps}" oninput="updatePFT('pullUps', this.value)" class="w-full"/>
+                  <div class="flex justify-between"><span>Pull-Ups <span class="text-[#7c8780]">(max ${pft.std.pullMax})</span></span><span class="font-mono">${state.pft.pullUps}/${pft.std.pullMax} (${pft.pullPts} pts)</span></div>
+                  <input type="range" min="0" max="${pft.std.pullMax}" step="1" value="${state.pft.pullUps}" oninput="updatePFT('pullUps', this.value)" class="w-full"/>
                 </div>
                 <div class="text-xs">
-                  <div class="flex justify-between"><span>Plank</span><span class="font-mono">${fmtTime(state.pft.plankSec)} (${pft.plankPts} pts)</span></div>
-                  <input type="range" min="60" max="240" step="5" value="${state.pft.plankSec}" oninput="updatePFT('plankSec', this.value)" class="w-full"/>
+                  <div class="flex justify-between"><span>Plank <span class="text-[#7c8780]">(max ${fmtTime(pft.std.plankMax)})</span></span><span class="font-mono">${fmtTime(state.pft.plankSec)} (${pft.plankPts} pts)</span></div>
+                  <input type="range" min="${pft.std.plankMin}" max="${pft.std.plankMax}" step="5" value="${state.pft.plankSec}" oninput="updatePFT('plankSec', this.value)" class="w-full"/>
                 </div>
                 <div class="text-xs">
-                  <div class="flex justify-between"><span>3-Mile Run</span><span class="font-mono">${fmtTime(state.pft.runSec)} (${pft.runPts} pts)</span></div>
-                  <input type="range" min="1050" max="1740" step="10" value="${state.pft.runSec}" oninput="updatePFT('runSec', this.value)" class="w-full"/>
+                  <div class="flex justify-between"><span>3-Mile Run <span class="text-[#7c8780]">(100pt ${fmtTime(pft.std.runMax)})</span></span><span class="font-mono">${fmtTime(state.pft.runSec)} (${pft.runPts} pts)</span></div>
+                  <input type="range" min="${pft.std.runMax}" max="${pft.std.runMin}" step="10" value="${state.pft.runSec}" oninput="updatePFT('runSec', this.value)" class="w-full"/>
                 </div>
               </div>
 
@@ -1204,16 +1254,16 @@
                 </div>
 
                 <div class="text-xs">
-                  <div class="flex justify-between"><span>880 yd MTC</span><span class="font-mono">${fmtTime(state.cft.mtcSec)} (${cft.mtcPts} pts)</span></div>
-                  <input type="range" min="150" max="240" step="2" value="${state.cft.mtcSec}" oninput="updateCFT('mtcSec', this.value)" class="w-full"/>
+                  <div class="flex justify-between"><span>880 yd MTC <span class="text-[#7c8780]">(100pt ${fmtTime(cft.std.mtcMax)})</span></span><span class="font-mono">${fmtTime(state.cft.mtcSec)} (${cft.mtcPts} pts)</span></div>
+                  <input type="range" min="${cft.std.mtcMax}" max="${cft.std.mtcMin}" step="1" value="${state.cft.mtcSec}" oninput="updateCFT('mtcSec', this.value)" class="w-full"/>
                 </div>
                 <div class="text-xs">
-                  <div class="flex justify-between"><span>Ammo Cans (30lb)</span><span class="font-mono">${state.cft.ammoLifts} (${cft.ammoPts} pts)</span></div>
-                  <input type="range" min="35" max="125" value="${state.cft.ammoLifts}" oninput="updateCFT('ammoLifts', this.value)" class="w-full"/>
+                  <div class="flex justify-between"><span>Ammo Cans <span class="text-[#7c8780]">(max ${cft.std.ammoMax})</span></span><span class="font-mono">${state.cft.ammoLifts}/${cft.std.ammoMax} (${cft.ammoPts} pts)</span></div>
+                  <input type="range" min="0" max="${cft.std.ammoMax}" step="1" value="${state.cft.ammoLifts}" oninput="updateCFT('ammoLifts', this.value)" class="w-full"/>
                 </div>
                 <div class="text-xs">
-                  <div class="flex justify-between"><span>Maneuver Under Fire</span><span class="font-mono">${fmtTime(state.cft.mufSec)} (${cft.mufPts} pts)</span></div>
-                  <input type="range" min="120" max="225" step="2" value="${state.cft.mufSec}" oninput="updateCFT('mufSec', this.value)" class="w-full"/>
+                  <div class="flex justify-between"><span>MUF <span class="text-[#7c8780]">(100pt ${fmtTime(cft.std.mufMax)})</span></span><span class="font-mono">${fmtTime(state.cft.mufSec)} (${cft.mufPts} pts)</span></div>
+                  <input type="range" min="${cft.std.mufMax}" max="${cft.std.mufMin}" step="1" value="${state.cft.mufSec}" oninput="updateCFT('mufSec', this.value)" class="w-full"/>
                 </div>
               </div>
             </div>
@@ -1369,8 +1419,8 @@
 
             <div class="space-y-2.5 pt-1">
               <div class="text-xs">
-                <div class="flex justify-between mb-1"><span>Age</span><span class="font-mono font-bold">${p.age} years</span></div>
-                <input type="range" min="17" max="55" value="${p.age}" oninput="updateProfile('age', Number(this.value))" class="w-full"/>
+                <div class="flex justify-between mb-1"><span>Age <span class="text-[#9ec16a] font-mono">(MCO ${getMCOStandards().label})</span></span><span class="font-mono font-bold">${p.age} years</span></div>
+                <input type="range" min="17" max="65" value="${p.age}" oninput="updateProfile('age', Number(this.value))" class="w-full"/>
               </div>
               <div class="text-xs">
                 <div class="flex justify-between mb-1"><span>Height</span><span class="font-mono font-bold">${p.heightInches} in (${ft}'${inch}")</span></div>
@@ -1443,6 +1493,7 @@
     }
 
     function render() {
+      clampFitnessInputsToMCO();
       saveState();
       const content = document.getElementById("screenContent");
       const r = computeReadiness();
@@ -1540,9 +1591,9 @@
     window.clearMeals = () => { state.meals = []; render(); };
     window.changeGoal = (g) => { state.selectedGoal = g; render(); };
     window.updateConstraint = (k, v) => { state.constraints[k] = v; render(); };
-    window.updatePFT = (k, v) => { state.pft[k] = Number(v); render(); };
-    window.updateCFT = (k, v) => { state.cft[k] = Number(v); render(); };
-    window.updateProfile = (k, v) => { state.profile[k] = v; render(); };
+    window.updatePFT = (k, v) => { state.pft[k] = Number(v); clampFitnessInputsToMCO(); render(); };
+    window.updateCFT = (k, v) => { state.cft[k] = Number(v); clampFitnessInputsToMCO(); render(); };
+    window.updateProfile = (k, v) => { state.profile[k] = v; clampFitnessInputsToMCO(); render(); };
     window.setMctfDomain = (d) => { state.mctfDomain = d; render(); };
     window.setModalityFilter = (m) => { state.modalityFilter = m; render(); };
     window.addWorkoutSession = () => {
@@ -1666,6 +1717,7 @@
       } catch (e) {}
     }
     loadSavedState();
+    clampFitnessInputsToMCO();
 
     syncSimulatorInputs();
     render();
