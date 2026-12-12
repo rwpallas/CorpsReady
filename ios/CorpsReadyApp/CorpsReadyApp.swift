@@ -143,13 +143,55 @@ public final class AppCoordinator: ObservableObject {
 @main
 public struct CorpsReadyApp: App {
     @StateObject private var coordinator = AppCoordinator()
+    @AppStorage("athena_disclaimer_accepted") private var disclaimerAccepted: Bool = false
 
     public init() {}
 
     public var body: some Scene {
         WindowGroup {
             Group {
-                if coordinator.isUnlocked {
+                if !disclaimerAccepted {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "shield.lefthalf.filled")
+                                    .font(.title2)
+                                    .foregroundStyle(TacticalTheme.gold)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("ATHENA — ADVISORY NOTICE")
+                                        .font(.headline.bold())
+                                        .foregroundStyle(TacticalTheme.textPrimary)
+                                    Text("Adaptive Tactical Human Endurance and Nutritional Analytics")
+                                        .font(.caption)
+                                        .foregroundStyle(TacticalTheme.textSecondary)
+                                }
+                            }
+
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("• Not Official Medical Advice: ATHENA is an informational and advisory fitness, nutrition, and wellness tool only. It does not diagnose, treat, cure, or prevent any medical condition. Always consult a qualified physician, Military Medical Officer, or Corpsman before making major training or dietary changes—especially after injury or illness.")
+                                Text("• Independent & Unofficial Tool: ATHENA is an independent application and is NOT officially affiliated with, endorsed by, or sponsored by the United States Marine Corps (USMC) or the Department of Defense (DoD). Official PFT, CFT, and BCP scores of record always come from your command and MCTIMS.")
+                                Text("• OPSEC Reminder: Do not enter classified, unit-identifying, or deployment-sensitive information, and avoid photographing sensitive workspaces or screens when using camera meal scanning.")
+                                Text("• Emergency / Crisis Support: If you are experiencing a medical emergency, call 911. For 24/7 confidential military crisis support, dial 988 then Press 1 (or text 838255).")
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(TacticalTheme.textSecondary)
+                            .tacticalCard(borderColor: TacticalTheme.gold.opacity(0.45))
+
+                            Button {
+                                disclaimerAccepted = true
+                            } label: {
+                                Text("I Understand — Continue to ATHENA")
+                                    .font(.subheadline.bold())
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 6)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(TacticalTheme.scarlet)
+                        }
+                        .padding(20)
+                    }
+                    .background(TacticalTheme.background)
+                } else if coordinator.isUnlocked {
                     RootTabView()
                         .environmentObject(coordinator)
                 } else {

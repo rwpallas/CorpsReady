@@ -47,6 +47,12 @@ public struct ProfileBCPView: View {
                     Toggle("Offline-Only Field Mode (HealthKit Only)", isOn: $coordinator.profile.offlineOnlyMode)
                     Toggle("Require Face ID on Launch", isOn: $coordinator.profile.requireFaceIDLock)
                 }
+
+                Section("Advisory & Legal Notice") {
+                    Text("ATHENA is an independent advisory fitness, nutrition, and wellness tool—NOT official medical advice and NOT affiliated with or endorsed by the USMC or DoD. Consult a Medical Officer, Corpsman, or physician for medical guidance. Official PFT/CFT/BCP scores come from command/MCTIMS. Crisis support: dial 988, Press 1.")
+                        .font(.caption)
+                        .foregroundStyle(TacticalTheme.textSecondary)
+                }
             }
             .scrollContentBackground(.hidden)
             .background(TacticalTheme.background)

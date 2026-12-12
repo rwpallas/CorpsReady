@@ -116,6 +116,40 @@
               <span class="text-[11px] font-medium">Profile</span>
             </button>
           </nav>
+
+          <!-- Persistent Advisory Notice Footer -->
+          <div class="px-4 py-2 bg-[#0b0d0c] border-t border-[#1f2522] flex items-center justify-between gap-2 text-[11px] text-[#87928b]">
+            <span>Advisory tool only • Not medical advice • Unofficial USMC/DoD app</span>
+            <button onclick="openDisclaimerModal()" class="text-[#d6b244] hover:underline shrink-0 font-semibold">Notice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- First-Launch / Review Advisory & Medical Disclaimer Modal -->
+      <div id="disclaimerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#141816] border border-[#c9a227]/60 shadow-2xl p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-[#a6192e] flex items-center justify-center border border-[#d6b244]/60 shrink-0">
+              <svg class="w-5 h-5 text-[#f7e7b4]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M12 3l9 16H3L12 3z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold tracking-wide text-[#f2f4f2]">ATHENA — ADVISORY &amp; MEDICAL DISCLAIMER</h2>
+              <p class="text-[11px] text-[#9ca69f]">Adaptive Tactical Human Endurance and Nutritional Analytics</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 text-xs text-[#cfd8d2] leading-relaxed">
+            <p><strong class="text-[#d6b244]">Advisory Tool Only — Not Medical Advice:</strong> ATHENA provides informational fitness, biometric readiness, and nutritional analytics only. It does not constitute medical advice, diagnosis, or treatment. Consult a physician, Military Medical Officer, or Corpsman before making major training or dietary changes.</p>
+            <p><strong class="text-[#d6b244]">Independent / Unofficial Application:</strong> ATHENA is not officially affiliated with, endorsed by, or sponsored by the U.S. Marine Corps or the Department of Defense. Official PFT, CFT, and BCP scores of record come from your command and MCTIMS.</p>
+            <p><strong class="text-[#9ec16a]">OPSEC &amp; Privacy:</strong> Do not enter classified, unit, or deployment details, and avoid capturing sensitive screens or spaces when using camera meal photos.</p>
+            <p><strong class="text-[#f07683]">Emergency Support:</strong> For medical emergencies call 911. For 24/7 confidential military crisis support, dial <strong>988 then Press 1</strong> (or text 838255).</p>
+          </div>
+
+          <button onclick="acceptDisclaimer()" class="w-full py-2.5 rounded-xl bg-tac-scarlet text-white text-xs font-bold tracking-wide">
+            I UNDERSTAND — CONTINUE TO ATHENA
+          </button>
         </div>
       </div>
 
@@ -2019,6 +2053,16 @@
       render();
     };
 
+    window.openDisclaimerModal = () => {
+      const m = document.getElementById("disclaimerModal");
+      if (m) m.classList.remove("hidden");
+    };
+    window.acceptDisclaimer = () => {
+      try { localStorage.setItem("athena_disclaimer_accepted_v1", "true"); } catch (e) {}
+      const m = document.getElementById("disclaimerModal");
+      if (m) m.classList.add("hidden");
+    };
+
     // ===== LOCALSTORAGE PERSISTENCE (ON-DEVICE iPHONE STORAGE) =====
     const STORAGE_KEY = "athena_iphone_state_v1";
     function loadSavedState() {
@@ -2056,6 +2100,15 @@
     }
     loadSavedState();
     clampFitnessInputsToMCO();
+
+    // Require one-time Advisory & Not Medical Advice acknowledgement on first launch for all soft-launch testers
+    try {
+      if (localStorage.getItem("athena_disclaimer_accepted_v1") !== "true") {
+        window.openDisclaimerModal();
+      }
+    } catch (e) {
+      window.openDisclaimerModal();
+    }
 
     syncSimulatorInputs();
     render();
