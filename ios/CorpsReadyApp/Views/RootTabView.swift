@@ -29,7 +29,7 @@ public struct RootTabView: View {
 
             WellnessResourcesView()
                 .tabItem {
-                    Label("MCTF", systemImage: "shield.lefthalf.filled")
+                    Label("Wellness", systemImage: "shield.lefthalf.filled")
                 }
 
             ProfileBCPView()

@@ -216,7 +216,7 @@ public struct ReadinessDashboardView: View {
                 .padding()
             }
             .background(TacticalTheme.background)
-            .navigationTitle("SENTINEL")
+            .navigationTitle("MARCH")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

@@ -1,8 +1,8 @@
-# SENTINEL — Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity
+# MARCH — Mobility, Agility, Resilience, Cognition, and Habits
 
-**SENTINEL** is an offline-first, OPSEC-safe iOS 17+ / watchOS 10+ application, installable iPhone PWA, and lightweight OAuth2 wearable connector backend built for service members across all six U.S. military branches (**Marine Corps, Army, Navy, Air Force, Space Force, and Coast Guard**).
+**MARCH** is an offline-first, OPSEC-safe iOS 17+ / watchOS 10+ application, installable iPhone PWA, and lightweight OAuth2 wearable connector backend built for service members across all six U.S. military branches (**Marine Corps, Army, Navy, Air Force, Space Force, and Coast Guard**).
 
-> **Advisory & Legal Notice:** SENTINEL is an independent, unofficial informational and advisory tool only. It does **NOT** provide medical advice, diagnosis, or treatment, and is **NOT** affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), or any U.S. military service branch. Official fitness and body composition scores of record always come from your command.
+> **Advisory, Legal & Third-Party Trademarks Notice:** MARCH is an independent, unofficial informational and advisory tool only. It does **NOT** provide medical advice, diagnosis, or treatment, and is **NOT** affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), or any U.S. military service branch. Official fitness and body composition scores of record always come from your command. Apple Watch, HealthKit, Garmin, WHOOP, Oura, Strava, COROS, Withings, and all other third-party product or service names are trademarks of their respective owners and are referenced solely to identify data compatibility; no affiliation or endorsement is implied.
 
 ## Key Capabilities
 
@@ -25,10 +25,10 @@
    - **Plate Photo** (EXIF/GPS stripped on-device via canvas/UIImage re-encode), **Offline Nutrition Label OCR** (Apple Vision / regex parser), and **UPC Barcode Lookup** (offline military/commissary cache + Open Food Facts).
 5. **Multi-Week Periodized Blocks & Individualized Training Plans**
    - Anchors a **Base → Build → Peak → Taper** countdown calendar to any target test or race date with automatic 4th-week deload microcycles and clickable week inspection.
-   - Supports Service Fitness Test Peak, 15-Mile Heavy Pack Hike, Marathon, 50K Ultramarathon, Ironman / 70.3, Body Comp / WHtR Recomp, and Custom Manual Goals with individualized time caps, rest days, mobility days, equipment access, and joint guardrails.
+   - Supports Service Fitness Test Peak, 15-Mile Heavy Pack Hike, Marathon, 50K Ultramarathon, Long-Course Triathlon (140.6 / 70.3), Special Operations Selection Prep, Body Comp / WHtR Recomp, and Custom Manual Goals with individualized time caps, rest days, mobility days, equipment access, and joint guardrails.
 6. **Voice/Text Quick Check-In & Longitudinal Brain Memory (100% On-Device)**
    - Speak or type natural-language workouts, RPE, soreness, meals, and hydration with automatic OPSEC redaction of GPS/MGRS coordinates and unit IDs.
-   - **SENTINEL Brain** synthesizes 30-day & 90-day local memory into readiness trajectories, recurring soreness guardrail alerts, sleep-debt cluster warnings, and exportable JSON backups.
+   - **MARCH Brain** synthesizes 30-day & 90-day local memory into readiness trajectories, recurring soreness guardrail alerts, sleep-debt cluster warnings, and exportable JSON backups.
 7. **4-Domain Total Force Wellness & Tactical Box Breathing**
    - Curated offline guides across Physical, Mental, Social, and Spiritual domains + interactive 4-4-4-4 Box Breathing pacer + 988 Press 1 crisis resources.
 
@@ -46,7 +46,7 @@ CorpsReady/
 │   ├── overview.html                # Public Front-Door Showcase & Live Parser Demo
 │   └── manifest.json
 ├── ios/
-│   ├── project.yml                  # XcodeGen spec (SENTINEL + SENTINELWatch)
+│   ├── project.yml                  # XcodeGen spec (MARCH + MARCHWatch)
 │   ├── CorpsReadyApp/               # SwiftUI iOS 17+ App
 │   └── CorpsReadyWatch/             # watchOS 10+ Offline Companion
 └── backend/                         # Node 22 TypeScript OAuth2 Wearable & Intelligence API
@@ -67,5 +67,5 @@ npm start
 ```bash
 cd ios
 xcodegen generate
-open SENTINEL.xcodeproj
+open MARCH.xcodeproj
 ```

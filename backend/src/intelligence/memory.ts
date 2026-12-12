@@ -1,5 +1,5 @@
 /**
- * SENTINEL Longitudinal Memory Engine ("The Brain")
+ * MARCH Longitudinal Memory Engine ("The Brain")
  * Synthesizes 30-day & 90-day local training, soreness, sleep, strength, and weigh-in memory
  * into recurring pattern alerts, readiness trajectories, and connected context tags.
  */

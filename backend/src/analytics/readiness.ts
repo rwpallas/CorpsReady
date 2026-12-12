@@ -205,7 +205,7 @@ export interface PeriodizedWeekSummary {
 }
 
 export interface PeriodizedBlockResult {
-  app: "SENTINEL";
+  app: "MARCH";
   serviceBranch: ServiceBranch;
   goal: string;
   targetDateISO: string;
@@ -225,7 +225,7 @@ const DEFAULT_GOAL_WEEKS: Record<string, number> = {
   marathon: 16,
   tacticalSelection: 16,
   ultra50K: 18,
-  ironman: 20,
+  triathlonLong: 20,
   custom: 12,
 };
 
@@ -313,7 +313,7 @@ export function buildPeriodizedBlock(input: PlanConstraintsInput): PeriodizedBlo
   const currentPhase = weeks[activeWeek - 1]?.phase ?? "BASE";
 
   return {
-    app: "SENTINEL",
+    app: "MARCH",
     serviceBranch: input.serviceBranch ?? "usmc",
     goal: input.goal,
     targetDateISO: targetDate.toISOString().slice(0, 10),
@@ -382,7 +382,7 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
   });
 
   return {
-    app: "SENTINEL",
+    app: "MARCH",
     serviceBranch: input.serviceBranch ?? "usmc",
     goal: input.goal,
     customGoalTitle: input.customGoalTitle ?? null,

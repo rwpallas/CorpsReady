@@ -1,5 +1,5 @@
 /**
- * SENTINEL Conversational & Voice-First Quick Check-In Engine (100% On-Device / OPSEC-Safe)
+ * MARCH Conversational & Voice-First Quick Check-In Engine (100% On-Device / OPSEC-Safe)
  * Parses natural-language voice transcripts or text check-ins into structured workouts,
  * meals, hydration, subjective RPE/soreness/sleep telemetry, and tactical coaching guidance.
  */
@@ -103,10 +103,10 @@ function detectModality(lower: string): ParsedWorkoutLog["modality"] | null {
   if (/\b(run|ran|running|jog|jogged|tempo|intervals|track|pft run|trail run|5k|10k|mile run)\b/.test(lower)) return "running";
   if (/\b(lift|lifted|lifting|deadlift|squat|bench|pull-?ups?|strength|gym|weights|press)\b/.test(lower)) return "weightlifting";
   if (/\b(swim|swam|swimming|pool|laps|css)\b/.test(lower)) return "swimming";
-  if (/\b(row|rowed|rowing|erg|concept2)\b/.test(lower)) return "rowing";
-  if (/\b(bike|biked|cycling|ride|rode|zwift|peloton|spin)\b/.test(lower)) return "cycling";
+  if (/\b(row|rowed|rowing|erg)\b/.test(lower)) return "rowing";
+  if (/\b(bike|biked|cycling|ride|rode|indoor bike|spin)\b/.test(lower)) return "cycling";
   if (/\b(yoga|mobility|stretch|stretching|foam roll|recovery flow)\b/.test(lower)) return "yoga";
-  if (/\b(hiit|cft|crossfit|circuit|wod|metcon|burpees|ammo can|maneuver under fire)\b/.test(lower)) return "hiit";
+  if (/\b(hiit|cft|circuit|wod|metcon|burpees|ammo can|maneuver under fire)\b/.test(lower)) return "hiit";
   return null;
 }
 
@@ -122,7 +122,7 @@ function extractDurationMinutes(lower: string): number | null {
     if (v >= 5 && v <= 420) return v;
   }
 
-  // "easy 45 on zwift" / "did 30 on the erg"
+  // "easy 45 on the bike" / "did 30 on the erg"
   const implicit = lower.match(/\b(?:easy|hard|tempo|zone\s*2|steady|recovery|did)\s+(\d{2,3})\b/);
   if (implicit) {
     const v = Number(implicit[1]);
@@ -355,7 +355,7 @@ export function parseVoiceOrTextCheckIn(
   if (loggedSummary.length > 0) {
     replyParts.push(`Logged: ${loggedSummary.join(" • ")}.`);
   } else {
-    replyParts.push("Saved note to your local SENTINEL Brain memory.");
+    replyParts.push("Saved note to your local MARCH Brain memory.");
   }
 
   const readinessScore = context.readinessScore ?? 80;

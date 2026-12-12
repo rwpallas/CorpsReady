@@ -72,10 +72,10 @@ public enum NutritionLabelParser {
     }
 }
 
-/// Handles all three SENTINEL camera macro capture pipelines:
+/// Handles all three MARCH camera macro capture pipelines:
 /// 1) 100% offline Apple Vision OCR on Nutrition Facts labels
 /// 2) Barcode lookup (offline commissary/MRE cache + Open Food Facts)
-/// 3) OPSEC EXIF-stripped plated meal photo analysis via SENTINEL Vision backend
+/// 3) OPSEC EXIF-stripped plated meal photo analysis via MARCH Vision backend
 @MainActor
 public final class MealVisionScannerService: ObservableObject {
     @Published public var isAnalyzing: Bool = false
@@ -140,7 +140,7 @@ public final class MealVisionScannerService: ObservableObject {
         #endif
     }
 
-    /// Strips EXIF/GPS metadata on-device and sends compressed plate photo to SENTINEL Vision endpoint.
+    /// Strips EXIF/GPS metadata on-device and sends compressed plate photo to MARCH Vision endpoint.
     public func analyzePlatedMeal(image: UIImage, mealHint: String = "", offlineOnly: Bool) async {
         if offlineOnly {
             statusMessage = "Offline-Only Field Mode is enabled. Use On-Device Label OCR or Offline Barcode Cache."

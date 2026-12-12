@@ -13,7 +13,7 @@ public struct ParsedWearableImportResult {
 /// Manages hybrid COTS wearable connections:
 /// - Apple Health / Apple Watch operates locally on-device via HealthKit & Shortcuts bridge.
 /// - WHOOP, Oura Ring, Strava, Garmin Connect, and COROS support:
-///   1) Live API / OAuth2 token fetching (direct Strava v3 or via SENTINEL OAuth2 Connector backend),
+///   1) Live API / OAuth2 token fetching (direct Strava v3 or via MARCH OAuth2 Connector backend),
 ///   2) Offline-capable CSV / JSON / TCX / GPX export file import (GPS coordinates stripped on-device),
 ///   3) Guided manual biometric telemetry entry.
 @MainActor
@@ -31,7 +31,7 @@ public final class WearableConnectorService: NSObject, ObservableObject {
 
     @Published public var backendBaseURLString: String {
         didSet {
-            UserDefaults.standard.set(backendBaseURLString, forKey: "sentinel_backend_url")
+            UserDefaults.standard.set(backendBaseURLString, forKey: "march_backend_url")
         }
     }
     @Published public var syncStatusBanner: String = "OPSEC Active: Connect via API token, import CSV/TCX/GPX/JSON, or log guided biometrics. GPS stripped on-device."
@@ -40,7 +40,8 @@ public final class WearableConnectorService: NSObject, ObservableObject {
     private var sessionTokens: [WearableProvider: String] = [:]
 
     public init(backendBaseURL: URL = URL(string: "http://localhost:8787")!) {
-        let saved = UserDefaults.standard.string(forKey: "sentinel_backend_url")
+        let saved = UserDefaults.standard.string(forKey: "march_backend_url")
+            ?? UserDefaults.standard.string(forKey: "sentinel_backend_url")
         self.backendBaseURLString = (saved?.isEmpty == false ? saved! : backendBaseURL.absoluteString)
         super.init()
     }
@@ -77,7 +78,7 @@ public final class WearableConnectorService: NSObject, ObservableObject {
         syncStatusBanner = message
     }
 
-    /// Fetches live telemetry from Oura v2, Strava v3, or WHOOP v1 via the SENTINEL Connector API
+    /// Fetches live telemetry from Oura v2, Strava v3, or WHOOP v1 via the MARCH Connector API
     /// (or directly from Strava v3 if configured). Always strips GPS/route metadata before returning.
     public func fetchLiveTelemetry(
         for provider: WearableProvider,
@@ -105,7 +106,7 @@ public final class WearableConnectorService: NSObject, ObservableObject {
         defer { isSyncing = false }
         sessionTokens[provider] = trimmedToken
 
-        // Prefer configured SENTINEL backend proxy (/api/v1/wearables/<slug>/live-fetch) for full OAuth2 + CORS + OPSEC filtering.
+        // Prefer configured MARCH backend proxy (/api/v1/wearables/<slug>/live-fetch) for full OAuth2 + CORS + OPSEC filtering.
         let baseURL = URL(string: backendBaseURLString.trimmingCharacters(in: .whitespacesAndNewlines))
             ?? URL(string: "http://localhost:8787")!
         let endpoint = baseURL.appendingPathComponent("api/v1/wearables/\(provider.oauthSlug)/live-fetch")
@@ -141,11 +142,11 @@ public final class WearableConnectorService: NSObject, ObservableObject {
                 activeCalories: (telemetry["activeCalories"] as? Double) ?? currentSnapshot.activeCalories,
                 dailyStrain: (telemetry["dailyStrain"] as? Double) ?? currentSnapshot.dailyStrain
             )
-            let msg = "Live \(provider.rawValue) telemetry synced via SENTINEL API (GPS stripped)."
+            let msg = "Live \(provider.rawValue) telemetry synced via MARCH API (GPS stripped)."
             markConnected(provider, message: msg)
             return ParsedWearableImportResult(snapshot: snapshot, workouts: [], summary: msg, strippedGpsCount: 0)
         } catch {
-            syncStatusBanner = "Could not reach SENTINEL backend (\(backendBaseURLString)). Verify server URL or use File Import / Guided Entry."
+            syncStatusBanner = "Could not reach MARCH backend (\(backendBaseURLString)). Verify server URL or use File Import / Guided Entry."
             return ParsedWearableImportResult(snapshot: nil, workouts: [], summary: syncStatusBanner, strippedGpsCount: 0)
         }
     }

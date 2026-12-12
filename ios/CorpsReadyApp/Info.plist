@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>SENTINEL</string>
+	<string>MARCH</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,23 +24,23 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.sentinel.oauth</string>
+			<string>com.marchapp.oauth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>sentinel</string>
+				<string>march</string>
 			</array>
 		</dict>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>SENTINEL (Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity) reads HRV, resting heart rate, sleep, VO2 max, workouts, and active energy locally on-device to compute readiness and adjust daily macro targets. GPS routes are never collected.</string>
+	<string>MARCH (Mobility, Agility, Resilience, Cognition, and Habits) reads HRV, resting heart rate, sleep, VO2 max, workouts, and active energy locally on-device to compute readiness and adjust daily macro targets. GPS routes are never collected.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>SENTINEL writes logged macronutrients, hydration, and completed military readiness workouts back to Apple Health.</string>
+	<string>MARCH writes logged macronutrients, hydration, and completed military readiness workouts back to Apple Health.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Protect your SENTINEL biometric readiness and fitness records with Face ID.</string>
+	<string>Protect your MARCH biometric readiness and fitness records with Face ID.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>SENTINEL uses the camera to scan barcodes, read Nutrition Facts labels offline on-device, and estimate plated meal macros (EXIF/GPS metadata is stripped before any upload).</string>
+	<string>MARCH uses the camera to scan barcodes, read Nutrition Facts labels offline on-device, and estimate plated meal macros (EXIF/GPS metadata is stripped before any upload).</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>SENTINEL reads selected meal or nutrition label photos to extract macronutrients with EXIF location metadata removed.</string>
+	<string>MARCH reads selected meal or nutrition label photos to extract macronutrients with EXIF location metadata removed.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

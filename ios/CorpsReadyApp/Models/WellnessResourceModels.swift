@@ -1,6 +1,6 @@
 import Foundation
 
-/// Marine Corps Total Fitness (MCTF) four-domain wellness framework (MCO 6100.14).
+/// Total Force four-domain wellness framework (Physical, Mental, Social, Spiritual).
 public enum WellnessDomain: String, Codable, CaseIterable, Identifiable {
     case physical = "Physical"
     case mental = "Mental"
@@ -61,7 +61,7 @@ public struct WellnessResource: Identifiable, Codable {
                 "Fuel 45–60g fast carbs + 500–750mg sodium every hour beyond 75 minutes.",
                 "Pre-tape hot spots with Leukotape and change into dry merino socks at mile 8."
             ],
-            authorityTag: "USMC HITT / MCTF",
+            authorityTag: "Total Force Longevity",
             readMinutes: 4
         ),
         WellnessResource(
@@ -111,7 +111,7 @@ public struct WellnessResource: Identifiable, Codable {
                 "Train together: shared physical adversity builds durable trust.",
                 "Schedule intentional family connection blocks before FTX or deployment workups."
             ],
-            authorityTag: "MCTF Social Domain",
+            authorityTag: "Total Force Cohesion",
             readMinutes: 3
         ),
         WellnessResource(

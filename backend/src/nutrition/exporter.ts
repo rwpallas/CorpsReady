@@ -157,7 +157,7 @@ export function buildMacroExportJSON(payload: MacroExportPayload) {
   );
 
   return {
-    app: "SENTINEL",
+    app: "MARCH",
     advisoryOnly: true,
     notMedicalAdvice: true,
     opsecGPSStripped: true,
@@ -234,8 +234,8 @@ export async function dispatchAutomatedExport(
       method: "POST",
       headers: {
         "Content-Type": format === "csv" ? "text/csv; charset=utf-8" : "application/json; charset=utf-8",
-        "X-SENTINEL-Export-Frequency": config.frequency,
-        "X-SENTINEL-OPSEC-GPS": "stripped",
+        "X-MARCH-Export-Frequency": config.frequency,
+        "X-MARCH-OPSEC-GPS": "stripped",
       },
       body: format === "csv" ? csv : JSON.stringify(jsonBody),
     });

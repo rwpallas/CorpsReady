@@ -146,7 +146,7 @@ public final class MarineProfile {
     public var updatedAt: Date
 
     public init(
-        callsign: String = "Sentinel-01",
+        callsign: String = "MARCH-01",
         serviceBranch: ServiceBranch = .usmc,
         age: Int = 25,
         biologicalSex: BiologicalSex = .male,

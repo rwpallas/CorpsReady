@@ -175,7 +175,7 @@ test("Individualized planner supports 50K Ultramarathon and enforces 60m time ca
     targetCftScore: 295,
   });
 
-  assert.equal(strictPlan.app, "SENTINEL");
+  assert.equal(strictPlan.app, "MARCH");
   assert.equal(strictPlan.schedule.length, 7);
   assert.equal(strictPlan.restDaysCount, 1);
   assert.equal(strictPlan.hasFullMobilityDay, true);
@@ -348,7 +348,7 @@ test("OAuth2 code exchange returns clear sandbox metadata when provider secrets 
   const result = await exchangeOAuthCode({
     slug: "oura",
     code: "test-auth-code",
-    baseUrl: "https://sentinel-api.example.com",
+    baseUrl: "https://march-api.example.com",
   });
   assert.equal(result.mode, "sandbox");
   assert.equal(result.configured, false);
@@ -374,7 +374,7 @@ test("Macro exporter builds OPSEC-sanitized CSV and JSON with advisory notices a
   assert.ok(csv.includes("DAILY TOTAL,Summary,1330,96,136,40"));
 
   const json = buildMacroExportJSON(samplePayload);
-  assert.equal(json.app, "SENTINEL");
+  assert.equal(json.app, "MARCH");
   assert.equal(json.advisoryOnly, true);
   assert.equal(json.notMedicalAdvice, true);
   assert.equal(json.opsecGPSStripped, true);

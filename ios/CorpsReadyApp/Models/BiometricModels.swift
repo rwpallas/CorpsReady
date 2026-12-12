@@ -25,10 +25,10 @@ public enum WearableProvider: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .appleHealth: return ["HRV", "RHR", "Sleep", "VO2 Max", "Workouts", "Macros", "Body Mass"]
         case .whoop: return ["Recovery", "Strain", "HRV", "Sleep Performance"]
-        case .garmin: return ["Body Battery", "Training Readiness", "VO2 Max", "Ruck/Run"]
+        case .garmin: return ["Energy Reserve", "Training Readiness", "VO2 Max", "Ruck/Run"]
         case .oura: return ["Readiness", "HRV Balance", "Sleep Stages", "Temp Delta"]
         case .strava: return ["Runs", "Rucks", "Rides", "Pace (GPS Stripped)"]
-        case .coros: return ["EvoLab Load", "Base Fitness", "Fatigue", "Threshold Pace"]
+        case .coros: return ["Training Load", "Base Fitness", "Fatigue", "Threshold Pace"]
         case .strength: return ["Lifting Sets", "Volume (lb)", "Estimated 1RM", "RPE"]
         case .withings: return ["Weight (lb)", "Body Fat %", "Muscle Mass", "WHtR Trend"]
         }

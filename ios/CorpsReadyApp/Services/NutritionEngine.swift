@@ -38,7 +38,7 @@ public enum NutritionEngine {
             proteinPerLb = 0.92
             fatShare = 0.22
             sodiumBase = 4200
-        case .ironman:
+        case .triathlonLong:
             calorieAdjustment = 650
             proteinPerLb = 0.95
             fatShare = 0.22
@@ -65,7 +65,7 @@ public enum NutritionEngine {
             }
         }
 
-        // Guardrail: If Marine requires tape check and isn't explicitly on Ironman/Selection, trim surplus
+        // Guardrail: If Marine requires tape check and isn't explicitly on long-course triathlon/selection, trim surplus
         if profile.bcpStatus == .tapeRequired && goal != .bcpRecomp {
             calorieAdjustment = min(calorieAdjustment, -200)
             proteinPerLb = max(proteinPerLb, 1.05)

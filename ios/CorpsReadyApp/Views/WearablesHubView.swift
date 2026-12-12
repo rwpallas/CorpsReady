@@ -23,12 +23,12 @@ public struct WearablesHubView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .tacticalCard(borderColor: TacticalTheme.olive.opacity(0.5))
 
-                    // Optional SENTINEL Backend Connector URL
+                    // Optional MARCH Backend Connector URL
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("SENTINEL OAUTH2 / API PROXY URL (OPTIONAL)")
+                        Text("MARCH OAUTH2 / API PROXY URL (OPTIONAL)")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(TacticalTheme.gold)
-                        TextField("https://your-sentinel-api.example.com", text: $coordinator.wearables.backendBaseURLString)
+                        TextField("https://your-march-api.example.com", text: $coordinator.wearables.backendBaseURLString)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.URL)
@@ -223,7 +223,7 @@ private struct WearableSetupSheetView: View {
                     .font(.caption)
                     .foregroundStyle(TacticalTheme.textSecondary)
             } else {
-                Text("Paste a Personal Access Token (Oura v2) or OAuth2 Bearer Access Token (WHOOP v1 / Strava v3) to pull live telemetry through your SENTINEL Connector API. All GPS & route polylines are stripped automatically.")
+                Text("Paste a Personal Access Token (Oura v2) or OAuth2 Bearer Access Token (WHOOP v1 / Strava v3) to pull live telemetry through your MARCH Connector API. All GPS & route polylines are stripped automatically.")
                     .font(.caption)
                     .foregroundStyle(TacticalTheme.textSecondary)
                 SecureField("\(provider.rawValue) Access Token", text: $accessToken)
@@ -268,7 +268,7 @@ private struct WearableSetupSheetView: View {
 
     private var guidedInputSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Enter your latest \(provider.rawValue) morning readiness & strain readings to immediately recalculate SENTINEL readiness, macro targets, and training load.")
+            Text("Enter your latest \(provider.rawValue) morning readiness & strain readings to immediately recalculate MARCH readiness, macro targets, and training load.")
                 .font(.caption)
                 .foregroundStyle(TacticalTheme.textSecondary)
 

@@ -73,7 +73,7 @@ public enum QuickCheckInService {
         else if lower.contains("lift") || lower.contains("deadlift") || lower.contains("squat") || lower.contains("pull-up") { modality = .weightlifting }
         else if lower.contains("swim") { modality = .swimming }
         else if lower.contains("row") || lower.contains("erg") { modality = .rowing }
-        else if lower.contains("bike") || lower.contains("zwift") || lower.contains("cycle") { modality = .cycling }
+        else if lower.contains("bike") || lower.contains("cycle") { modality = .cycling }
         else if lower.contains("yoga") || lower.contains("mobility") { modality = .yoga }
         else if lower.contains("hiit") || lower.contains("cft") { modality = .hiit }
         else { modality = nil }

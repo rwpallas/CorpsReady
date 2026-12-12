@@ -6,8 +6,8 @@ public enum MissionGoal: String, Codable, CaseIterable, Identifiable {
     case heavyHike15 = "15-Mile Heavy Pack Hike (65 lb)"
     case marathon = "Marathon (26.2 mi)"
     case ultra50K = "50K Ultramarathon (31.1 mi)"
-    case ironman = "Ironman / 70.3 Triathlon"
-    case tacticalSelection = "Recon / MARSOC A&S Prep"
+    case triathlonLong = "Long-Course Triathlon (140.6 / 70.3)"
+    case tacticalSelection = "Special Operations Selection Prep"
     case bcpRecomp = "BCP Lean Cut & Tape Margin"
     case custom = "Custom / Manual Goal"
 
@@ -19,7 +19,7 @@ public enum MissionGoal: String, Codable, CaseIterable, Identifiable {
         case .heavyHike15: return 10
         case .marathon, .tacticalSelection: return 16
         case .ultra50K: return 18
-        case .ironman: return 20
+        case .triathlonLong: return 20
         case .custom: return 12
         }
     }
@@ -34,7 +34,7 @@ public enum MissionGoal: String, Codable, CaseIterable, Identifiable {
             return "High-carbohydrate periodization (6–8 g/kg on long run days) with lean recovery protein."
         case .ultra50K:
             return "Ultra-trail glycogen & gut training: 70–90g carbs/hr + 800–1000mg sodium/hr on back-to-back long runs."
-        case .ironman:
+        case .triathlonLong:
             return "Ultra-endurance energy surplus on brick days, gut-trained 75–90g/hr intra-workout carbs."
         case .tacticalSelection:
             return "High-volume hybrid fueling: calorie surplus on ruck/swim days, joint & collagen recovery support."

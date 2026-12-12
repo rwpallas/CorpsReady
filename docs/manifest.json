@@ -1,7 +1,7 @@
 {
-  "name": "SENTINEL \u2014 Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity",
-  "short_name": "SENTINEL",
-  "description": "Multi-service military readiness, sleep, endurance, nutrition, and longevity intelligence app (Advisory Only \u2014 Not Official Medical Advice).",
+  "name": "MARCH \u2014 Mobility, Agility, Resilience, Cognition, and Habits",
+  "short_name": "MARCH",
+  "description": "Multi-service military readiness, mobility, agility, resilience, cognition, and habits app (Advisory Only \u2014 Not Official Medical Advice).",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b0d0c",

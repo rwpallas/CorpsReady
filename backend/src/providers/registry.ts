@@ -52,7 +52,7 @@ export const WEARABLE_PROVIDERS: Record<ProviderSlug, WearableProviderConfig> = 
     tokenUrl: "https://connectapi.garmin.com/oauth-service/oauth/access_token",
     scopes: ["health:read", "activity:read"],
     clientIdEnv: "GARMIN_CLIENT_ID",
-    opsecNotes: "Drops FIT/GPX trackpoints; retains distance, pace, HR zones, Body Battery, and VO2 max.",
+    opsecNotes: "Drops FIT/GPX trackpoints; retains distance, pace, HR zones, energy reserve, and VO2 max.",
   },
   oura: {
     slug: "oura",
@@ -79,13 +79,13 @@ export const WEARABLE_PROVIDERS: Record<ProviderSlug, WearableProviderConfig> = 
     tokenUrl: "https://open.coros.com/oauth2/accesstoken",
     scopes: ["read:workout", "read:daily"],
     clientIdEnv: "COROS_CLIENT_ID",
-    opsecNotes: "Imports EvoLab training load, pace, and HR telemetry with zero GPS storage.",
+    opsecNotes: "Imports training load, pace, and HR telemetry with zero GPS storage.",
   },
   strength: {
     slug: "strength",
     displayName: "Strength",
-    authorizeUrl: "https://sentinel.local/strength/import",
-    tokenUrl: "https://sentinel.local/strength/token",
+    authorizeUrl: "https://march.local/strength/import",
+    tokenUrl: "https://march.local/strength/token",
     scopes: ["workouts:read"],
     clientIdEnv: "STRENGTH_CLIENT_ID",
     opsecNotes: "Imports lifting sets, reps, load, RPE, and estimated 1RM locally; strips notes/location metadata.",
@@ -210,7 +210,7 @@ export function normalizeWearablePayload(
       restingHeartRateBpm: Number(safe.rhr ?? 50),
       sleepHours: Number(safe.sleepHours ?? 7.5),
       restorativeSleepPercent: Number(safe.restorativePct ?? 40),
-      vo2Max: Number(safe.evoLabVo2Max ?? 54.6),
+      vo2Max: Number(safe.vo2Max ?? safe.vo2_max ?? 54.6),
       activeCalories: Number(safe.calories ?? 1040),
       dailyStrain: Number(safe.trainingLoad ?? 15.1),
       respiratoryRate: 14.3,
@@ -466,7 +466,7 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
   const trimmed = (content || "").trim();
   if (!trimmed) throw new Error("EMPTY_FILE: Uploaded wearable export file is empty.");
 
-  // 1. JSON (Apple Shortcuts / Oura / Strava / SENTINEL telemetry JSON)
+  // 1. JSON (Apple Shortcuts / Oura / Strava / MARCH telemetry JSON)
   if (lowerName.endsWith(".json") || trimmed.startsWith("{") || trimmed.startsWith("[")) {
     const parsed = stripSensitiveLocationData(JSON.parse(trimmed)) as any;
     const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.data) ? parsed.data : [parsed];

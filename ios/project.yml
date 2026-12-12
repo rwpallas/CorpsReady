@@ -1,6 +1,6 @@
-name: SENTINEL
+name: MARCH
 options:
-  bundleIdPrefix: com.sentinel
+  bundleIdPrefix: com.marchapp
   deploymentTarget:
     iOS: "17.0"
     watchOS: "10.0"
@@ -13,7 +13,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
-  SENTINEL:
+  MARCH:
     type: application
     platform: iOS
     sources:
@@ -22,19 +22,19 @@ targets:
       base:
         INFOPLIST_FILE: CorpsReadyApp/Info.plist
         CODE_SIGN_ENTITLEMENTS: CorpsReadyApp/CorpsReady.entitlements
-        PRODUCT_BUNDLE_IDENTIFIER: com.sentinel.ios
+        PRODUCT_BUNDLE_IDENTIFIER: com.marchapp.ios
     dependencies:
-      - target: SENTINELWatch
+      - target: MARCHWatch
         embed: true
 
-  SENTINELWatch:
+  MARCHWatch:
     type: application
     platform: watchOS
     sources:
       - path: CorpsReadyWatch
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.sentinel.ios.watchkitapp
+        PRODUCT_BUNDLE_IDENTIFIER: com.marchapp.ios.watchkitapp
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.sentinel.ios
-        INFOPLIST_KEY_CFBundleDisplayName: SENTINEL
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.marchapp.ios
+        INFOPLIST_KEY_CFBundleDisplayName: MARCH

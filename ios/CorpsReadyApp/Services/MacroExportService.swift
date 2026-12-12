@@ -69,10 +69,12 @@ public final class MacroExportService: ObservableObject {
     @Published public var statusMessage: String = "Configure an automated schedule or export macros anytime."
     @Published public var isDispatching: Bool = false
 
-    private let storageKey = "sentinel_macro_export_schedule_v1"
+    private let storageKey = "march_macro_export_schedule_v1"
 
     public init() {
-        if let data = UserDefaults.standard.data(forKey: "sentinel_macro_export_schedule_v1"),
+        let data = UserDefaults.standard.data(forKey: "march_macro_export_schedule_v1")
+            ?? UserDefaults.standard.data(forKey: "sentinel_macro_export_schedule_v1")
+        if let data,
            let decoded = try? JSONDecoder().decode(MacroExportSchedule.self, from: data) {
             self.schedule = decoded
         } else {
@@ -212,7 +214,7 @@ public final class MacroExportService: ObservableObject {
         let totalF = meals.reduce(0) { $0 + $1.fatGrams }
 
         let rawPayload: [String: Any] = [
-            "app": "SENTINEL",
+            "app": "MARCH",
             "generatedAt": ISO8601DateFormatter().string(from: Date()),
             "advisoryOnly": true,
             "notMedicalAdvice": true,
@@ -276,7 +278,7 @@ public final class MacroExportService: ObservableObject {
         let ext = schedule.format == .csv ? "csv" : "json"
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
-        let filename = "SENTINEL-macros-\(formatter.string(from: Date())).\(ext)"
+        let filename = "MARCH-macros-\(formatter.string(from: Date())).\(ext)"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
         do {
             try content.write(to: url, atomically: true, encoding: .utf8)
@@ -322,7 +324,7 @@ public final class MacroExportService: ObservableObject {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue(schedule.format == .csv ? "text/csv; charset=utf-8" : "application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("SENTINEL-iOS-AutoExport", forHTTPHeaderField: "X-SENTINEL-Source")
+        request.setValue("MARCH-iOS-AutoExport", forHTTPHeaderField: "X-MARCH-Source")
         request.setValue("true", forHTTPHeaderField: "X-OPSEC-GPS-Stripped")
         request.timeoutInterval = 8.0
         request.httpBody = bodyString.data(using: .utf8)

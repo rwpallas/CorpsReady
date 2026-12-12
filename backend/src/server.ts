@@ -58,8 +58,8 @@ export function createServer() {
 
     if (req.method === "GET" && path === "/health") {
       return sendJson(res, 200, {
-        service: "sentinel-wearable-connector",
-        fullName: "SENTINEL — Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity",
+        service: "march-wearable-connector",
+        fullName: "MARCH — Mobility, Agility, Resilience, Cognition, and Habits",
         status: "ok",
         advisoryOnly: true,
         notMedicalAdvice: true,
@@ -303,6 +303,6 @@ export function createServer() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const server = createServer();
   server.listen(PORT, () => {
-    console.log(`SENTINEL OAuth2 Wearable & Export Connector listening on ${PUBLIC_BASE_URL}`);
+    console.log(`MARCH OAuth2 Wearable & Export Connector listening on ${PUBLIC_BASE_URL}`);
   });
 }

@@ -65,9 +65,12 @@ public struct ProfileBCPView: View {
                 }
 
                 Section("Advisory & Legal Notice") {
-                    Text("SENTINEL (Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity) is an independent advisory tool only—NOT official medical advice and NOT affiliated with or endorsed by the DoD, DHS, or any U.S. military service branch. Consult a Medical Officer, Corpsman, Medic, or physician for medical guidance. Official fitness and body composition scores come from your command. Crisis support: dial 988, Press 1.")
+                    Text("MARCH (Mobility, Agility, Resilience, Cognition, and Habits) is an independent advisory tool only—NOT official medical advice and NOT affiliated with or endorsed by the DoD, DHS, or any U.S. military service branch. Consult a Medical Officer, Corpsman, Medic, or physician for medical guidance. Official fitness and body composition scores come from your command. Crisis support: dial 988, Press 1.")
                         .font(.caption)
                         .foregroundStyle(TacticalTheme.textSecondary)
+                    Text("Third-Party Trademarks Notice: Apple Watch, HealthKit, Garmin, WHOOP, Oura, Strava, COROS, Withings, and all other third-party product or service names are trademarks of their respective owners and are referenced solely to identify data compatibility; no affiliation or endorsement is implied.")
+                        .font(.caption2)
+                        .foregroundStyle(TacticalTheme.textMuted)
                 }
             }
             .scrollContentBackground(.hidden)

@@ -489,7 +489,7 @@ public enum TrainingPlanGenerator {
                 PlannedSession(dayLabel: "FRI", title: "Easy Shakeout + Strides", modality: "Running", durationMinutes: 35, targetZone: "HR Zone 2", prescription: "3.5 mi easy + 4x100m relaxed strides", nutritionNote: "Carb-load +120g Friday dinner"),
                 PlannedSession(dayLabel: "SAT", title: "Progressive Long Run", modality: "Endurance", durationMinutes: deload ? 85 : 135, targetZone: "HR Zone 2", prescription: deload ? "10 mi easy Zone 2" : "16 mi aerobic build; last 3 mi at marathon pace", nutritionNote: "60–75g carbs/hr during run + electrolytes")
             ]
-        case .ironman:
+        case .triathlonLong:
             rawSessions = [
                 PlannedSession(dayLabel: "MON", title: "CSS Endurance Swim + Service Upper Body", modality: "Swim / Strength", durationMinutes: 60, targetZone: "HR Zone 2", prescription: "2,400m steady pull/swim intervals + 4 sets pull-up/push-up volume", nutritionNote: "Immediate post-swim carbs + whey"),
                 PlannedSession(dayLabel: "TUE", title: "Sweet-Spot Bike Intervals", modality: "Cycling", durationMinutes: 70, targetZone: "88–93% FTP", prescription: deload ? "50 min Zone 1–2 spin" : "3x15 min Sweet-Spot @ 88% FTP (5 min easy)", nutritionNote: "75g carbs/hr on the bike"),
@@ -521,7 +521,7 @@ public enum TrainingPlanGenerator {
                 let pushCue = branch == .navy ? "2-min paced push-up intervals (4x45s)" : "1-min crisp cadence push-ups (5x55% max)"
                 rawSessions = [
                     PlannedSession(dayLabel: "MON", title: "\(testTag) Push-Up Density & Core", modality: "Service Strength", durationMinutes: 45, targetZone: "RPE 7–8", prescription: "\(pushCue), incline dumbbell press 3x10, strict forearm plank accumulation (4x60–90s)", nutritionNote: "1.0g/lb protein + steady hydration"),
-                    PlannedSession(dayLabel: "TUE", title: "1.5-Mile Speed / 2K Row Threshold", modality: "Track / Erg", durationMinutes: 45, targetZone: "HR Zone 4", prescription: deload ? "35 min easy Zone 2 jog or row" : "6x400m @ goal 1.5-mile pace (75s rest) OR 5x500m Concept2 row @ goal 2K split", nutritionNote: "45g fast carbs pre-session"),
+                    PlannedSession(dayLabel: "TUE", title: "1.5-Mile Speed / 2K Row Threshold", modality: "Track / Erg", durationMinutes: 45, targetZone: "HR Zone 4", prescription: deload ? "35 min easy Zone 2 jog or row" : "6x400m @ goal 1.5-mile pace (75s rest) OR 5x500m rowing erg @ goal 2K split", nutritionNote: "45g fast carbs pre-session"),
                     PlannedSession(dayLabel: "WED", title: "Aerobic Base & Swim / Row Cross-Train", modality: "Endurance", durationMinutes: 45, targetZone: "HR Zone 2", prescription: "35 min easy run, 500-yd swim technique, or low-impact row + hollow-body core", nutritionNote: "Balanced lean chow meal + electrolytes"),
                     PlannedSession(dayLabel: "FRI", title: "\(testTag) Tempo + Timed Push-Up Test", modality: "Conditioning", durationMinutes: 45, targetZone: "HR Zone 3–4", prescription: "15 min tempo run/row @ goal pace + 1 timed strict push-up practice set + 1 max plank hold", nutritionNote: "Post-PT protein & complex carbs"),
                     PlannedSession(dayLabel: "SAT", title: "Aerobic Endurance Builder", modality: "Endurance", durationMinutes: 55, targetZone: "HR Zone 2", prescription: "45–55 min relaxed Zone 2 run, swim, or row to widen aerobic ceiling", nutritionNote: "Recovery meal + electrolytes")
@@ -647,7 +647,7 @@ public enum TrainingPlanGenerator {
         let constraintSummary = "Cap: \(capMins)m\(constraints.allowWeekendLongSession ? " (Sat long allowed)" : " strict") • \(restDays) Rest • \(constraints.includeFullMobilityDay ? "1 Mobility Day" : "No Mobility") • \(goalGapTag)"
         let note = deload
             ? "Auto-Regulated (Readiness \(readiness.score)): Load scaled 30%. \(constraintSummary)"
-            : "SENTINEL \(branch.shortName) Plan (Readiness \(readiness.score)): \(constraintSummary)"
+            : "MARCH \(branch.shortName) Plan (Readiness \(readiness.score)): \(constraintSummary)"
 
         let totalWks = goal == .custom ? constraints.customWeeks : goal.durationWeeks
         let phase = goal == .custom ? "Custom Build — \(constraints.customGoalTitle)" : "Build Phase — \(branch.shortName) \(goal.rawValue)"

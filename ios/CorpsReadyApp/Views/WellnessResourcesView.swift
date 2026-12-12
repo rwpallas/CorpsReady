@@ -14,7 +14,7 @@ public struct WellnessResourcesView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     // Domain Picker (Physical, Mental, Social, Spiritual)
-                    Picker("MCTF Domain", selection: $selectedDomain) {
+                    Picker("Wellness Domain", selection: $selectedDomain) {
                         ForEach(WellnessDomain.allCases) { domain in
                             Text(domain.rawValue).tag(domain)
                         }
@@ -44,7 +44,7 @@ public struct WellnessResourcesView: View {
                     }
                     .tacticalCard()
 
-                    // Offline Curated MCTF Guides
+                    // Offline Curated Total Force Wellness Guides
                     ForEach(filtered) { resource in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
@@ -80,7 +80,7 @@ public struct WellnessResourcesView: View {
                 .padding()
             }
             .background(TacticalTheme.background)
-            .navigationTitle("Total Fitness (MCTF)")
+            .navigationTitle("Total Force Wellness")
         }
     }
 }

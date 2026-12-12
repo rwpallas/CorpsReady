@@ -76,7 +76,7 @@ public final class AppCoordinator: ObservableObject {
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -6, to: now)!, modality: .weightlifting, title: "Trap-Bar Deadlift & Upper Body Ladder", durationMinutes: 55, activeCalories: 410, source: .whoop),
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -5, to: now)!, modality: .running, title: "Threshold Run Intervals", durationMinutes: 42, activeCalories: 520, distanceMiles: 5.0, source: .garmin),
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -4, to: now)!, modality: .swimming, title: "Endurance CSS Swim", durationMinutes: 45, activeCalories: 460, distanceMiles: 1.2, source: .appleHealth),
-            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -3, to: now)!, modality: .rowing, title: "Concept2 5K Aerobic Row", durationMinutes: 30, activeCalories: 350, distanceMiles: 3.1, source: .whoop),
+            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -3, to: now)!, modality: .rowing, title: "5K Aerobic Erg Row", durationMinutes: 30, activeCalories: 350, distanceMiles: 3.1, source: .whoop),
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -2, to: now)!, modality: .rucking, title: "8-Mile Heavy Pack Ruck (55 lb)", durationMinutes: 118, activeCalories: 1140, distanceMiles: 8.0, source: .garmin),
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -1, to: now)!, modality: .yoga, title: "Hip & Thoracic Mobility Flow", durationMinutes: 35, activeCalories: 140, source: .appleHealth),
             WorkoutLogEntry(date: now, modality: .running, title: "Zone 2 Base Run", durationMinutes: 38, activeCalories: 455, distanceMiles: 4.5, source: .garmin)
@@ -234,7 +234,7 @@ public final class AppCoordinator: ObservableObject {
         var error: NSError?
         if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
             isUnlocked = false
-            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock SENTINEL biometric and readiness data") { success, _ in
+            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock MARCH biometric and readiness data") { success, _ in
                 Task { @MainActor in
                     self.isUnlocked = success
                 }
@@ -247,7 +247,7 @@ public final class AppCoordinator: ObservableObject {
 @main
 public struct CorpsReadyApp: App {
     @StateObject private var coordinator = AppCoordinator()
-    @AppStorage("sentinel_disclaimer_accepted") private var disclaimerAccepted: Bool = false
+    @AppStorage("march_disclaimer_accepted") private var disclaimerAccepted: Bool = false
 
     public init() {}
 
@@ -262,20 +262,21 @@ public struct CorpsReadyApp: App {
                                     .font(.title2)
                                     .foregroundStyle(TacticalTheme.gold)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("SENTINEL — ADVISORY NOTICE")
+                                    Text("MARCH — ADVISORY NOTICE")
                                         .font(.headline.bold())
                                         .foregroundStyle(TacticalTheme.textPrimary)
-                                    Text("Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity")
+                                    Text("Mobility, Agility, Resilience, Cognition, and Habits")
                                         .font(.caption)
                                         .foregroundStyle(TacticalTheme.textSecondary)
                                 }
                             }
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("• Advisory Only — Not Official Medical Advice: SENTINEL is an informational and advisory fitness, sleep, nutrition, and longevity tool only. It does NOT provide medical advice and does not diagnose, treat, cure, or prevent any medical condition. Always consult a qualified physician, Military Medical Officer, Corpsman, or Medic before making major training or dietary changes—especially after injury or illness.")
-                                Text("• Independent & Unofficial Tool: SENTINEL is an independent application and is NOT affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), U.S. Marine Corps, U.S. Army, U.S. Navy, U.S. Air Force, U.S. Space Force, or U.S. Coast Guard. Official fitness and body composition scores of record always come from your command.")
+                                Text("• Advisory Only — Not Official Medical Advice: MARCH is an informational and advisory fitness, sleep, nutrition, and longevity tool only. It does NOT provide medical advice and does not diagnose, treat, cure, or prevent any medical condition. Always consult a qualified physician, Military Medical Officer, Corpsman, or Medic before making major training or dietary changes—especially after injury or illness.")
+                                Text("• Independent & Unofficial Tool: MARCH is an independent application and is NOT affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), U.S. Marine Corps, U.S. Army, U.S. Navy, U.S. Air Force, U.S. Space Force, or U.S. Coast Guard. Official fitness and body composition scores of record always come from your command.")
                                 Text("• OPSEC Reminder: Do not enter classified, unit-identifying, or deployment-sensitive information, and avoid photographing sensitive workspaces or screens when using camera meal scanning.")
                                 Text("• Emergency / Crisis Support: If you are experiencing a medical emergency, call 911. For 24/7 confidential military crisis support, dial 988 then Press 1 (or text 838255).")
+                                Text("• Third-Party Trademarks Notice: Apple Watch, HealthKit, Garmin, WHOOP, Oura, Strava, COROS, Withings, and all other third-party product or service names are trademarks of their respective owners and are referenced solely to identify data compatibility; no affiliation or endorsement is implied.")
                             }
                             .font(.subheadline)
                             .foregroundStyle(TacticalTheme.textSecondary)
@@ -284,7 +285,7 @@ public struct CorpsReadyApp: App {
                             Button {
                                 disclaimerAccepted = true
                             } label: {
-                                Text("I Understand — Continue to SENTINEL")
+                                Text("I Understand — Continue to MARCH")
                                     .font(.subheadline.bold())
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 6)
@@ -303,7 +304,7 @@ public struct CorpsReadyApp: App {
                         Image(systemName: "lock.shield.fill")
                             .font(.system(size: 52))
                             .foregroundStyle(TacticalTheme.gold)
-                        Text("SENTINEL LOCKED")
+                        Text("MARCH LOCKED")
                             .font(.headline.weight(.bold))
                             .foregroundStyle(TacticalTheme.textPrimary)
                         Button("Authenticate with Face ID") {
