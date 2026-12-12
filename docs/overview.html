@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTINEL — Offline-First Tactical Athlete Operating System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b62036' stroke='%23d6b244' stroke-width='2'%3E%3Cpath d='M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z'/%3E%3C/svg%3E" />
+  <meta name="description" content="Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity. Offline-first, OPSEC-safe iOS, watchOS, and iPhone PWA built for all six U.S. military branches." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d0c;
+      --bg-alt: #101412;
+      --surface: #151a17;
+      --surface-elevated: #1c221e;
+      --border: rgba(232, 238, 234, 0.1);
+      --border-strong: rgba(214, 178, 68, 0.35);
+      --text: #f1f4f2;
+      --text-muted: #9da8a1;
+      --text-soft: #7b867f;
+      --gold: #d6b244;
+      --gold-dim: rgba(214, 178, 68, 0.14);
+      --olive: #87a35a;
+      --olive-dim: rgba(135, 163, 90, 0.15);
+      --crimson: #b62036;
+      --crimson-hover: #cc273f;
+      --blue: #5a9ee0;
+      --green: #4caf7d;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(135, 163, 90, 0.08), transparent 60%),
+        radial-gradient(900px 500px at 10% 10%, rgba(214, 178, 68, 0.06), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 12, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 68px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      font-size: 16px;
+    }
+    .brand-shield {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #b62036, #831425);
+      border: 1px solid rgba(214, 178, 68, 0.55);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--crimson);
+      color: #fff;
+      border-color: rgba(214, 178, 68, 0.35);
+    }
+    .btn-primary:hover { background: var(--crimson-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); background: #222925; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(34px, 4.8vw, 54px);
+      line-height: 1.07;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .accent-gold { color: var(--gold); }
+    .hero-lead {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-bottom: 26px;
+    }
+    .hero-list {
+      list-style: none;
+      display: grid;
+      gap: 11px;
+      margin-bottom: 28px;
+    }
+    .hero-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: #dde4df;
+    }
+    .check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: var(--olive-dim);
+      color: var(--olive);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .hero-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-soft);
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-meta-strip strong { color: var(--text); font-weight: 600; }
+
+    /* Hero Launch Card */
+    .launch-card {
+      background: linear-gradient(180deg, #191f1c 0%, #131815 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 18px;
+    }
+    .launch-card h2 {
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .launch-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .launch-facts {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: #cfd8d2;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 13, 12, 0.55);
+      border: 1px solid var(--border);
+    }
+    .launch-facts div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .launch-facts span:first-child { color: var(--text-soft); }
+    .launch-facts span:last-child { color: var(--olive); font-weight: 600; }
+
+    /* Gear Marquee */
+    .marquee-section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-alt);
+      overflow: hidden;
+    }
+    .marquee-label {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 12px;
+      width: max-content;
+      animation: scrollMarquee 32s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .gear-chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #d6ded9;
+      white-space: nowrap;
+    }
+    .gear-chip strong { color: var(--gold); font-weight: 600; }
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Section Shell */
+    section.block {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head {
+      max-width: 700px;
+      margin-bottom: 42px;
+    }
+    .section-head h2 {
+      font-size: clamp(26px, 3.4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-head p {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    /* Pillars */
+    .pillar-stack {
+      display: grid;
+      gap: 28px;
+    }
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .pillar-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--olive);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .pillar-copy h3 {
+      font-size: 24px;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+    .pillar-copy p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-pill {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover { color: var(--text); border-color: rgba(214, 178, 68, 0.35); }
+    .tab-pill.active {
+      background: var(--gold);
+      color: #0b0d0c;
+      border-color: var(--gold);
+    }
+
+    .pillar-stage {
+      background: #0e1210;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      min-height: 240px;
+    }
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stage-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--olive-dim);
+      color: var(--olive);
+    }
+    .stage-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .stage-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .metric-box .k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-soft);
+      text-transform: uppercase;
+    }
+    .metric-box .v {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .stage-bars {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 3px;
+    }
+    .stage-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    /* Interactive Voice / Check-In Sandbox */
+    .voice-sandbox {
+      background: linear-gradient(155deg, #161d19 0%, #101412 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .sandbox-controls { display: grid; gap: 12px; }
+    .sandbox-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .sandbox-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #0b0e0c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+    .sandbox-input:focus { outline: none; border-color: var(--gold); }
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sample-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .sample-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .coach-bubble {
+      background: #0b0e0c;
+      border: 1px solid rgba(135, 163, 90, 0.35);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .bubble-heard {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bubble-reply {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .bubble-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .bubble-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      color: var(--gold);
+    }
+
+    /* 6-Branch Grid */
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .branch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+    .branch-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+    .branch-card h3 { font-size: 17px; }
+    .branch-card p { font-size: 13px; color: var(--text-muted); }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+      max-width: 820px;
+    }
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    details.faq-item summary {
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    details.faq-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      color: var(--gold);
+      font-size: 18px;
+    }
+    details.faq-item[open] summary::after { content: "−"; }
+    details.faq-item p {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Bottom CTA & Legal/OPSEC Footer */
+    .bottom-cta {
+      padding: 64px 0;
+      background: linear-gradient(180deg, var(--bg-alt) 0%, #090b0a 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .bottom-cta-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .bottom-cta-box h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .bottom-cta-box p { font-size: 14px; color: var(--text-muted); max-width: 560px; }
+
+    footer.site-footer {
+      padding: 40px 0 56px;
+      font-size: 12px;
+      color: var(--text-soft);
+      display: grid;
+      gap: 18px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-grid h4 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .footer-grid p { line-height: 1.55; color: var(--text-muted); }
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .pillar-card,
+      .voice-sandbox,
+      .branch-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+      .stage-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./overview.html" class="brand">
+        <span class="brand-shield" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f7e7b4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <span>SENTINEL</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#pillars">Three Pillars</a>
+        <a href="#voice-demo">Voice Check-In</a>
+        <a href="#branches">6-Branch Standards</a>
+        <a href="#opsec">OPSEC &amp; Privacy</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="./index.html" id="headerLaunchBtn" class="btn btn-primary">Launch Live App →</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">SENTINEL · SLEEP, ENDURANCE, NUTRITION &amp; TRAINING INTELLIGENCE</div>
+          <h1>Your tactical athlete OS, built to run <span class="accent-gold">offline &amp; OPSEC-safe.</span></h1>
+          <p class="hero-lead">
+            Unify wearable recovery, strength training logs, smart-scale body composition, multi-week periodized training blocks, and voice check-ins inside one local-first iOS, watchOS, and iPhone PWA—without subscriptions or cloud GPS leaks.
+          </p>
+          <ul class="hero-list">
+            <li><span class="check-dot">✓</span><span><strong>Zero GPS or EXIF leakage:</strong> Strips coordinates, polylines, MGRS grids, and photo EXIF before persistence.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Exact 6-branch military standards:</strong> Age- and sex-capped scoring for USMC, Army, Navy, Air Force, Space Force, and Coast Guard.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Longitudinal Brain + Voice Check-In:</strong> Speak or type workouts, soreness, and meals; SENTINEL tracks multi-month patterns locally.</span></li>
+          </ul>
+          <div class="hero-meta-strip">
+            <span><strong>6</strong> U.S. Service Branches</span>
+            <span><strong>8</strong> Wearable &amp; Strength/Scale Feeds</span>
+            <span><strong>100%</strong> Offline Capable</span>
+            <span><strong>$0</strong> Recurring App Fee</span>
+          </div>
+        </div>
+
+        <aside class="launch-card">
+          <div class="eyebrow" style="margin-bottom:0">INSTANT ACCESS · NO CALL REQUIRED</div>
+          <h2>Launch the live SENTINEL workspace now.</h2>
+          <p>Explore the interactive iPhone web app directly in your browser or add it to your iPhone Home Screen in two taps.</p>
+          <div class="launch-facts">
+            <div><span>Platforms</span><span>iOS 17+ · watchOS 10+ · PWA</span></div>
+            <div><span>Data Storage</span><span>On-Device Local First</span></div>
+            <div><span>OPSEC Policy</span><span>GPS &amp; EXIF Stripped</span></div>
+            <div><span>Crisis Support</span><span>988 Press 1 Built-In</span></div>
+          </div>
+          <a href="./index.html" id="heroLaunchBtn" class="btn btn-primary" style="width:100%;padding:14px 18px;font-size:14px">Open Live SENTINEL App →</a>
+          <a href="#voice-demo" class="btn btn-secondary" style="width:100%">Try Live Voice / Text Parser Below</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Gear Marquee -->
+    <section class="marquee-section" aria-label="Supported gear and data feeds">
+      <div class="marquee-label">Built on the wearables, strength trackers &amp; scales athletes already use</div>
+      <div class="marquee-track">
+        <span class="gear-chip"><strong>Apple HealthKit</strong> · Offline</span>
+        <span class="gear-chip"><strong>Apple Watch</strong> · watchOS 10+</span>
+        <span class="gear-chip"><strong>WHOOP</strong> · API v1 &amp; CSV</span>
+        <span class="gear-chip"><strong>Garmin Connect</strong> · CSV/TCX/GPX</span>
+        <span class="gear-chip"><strong>Oura Ring</strong> · API v2 &amp; JSON</span>
+        <span class="gear-chip"><strong>Strava</strong> · GPS Stripped</span>
+        <span class="gear-chip"><strong>COROS</strong> · EvoLab Load</span>
+        <span class="gear-chip"><strong>Strength</strong> · Sets, Volume &amp; 1RM</span>
+        <span class="gear-chip"><strong>Withings</strong> · Smart Scale BCP</span>
+        <span class="gear-chip"><strong>MRE / DFAC OCR</strong> · Offline Label Scan</span>
+        <span class="gear-chip"><strong>iOS Shortcuts</strong> · Auto-Sync Bridge</span>
+        <!-- Duplicate for seamless loop -->
+        <span class="gear-chip"><strong>Apple HealthKit</strong> · Offline</span>
+        <span class="gear-chip"><strong>Apple Watch</strong> · watchOS 10+</span>
+        <span class="gear-chip"><strong>WHOOP</strong> · API v1 &amp; CSV</span>
+        <span class="gear-chip"><strong>Garmin Connect</strong> · CSV/TCX/GPX</span>
+        <span class="gear-chip"><strong>Oura Ring</strong> · API v2 &amp; JSON</span>
+        <span class="gear-chip"><strong>Strava</strong> · GPS Stripped</span>
+        <span class="gear-chip"><strong>COROS</strong> · EvoLab Load</span>
+        <span class="gear-chip"><strong>Strength</strong> · Sets, Volume &amp; 1RM</span>
+        <span class="gear-chip"><strong>Withings</strong> · Smart Scale BCP</span>
+        <span class="gear-chip"><strong>MRE / DFAC OCR</strong> · Offline Label Scan</span>
+        <span class="gear-chip"><strong>iOS Shortcuts</strong> · Auto-Sync Bridge</span>
+      </div>
+    </section>
+
+    <!-- Three Pillars Interactive Showcase -->
+    <section id="pillars" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">ARCHITECTURE · THREE PILLARS</div>
+          <h2>Three pillars. One OPSEC-hardened operating system.</h2>
+          <p>Switch tabs inside each pillar to inspect how SENTINEL connects biometric telemetry, longitudinal memory, periodized training blocks, and austere nutrition into one cohesive interface.</p>
+        </div>
+
+        <div class="pillar-stack">
+          <!-- Pillar 01 -->
+          <article class="pillar-card" id="pillar-1">
+            <div class="pillar-copy">
+              <div class="pillar-tag">PILLAR 01 · DATA HUB &amp; BRAIN</div>
+              <h3>Unified Biometric &amp; Longitudinal Memory Hub</h3>
+              <p>Connect wearables, strength training logs, and smart-scale weigh-ins without surrendering location trails to cloud servers. SENTINEL’s local Brain correlates 30- and 90-day readiness, RPE, and soreness patterns.</p>
+              <div class="tab-row" role="tablist" aria-label="Pillar 1 views">
+                <button class="tab-pill active" data-pillar="1" data-tab="readiness">Readiness &amp; HRV</button>
+                <button class="tab-pill" data-pillar="1" data-tab="brain">The Brain (Memory)</button>
+                <button class="tab-pill" data-pillar="1" data-tab="feeds">Strength &amp; Smart Scale</button>
+                <button class="tab-pill" data-pillar="1" data-tab="opsec">OPSEC Sanitizer</button>
+              </div>
+            </div>
+            <div class="pillar-stage" id="stage-1"></div>
+          </article>
+
+          <!-- Pillar 02 -->
+          <article class="pillar-card" id="pillar-2">
+            <div class="pillar-copy">
+              <div class="pillar-tag">PILLAR 02 · PERIODIZED PLANS &amp; FUEL</div>
+              <h3>Base → Taper Countdown &amp; Dynamic Fueling</h3>
+              <p>Anchor your training to an exact PFT/CFT/AFT or endurance race date. SENTINEL builds phased mesocycles with 4th-week deloads, adapts to your time caps and joint guardrails, and scales macros to active burn.</p>
+              <div class="tab-row" role="tablist" aria-label="Pillar 2 views">
+                <button class="tab-pill active" data-pillar="2" data-tab="periodized">Base → Taper Calendar</button>
+                <button class="tab-pill" data-pillar="2" data-tab="standards">6-Branch Standards</button>
+                <button class="tab-pill" data-pillar="2" data-tab="scanner">3-Mode Meal Scanner</button>
+                <button class="tab-pill" data-pillar="2" data-tab="exports">Auto Macro Exports</button>
+              </div>
+            </div>
+            <div class="pillar-stage" id="stage-2"></div>
+          </article>
+
+          <!-- Pillar 03 -->
+          <article class="pillar-card" id="pillar-3">
+            <div class="pillar-copy">
+              <div class="pillar-tag">PILLAR 03 · VOICE &amp; AUSTERE READY</div>
+              <h3>Voice-First Capture &amp; Field-Ready Ownership</h3>
+              <p>Log sessions, RPE, soreness, and meals by voice or natural text in seconds. Runs offline in garrison, underway, or field FTX—paired with watchOS ruck tracking and 4-domain Total Force Wellness.</p>
+              <div class="tab-row" role="tablist" aria-label="Pillar 3 views">
+                <button class="tab-pill active" data-pillar="3" data-tab="voice">Voice &amp; Text Coach</button>
+                <button class="tab-pill" data-pillar="3" data-tab="watch">watchOS Companion</button>
+                <button class="tab-pill" data-pillar="3" data-tab="wellness">Total Force Wellness</button>
+                <button class="tab-pill" data-pillar="3" data-tab="ownership">Zero-Subscription Stack</button>
+              </div>
+            </div>
+            <div class="pillar-stage" id="stage-3"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Voice / Text Check-In Sandbox -->
+    <section id="voice-demo" class="block">
+      <div class="container">
+        <div class="voice-sandbox">
+          <div>
+            <div class="eyebrow">INTERACTIVE DEMO · ON-DEVICE PARSER</div>
+            <h2 style="font-size:28px;line-height:1.15;margin-bottom:12px">Talk to it. Or type it.<br /><span class="accent-gold">Test the live OPSEC parser right here.</span></h2>
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px">
+              Unlike static marketing screenshots, this runs SENTINEL’s actual client-side parser. Try typing a workout, meal, soreness note—or even test how it automatically redacts GPS/MGRS coordinates.
+            </p>
+            <div class="sandbox-controls">
+              <div class="sandbox-input-row">
+                <input id="demoInput" class="sandbox-input" type="text" value="Easy 45 min run 5 miles near 33.3046, -117.3506, slight shin soreness, RPE 5" aria-label="Test check-in message" />
+                <button id="demoRunBtn" class="btn btn-primary" type="button">Parse</button>
+              </div>
+              <div class="sample-row">
+                <button type="button" class="sample-btn" data-sample="Easy 45 min run 5 miles near 33.3046, -117.3506, slight shin soreness, RPE 5">Run + GPS Redact + Shins</button>
+                <button type="button" class="sample-btn" data-sample="6 mile ruck 55lb pack 85 min, heavy legs, RPE 8">55 lb Ruck (RPE 8)</button>
+                <button type="button" class="sample-btn" data-sample="Ate chicken and rice bowl 650 cal 48g protein and drank 24 oz water">Meal + Hydration Log</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="coach-bubble" aria-live="polite">
+            <div class="bubble-heard" id="demoHeard"></div>
+            <div class="bubble-reply" id="demoReply"></div>
+            <div class="bubble-tags" id="demoTags"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-Branch Standards -->
+    <section id="branches" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">DETERMINISTIC SCORING · ZERO HALLUCINATION</div>
+          <h2>Official age- &amp; sex-bracketed standards across all six services.</h2>
+          <p>General AI chats routinely misquote military fitness cutoffs. SENTINEL encodes official service orders and clamps every event target to your exact bracket ceiling.</p>
+        </div>
+        <div class="branch-grid">
+          <div class="branch-card">
+            <span class="branch-code">USMC · MCO 6100.13A / 6110.3A</span>
+            <h3>Marine Corps PFT, CFT &amp; BCP</h3>
+            <p>8 age brackets, 300/300 scoring, +1% BF bonus at 250+, and automatic 285+ BCP exemption logic.</p>
+          </div>
+          <div class="branch-card">
+            <span class="branch-code">ARMY · DIRECTIVE 2025-06 / AR 600-9</span>
+            <h3>Army Fitness Test (AFT)</h3>
+            <p>10 age brackets, 500-point composite across 3RM Deadlift, Hand-Release Push-Ups, SDC, Plank, and 2-Mile Run.</p>
+          </div>
+          <div class="branch-card">
+            <span class="branch-code">NAVY · GUIDE-5A / BCA</span>
+            <h3>Navy PRT &amp; WHtR</h3>
+            <p>11 age brackets covering 2-Min Push-Ups, Forearm Plank, 1.5-Mile Run, and Waist-to-Height screening.</p>
+          </div>
+          <div class="branch-card">
+            <span class="branch-code">USAF · AFMAN 36-2905</span>
+            <h3>Air Force PFRA</h3>
+            <p>9 age brackets combining 2-Mile Run (50 pts), WHtR (20 pts), 1-Min Push-Ups (15 pts), and Plank (15 pts).</p>
+          </div>
+          <div class="branch-card">
+            <span class="branch-code">USSF · SPFMAN 36-2905</span>
+            <h3>Space Force HPA</h3>
+            <p>9 age brackets scoring 2-Mile Run (60 pts), Push-Ups (20 pts), and Plank (20 pts) with WHtR &lt; 0.55 tracking.</p>
+          </div>
+          <div class="branch-card">
+            <span class="branch-code">USCG · COMDTINST 6100.1 / 1020.8I</span>
+            <h3>Coast Guard PFT</h3>
+            <p>11 age brackets across 1-Min Push-Ups, Forearm Plank, and 1.5-Mile Run with Eval Marks 4–7.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">FREQUENTLY ASKED QUESTIONS</div>
+          <h2>Built for clarity, privacy, and zero friction.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Does SENTINEL work completely offline in field or underway environments?</summary>
+            <p>Yes. Readiness scoring, 6-branch fitness calculators, multi-week periodized plans, Brain longitudinal memory, voice/text check-in parsing, offline label OCR, and the Apple Watch companion all execute locally on-device with zero internet requirement.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does SENTINEL enforce OPSEC on wearables and photos?</summary>
+            <p>Every wearable upload (Garmin, WHOOP, Oura, Strava, COROS, TCX/GPX) passes through a recursive sanitizer that strips latitude/longitude pairs, route polylines, and unit identifiers. Meal photos are re-encoded on-device to strip EXIF/GPS headers, and voice/text check-ins automatically redact MGRS grids and coordinate strings.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I import strength training logs and smart-scale weigh-ins?</summary>
+            <p>Open the <strong>Devices</strong> tab inside SENTINEL, select <strong>Strength</strong> or <strong>Withings / Smart Scale</strong>, and upload your exported CSV (or tap the built-in test CSV buttons). Strength CSVs update lifting volume and estimated 1RMs; smart-scale imports automatically update your BCP/WHtR profile and body-composition trend sparkline.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I install SENTINEL on my iPhone?</summary>
+            <p>Open <a href="./index.html" style="color:var(--gold);text-decoration:underline">the live web app</a> in iPhone Safari and tap <strong>Share → Add to Home Screen</strong>. Your state persists locally on your device, and you can optionally automate morning Apple Health sync via the built-in iOS Shortcuts bridge.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="bottom-cta">
+      <div class="container">
+        <div class="bottom-cta-box">
+          <div>
+            <div class="eyebrow" style="margin-bottom:8px">READY WHEN YOU ARE</div>
+            <h2>Skip the cloud-app sprawl. Run SENTINEL locally.</h2>
+            <p>Open the interactive iPhone web app right now—no login wall, no sales call, no subscription.</p>
+          </div>
+          <a href="./index.html" id="footerLaunchBtn" class="btn btn-primary" style="padding:14px 24px;font-size:14px">Launch Live SENTINEL App →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="opsec" class="container site-footer">
+    <div class="footer-grid">
+      <div>
+        <h4>Advisory Notice (Not Medical Advice)</h4>
+        <p>SENTINEL is an independent, unofficial readiness and longevity advisory tool. It does not provide medical advice, diagnosis, or treatment, and is not affiliated with, endorsed by, or sponsored by the DoD, DHS, or any U.S. military branch.</p>
+      </div>
+      <div>
+        <h4>Consumer Health Data &amp; OPSEC Policy</h4>
+        <p>All biometrics, check-ins, strength logs, and Brain memories stay stored locally in your browser or iOS device by default. GPS coordinates, route polylines, MGRS grids, and photo EXIF metadata are stripped automatically. Zero ad trackers or third-party data brokers.</p>
+      </div>
+      <div>
+        <h4>24/7 Confidential Crisis Support</h4>
+        <p>For medical emergencies call <strong>911</strong>. For 24/7 confidential military and veteran crisis support, dial <strong>988 then Press 1</strong>, or text <strong>838255</strong>. Unit Chaplains also provide 100% privileged, zero-record counsel.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>SENTINEL · Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity</span>
+      <span><a href="./index.html" style="color:var(--gold)">Live App</a> · <a href="#pillars">Pillars</a> · <a href="#branches">Standards</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const PILLAR_DATA = {
+      1: {
+        readiness: {
+          title: "Composite Readiness & ACWR",
+          badge: "LIVE BIOMETRICS",
+          caption: "Combines HRV delta vs. 14-day baseline, resting heart rate, sleep hours + REM/Deep %, and Acute:Chronic Workload Ratio to trigger auto-deload before overtraining hits.",
+          metrics: [
+            { k: "Readiness", v: "86 / 99" },
+            { k: "HRV vs 14d", v: "+10.1%" },
+            { k: "ACWR", v: "1.17 Optimal" }
+          ],
+          note: "Readiness < 55 automatically scales weekly session volume by 30% and prioritizes recovery fueling."
+        },
+        brain: {
+          title: "SENTINEL Brain — Local Context Graph",
+          badge: "30D / 90D MEMORY",
+          caption: "Stores workouts, voice check-ins, milestones, and soreness flags locally. Detects recurring lower-limb soreness (2+ flags in 21 days) or sleep-debt clusters and recommends guardrails automatically.",
+          metrics: [
+            { k: "Memories", v: "45d Local Log" },
+            { k: "Pattern Recall", v: "21d Guard" },
+            { k: "Cloud Tracking", v: "0 Bytes" }
+          ],
+          note: "Export your complete Brain memory synthesis as an OPSEC-sanitized JSON backup anytime."
+        },
+        feeds: {
+          title: "Strength & Smart-Scale Feeds",
+          badge: "STRENGTH + BCP",
+          caption: "Drop in strength lifting CSVs to track sets, total volume, and Epley estimated 1RMs, and import Withings smart-scale weigh-ins to auto-update BCP / WHtR compliance and trend sparklines.",
+          metrics: [
+            { k: "Deadlift e1RM", v: "368 lb" },
+            { k: "Scale Trend", v: "-3.5 lb / 30d" },
+            { k: "WHtR Status", v: "0.48 Optimal" }
+          ],
+          note: "Works via CSV/JSON drop or guided check-in—zero vendor lock-in or paid API middleware."
+        },
+        opsec: {
+          title: "Recursive OPSEC Sanitizer",
+          badge: "GPS + EXIF STRIPPED",
+          caption: "Every TCX/GPX/CSV/JSON wearable export and plated meal photo is scrubbed before saving: lat/lng pairs, Strava polylines, unit UICs, and image EXIF headers are stripped cleanly.",
+          metrics: [
+            { k: "GPS Trackpoints", v: "0 Retained" },
+            { k: "Photo EXIF", v: "Re-Encoded" },
+            { k: "Field Mode", v: "100% Offline" }
+          ],
+          note: "Toggle Offline-Only Field Mode in Profile to disable all outbound network requests immediately."
+        }
+      },
+      2: {
+        periodized: {
+          title: "Base → Build → Peak → Taper Calendar",
+          badge: "T-84 DAYS",
+          caption: "Pick your PFT/CFT/AFT or race date and inspect every week of the countdown. Automatic 4th-week deload microcycles and final taper scaling adjust every MON–SUN session dynamically.",
+          metrics: [
+            { k: "Mesocycles", v: "4 Phases" },
+            { k: "Auto Deloads", v: "Every 4th Wk" },
+            { k: "Taper Scale", v: "58%–72% Vol" }
+          ],
+          bars: [
+            { w: 35, c: "#4a90d9" },
+            { w: 35, c: "#d6b244" },
+            { w: 16, c: "#e0485a" },
+            { w: 14, c: "#4caf7d" }
+          ],
+          note: "Switch between Week 1 Base through Race/Test Week with a single tap inside the Plans tab."
+        },
+        standards: {
+          title: "6-Service Official Scoring Engine",
+          badge: "BRACKET CAPPED",
+          caption: "Exact scoring tables for USMC PFT/CFT, Army AFT, Navy PRT, Air Force PFRA, Space Force HPA, and Coast Guard PFT—automatically capped to your biological sex and age bracket.",
+          metrics: [
+            { k: "Service Orders", v: "6 Branches" },
+            { k: "Age Brackets", v: "Up to 11" },
+            { k: "Gap Targeting", v: "Auto-Prioritized" }
+          ],
+          note: "Weakest test events are automatically injected as priority cues into your weekly training plan."
+        },
+        scanner: {
+          title: "3-Mode Camera & Offline Meal Scanner",
+          badge: "PLATE · OCR · UPC",
+          caption: "Scan plated chow-hall meals (EXIF stripped client-side), parse printed MRE/DFAC Nutrition Facts panels offline via OCR regex, or look up commissary UPC barcodes locally.",
+          metrics: [
+            { k: "Label OCR", v: "100% Offline" },
+            { k: "UPC Cache", v: "MRE + Bars" },
+            { k: "Macro Sync", v: "Dynamic TDEE" }
+          ],
+          note: "Calorie, protein, carb, hydration, and sodium targets auto-adjust to daily wearable burn and OPTEMPO."
+        },
+        exports: {
+          title: "Automated Macro & Readiness Export",
+          badge: "CSV · JSON · HTTPS",
+          caption: "Export daily totals and readiness telemetry as clean CSV or JSON, or schedule an HTTPS-only webhook export with strict OPSEC transport checks.",
+          metrics: [
+            { k: "Formats", v: "CSV / JSON" },
+            { k: "Cadence", v: "Daily / 7-Day" },
+            { k: "Webhook Policy", v: "HTTPS Only" }
+          ],
+          note: "Non-HTTPS endpoints are rejected automatically by SENTINEL’s OPSEC transport policy."
+        }
+      },
+      3: {
+        voice: {
+          title: "Voice & Natural-Text Check-In",
+          badge: "WEB SPEECH + NLP",
+          caption: "Tap the mic after a run, ruck, lift, or chow run. SENTINEL extracts modality, duration, distance, pack load, RPE, soreness, meals, and water—then updates Readiness, Fuel, and Brain memory.",
+          metrics: [
+            { k: "Capture", v: "Voice or Text" },
+            { k: "MGRS Redact", v: "Automatic" },
+            { k: "Guardrail Link", v: "1-Tap Apply" }
+          ],
+          note: "Zero external LLM API key required—runs deterministically offline right on your device."
+        },
+        watch: {
+          title: "watchOS 10+ Austere Companion",
+          badge: "GPS OFF · BLE HR",
+          caption: "Adjust ruck pack load directly on your wrist, log field sessions with GPS disabled, and sync encrypted summaries to iPhone via WatchConnectivity & HealthKit.",
+          metrics: [
+            { k: "Pack Load", v: "20–85 lb" },
+            { k: "GPS Breadcrumb", v: "Disabled" },
+            { k: "Sync Path", v: "HealthKit Local" }
+          ],
+          note: "Designed for garrison, shipboard, and field environments where cellular and GPS tracking aren't viable."
+        },
+        wellness: {
+          title: "4-Domain Total Force Wellness",
+          badge: "WHOLE ATHLETE",
+          caption: "Curated offline resilience briefs across Physical, Mental, Social, and Spiritual domains, paired with an interactive 4-4-4-4 tactical box breathing pacer and 988 Press 1 access.",
+          metrics: [
+            { k: "Domains", v: "4 Holistic" },
+            { k: "Pacer", v: "4-4-4-4 Box" },
+            { k: "Confidential", v: "Chaplain / 988" }
+          ],
+          note: "Built for long-term service longevity, not just short-term race-day peaks."
+        },
+        ownership: {
+          title: "Open, Zero-Subscription Ownership",
+          badge: "YOUR DATA · YOUR DEVICE",
+          caption: "No SaaS lock-in, no developer toolchain to babysit, and no recurring fees. Use the live iPhone PWA immediately or build the native SwiftUI iOS/watchOS app straight from the repo.",
+          metrics: [
+            { k: "Recurring Fee", v: "$0 / mo" },
+            { k: "Account Wall", v: "None" },
+            { k: "Stack", v: "SwiftUI + PWA" }
+          ],
+          note: "Your telemetry stays in localStorage or encrypted on-device SwiftData—never monetized."
+        }
+      }
+    };
+
+    function renderStage(pillarId, tabKey) {
+      const item = PILLAR_DATA[pillarId][tabKey];
+      const stage = document.getElementById("stage-" + pillarId);
+      if (!stage || !item) return;
+      stage.innerHTML = `
+        <div class="stage-top">
+          <div class="stage-title">${item.title}</div>
+          <span class="stage-badge">${item.badge}</span>
+        </div>
+        <p class="stage-caption">${item.caption}</p>
+        ${item.bars ? `<div class="stage-bars">${item.bars.map(b => `<div style="width:${b.w}%;background:${b.c}"></div>`).join("")}</div>` : ""}
+        <div class="stage-metrics">
+          ${item.metrics.map(m => `<div class="metric-box"><div class="k">${m.k}</div><div class="v">${m.v}</div></div>`).join("")}
+        </div>
+        <div class="stage-note">${item.note}</div>
+      `;
+    }
+
+    document.querySelectorAll(".tab-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.pillar;
+        const t = btn.dataset.tab;
+        document.querySelectorAll(`.tab-pill[data-pillar="${p}"]`).forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderStage(p, t);
+      });
+    });
+    renderStage(1, "readiness");
+    renderStage(2, "periodized");
+    renderStage(3, "voice");
+
+    // Live interactive check-in parser demo
+    function runDemoParser(raw) {
+      let clean = String(raw || "").trim();
+      let redacted = 0;
+      [
+        [/\b-?\d{1,2}\.\d{3,8}\s*,\s*-?\d{1,3}\.\d{3,8}\b/g, "[GPS_REDACTED]"],
+        [/\b\d{1,2}[C-HJ-NP-X]\s*[A-HJ-NP-Z]{2}\s*\d{4,10}(?:\s*\d{2,5})?\b/gi, "[GRID_REDACTED]"],
+        [/\b(?:uic|dodid)\s*[:#-]?\s*[a-z0-9]{5,10}\b/gi, "[UNIT_ID_REDACTED]"]
+      ].forEach(([rx, rep]) => {
+        clean = clean.replace(rx, () => { redacted++; return rep; });
+      });
+
+      const lower = clean.toLowerCase();
+      const tags = [];
+      const logged = [];
+
+      const mod = /\b(ruck|pack hike)\b/.test(lower) ? "Rucking"
+        : /\b(run|ran|mile|tempo)\b/.test(lower) ? "Running"
+        : /\b(lift|deadlift|squat|pull-?up|strength)\b/.test(lower) ? "Weightlifting"
+        : /\b(swim|row|bike|zwift|yoga)\b/.test(lower) ? "Conditioning" : null;
+      const minsM = lower.match(/\b(\d{1,3})\s*(?:min|mins|m)\b/);
+      const miM = lower.match(/\b(\d+(?:\.\d+)?)\s*(?:mi|mile|miles)\b/);
+      const packM = lower.match(/\b(\d{2,3})\s*(?:lb|lbs)\b/);
+      const rpeM = lower.match(/\brpe\s*[:=]?\s*(\d{1,2})\b/);
+      if (mod) {
+        logged.push(`${mod} (${minsM ? minsM[1] : 45}m${miM ? `, ${miM[1]} mi` : ""}${packM ? `, ${packM[1]} lb pack` : ""}${rpeM ? `, RPE ${rpeM[1]}` : ""})`);
+        tags.push("#" + mod.toLowerCase());
+      }
+
+      const calM = lower.match(/\b(\d{2,4})\s*(?:cal|kcal)\b/);
+      const proM = lower.match(/\b(\d{1,3})\s*g?\s*protein\b/);
+      if (calM || proM || /\b(ate|chicken|rice|mre|shake)\b/.test(lower)) {
+        logged.push(`Meal (${calM ? calM[1] : 640} kcal, ${proM ? proM[1] : 48}g P)`);
+        tags.push("#nutrition");
+      }
+      const ozM = lower.match(/\b(\d{1,3})\s*oz\b/);
+      if (ozM) {
+        logged.push(`+${ozM[1]} oz hydration`);
+        tags.push("#hydration");
+      }
+
+      const shin = /\b(shin|knee|calf|achilles)\b/.test(lower);
+      const heavy = /\b(heavy legs|sore|fatigued)\b/.test(lower);
+      if (shin) tags.push("#lower-limb", "#soreness");
+      if (redacted > 0) tags.push(`#opsec-redacted(${redacted})`);
+
+      const replyParts = [
+        logged.length ? `Logged: ${logged.join(" · ")}.` : "Saved reflection to local SENTINEL Brain."
+      ];
+      if (shin) {
+        replyParts.push("Brain Guardrail: lower-limb soreness flagged — recommend enabling Lower-Limb Guard in Plans and swapping tomorrow’s impact run for low-impact row/swim/bike.");
+      } else if (rpeM && Number(rpeM[1]) >= 8) {
+        replyParts.push("High-strain output (RPE 8+): target 40g protein within 60 min and hold tomorrow to Zone 2 aerobic flush.");
+      } else if (heavy) {
+        replyParts.push("Heavy legs noted in Brain log — extend warm-up and add 15m mobility flow.");
+      } else {
+        replyParts.push("Trailing load and fueling remain on track — tomorrow stays as planned.");
+      }
+      if (redacted > 0) {
+        replyParts.push(`OPSEC: auto-redacted ${redacted} GPS/grid token${redacted === 1 ? "" : "s"} before saving.`);
+      }
+
+      document.getElementById("demoHeard").textContent = `Sanitized Check-In: "${clean}"`;
+      document.getElementById("demoReply").textContent = replyParts.join(" ");
+      document.getElementById("demoTags").innerHTML = (tags.length ? tags : ["#brain-memory"]).map(t => `<span class="bubble-tag">${t}</span>`).join("");
+    }
+
+    const demoInput = document.getElementById("demoInput");
+    document.getElementById("demoRunBtn").addEventListener("click", () => runDemoParser(demoInput.value));
+    demoInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runDemoParser(demoInput.value); });
+    document.querySelectorAll(".sample-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        demoInput.value = btn.dataset.sample;
+        runDemoParser(demoInput.value);
+      });
+    });
+    runDemoParser(demoInput.value);
+  </script>
+</body>
+</html>

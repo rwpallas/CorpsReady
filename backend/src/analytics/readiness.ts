@@ -172,6 +172,8 @@ export function aggregateRolling7DayActivity(
   };
 }
 
+export type TrainingPhase = "BASE" | "BUILD" | "PEAK" | "TAPER";
+
 export interface PlanConstraintsInput {
   serviceBranch?: ServiceBranch;
   goal: string;
@@ -185,12 +187,153 @@ export interface PlanConstraintsInput {
   targetPftScore?: number;
   currentCftScore?: number;
   targetCftScore?: number;
+  targetDateISO?: string;
+  referenceDateISO?: string;
+  totalWeeks?: number;
+  activeWeek?: number;
+}
+
+export interface PeriodizedWeekSummary {
+  weekNumber: number;
+  phase: TrainingPhase;
+  isDeloadWeek: boolean;
+  volumeMultiplier: number;
+  focusTitle: string;
+  keyWorkout: string;
+  weeklyTargetMinutes: number;
+  startDateISO: string;
+}
+
+export interface PeriodizedBlockResult {
+  app: "SENTINEL";
+  serviceBranch: ServiceBranch;
+  goal: string;
+  targetDateISO: string;
+  daysUntilEvent: number;
+  totalWeeks: number;
+  activeWeek: number;
+  currentPhase: TrainingPhase;
+  phaseBreakdown: Record<TrainingPhase, number>;
+  weeks: PeriodizedWeekSummary[];
+}
+
+const DEFAULT_GOAL_WEEKS: Record<string, number> = {
+  pftPeak: 8,
+  cftPeak: 8,
+  bcpRecomp: 8,
+  heavyHike15: 10,
+  marathon: 16,
+  tacticalSelection: 16,
+  ultra50K: 18,
+  ironman: 20,
+  custom: 12,
+};
+
+export function buildPeriodizedBlock(input: PlanConstraintsInput): PeriodizedBlockResult {
+  const refDate = input.referenceDateISO ? new Date(input.referenceDateISO) : new Date();
+  const safeRef = Number.isNaN(refDate.getTime()) ? new Date() : refDate;
+  const defaultWeeks = DEFAULT_GOAL_WEEKS[input.goal] ?? 12;
+
+  let totalWeeks = input.totalWeeks ? Math.min(28, Math.max(4, Math.round(input.totalWeeks))) : defaultWeeks;
+  let targetDate = new Date(safeRef.getTime() + totalWeeks * 7 * 86400 * 1000);
+  if (input.targetDateISO) {
+    const parsedTarget = new Date(input.targetDateISO);
+    if (!Number.isNaN(parsedTarget.getTime())) {
+      targetDate = parsedTarget;
+      const diffDays = Math.max(7, Math.ceil((targetDate.getTime() - safeRef.getTime()) / (86400 * 1000)));
+      totalWeeks = Math.min(28, Math.max(4, Math.ceil(diffDays / 7)));
+    }
+  }
+
+  const daysUntilEvent = Math.max(0, Math.ceil((targetDate.getTime() - safeRef.getTime()) / (86400 * 1000)));
+  const taperWeeks = totalWeeks >= 12 ? 2 : 1;
+  const peakWeeks = totalWeeks >= 10 ? Math.max(2, Math.round(totalWeeks * 0.18)) : 1;
+  const remaining = Math.max(2, totalWeeks - taperWeeks - peakWeeks);
+  const baseWeeks = Math.max(1, Math.round(remaining * 0.48));
+  const buildWeeks = Math.max(1, remaining - baseWeeks);
+
+  const phaseBreakdown: Record<TrainingPhase, number> = {
+    BASE: baseWeeks,
+    BUILD: buildWeeks,
+    PEAK: peakWeeks,
+    TAPER: taperWeeks,
+  };
+
+  const trainingDaysPerWeek = Math.max(2, 7 - Math.min(3, Math.max(0, Math.round(input.restDaysPerWeek))));
+  const cap = Math.max(25, Math.round(input.maxSessionMinutes));
+  const baseWeeklyMins = trainingDaysPerWeek * Math.min(cap, 60) + (input.allowWeekendLongSession ? 40 : 0);
+
+  const weeks: PeriodizedWeekSummary[] = [];
+  for (let w = 1; w <= totalWeeks; w++) {
+    let phase: TrainingPhase = "BASE";
+    if (w > baseWeeks + buildWeeks + peakWeeks) phase = "TAPER";
+    else if (w > baseWeeks + buildWeeks) phase = "PEAK";
+    else if (w > baseWeeks) phase = "BUILD";
+
+    const isDeloadWeek = (phase === "BASE" || phase === "BUILD") && w % 4 === 0 && w < totalWeeks - taperWeeks;
+    let volumeMultiplier = 0.85;
+    if (phase === "BASE") volumeMultiplier = isDeloadWeek ? 0.72 : Number((0.78 + (w / Math.max(1, baseWeeks)) * 0.14).toFixed(2));
+    else if (phase === "BUILD") volumeMultiplier = isDeloadWeek ? 0.75 : Number((0.92 + ((w - baseWeeks) / Math.max(1, buildWeeks)) * 0.12).toFixed(2));
+    else if (phase === "PEAK") volumeMultiplier = 1.05;
+    else volumeMultiplier = w === totalWeeks ? 0.58 : 0.72;
+
+    const focusMap: Record<TrainingPhase, { focus: string; key: string }> = {
+      BASE: {
+        focus: isDeloadWeek ? "Base Absorption & Recovery Microcycle" : "Aerobic Base & Structural Durability",
+        key: input.goal === "ultra50K" ? "Zone 2 Long Trail Volume + Pull-Up Strength" : "Zone 2 Aerobic Base + Compound Strength",
+      },
+      BUILD: {
+        focus: isDeloadWeek ? "Mid-Block Deload & Tissue Reset" : "Threshold Progression & Event-Specific Load",
+        key: input.goal === "ultra50K" ? "Back-to-Back Trail Long Runs + Threshold Climbs" : "Event-Pace Threshold Intervals + Loaded Carry",
+      },
+      PEAK: {
+        focus: "Peak Specificity & Dress Rehearsal",
+        key: "Full Event-Pace Simulation / Mock Fitness Test Check",
+      },
+      TAPER: {
+        focus: w === totalWeeks ? "Event Week Sharpening & Glycogen Peak" : "Taper Volume Drop & Neuromuscular Pop",
+        key: w === totalWeeks ? "Short Strides, Mobility & Target Test / Race Execution" : "Reduced Volume + Brief Race-Pace Openers",
+      },
+    };
+
+    const weekStart = new Date(safeRef.getTime() + (w - 1) * 7 * 86400 * 1000);
+    weeks.push({
+      weekNumber: w,
+      phase,
+      isDeloadWeek,
+      volumeMultiplier,
+      focusTitle: focusMap[phase].focus,
+      keyWorkout: focusMap[phase].key,
+      weeklyTargetMinutes: Math.round(baseWeeklyMins * volumeMultiplier),
+      startDateISO: weekStart.toISOString().slice(0, 10),
+    });
+  }
+
+  const activeWeek = Math.min(totalWeeks, Math.max(1, Math.round(input.activeWeek ?? 1)));
+  const currentPhase = weeks[activeWeek - 1]?.phase ?? "BASE";
+
+  return {
+    app: "SENTINEL",
+    serviceBranch: input.serviceBranch ?? "usmc",
+    goal: input.goal,
+    targetDateISO: targetDate.toISOString().slice(0, 10),
+    daysUntilEvent,
+    totalWeeks,
+    activeWeek,
+    currentPhase,
+    phaseBreakdown,
+    weeks,
+  };
 }
 
 export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
   const cap = Math.max(25, Math.round(input.maxSessionMinutes));
   const restDays = Math.min(3, Math.max(0, Math.round(input.restDaysPerWeek)));
-  const deload = input.readinessScore < 55;
+  const periodizedBlock = buildPeriodizedBlock(input);
+  const activeWeekObj = periodizedBlock.weeks[periodizedBlock.activeWeek - 1];
+  const deload = input.readinessScore < 55 || Boolean(activeWeekObj?.isDeloadWeek);
+  const scaleFactor = activeWeekObj ? activeWeekObj.volumeMultiplier : 1.0;
+
   const daySlots = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
   const restSlots = new Set(["SUN", "WED", "FRI"].slice(0, restDays));
   const mobilityDay = input.includeFullMobilityDay ? (restSlots.has("THU") ? "TUE" : "THU") : null;
@@ -229,11 +372,12 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
     }
     const next = queue.shift() ?? { title: "Optional Zone 2 Flush", modality: "running", mins: 35 };
     const allowLong = Boolean((next as any).weekendLong && input.allowWeekendLongSession && day === "SAT");
+    const scaledMins = Math.max(20, Math.round(next.mins * (allowLong ? Math.max(0.65, scaleFactor) : Math.min(1.0, scaleFactor))));
     return {
       day,
       title: next.title,
       modality: next.modality,
-      durationMinutes: allowLong ? next.mins : Math.min(next.mins, cap),
+      durationMinutes: allowLong ? scaledMins : Math.min(scaledMins, cap),
     };
   });
 
@@ -247,6 +391,7 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
     hasFullMobilityDay: schedule.some((d) => d.modality === "yoga"),
     pftGoal: { current: currentPftScore, target: targetPftScore, pointsNeeded: pftPointsNeeded },
     cftGoal: { current: currentCftScore, target: targetCftScore, pointsNeeded: cftPointsNeeded },
+    periodizedBlock,
     schedule,
   };
 }

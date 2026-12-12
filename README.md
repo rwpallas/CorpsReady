@@ -17,34 +17,41 @@
 2. **Real-Time Biometric Readiness & Rolling 7-Day Activity Analytics**
    - Computes composite Readiness (0–99), HRV delta vs. 14-day baseline, ACWR overreaching protection, and auto-deload recommendations.
    - Aggregates a rolling 7-day physical activity window broken down across 8 modalities (Running, Rucking, Weightlifting, Swimming, Rowing, Cycling, Yoga/Mobility, HIIT).
-3. **Hybrid COTS Wearable Integration (OPSEC-Safe)**
+3. **Hybrid COTS Wearable, Strength & Smart-Scale Integration (OPSEC-Safe)**
    - On-device **Apple HealthKit** + Apple Watch companion (`CorpsReadyWatchApp.swift`) work 100% offline.
-   - OAuth2 PKCE backend connector for **WHOOP, Garmin, Oura, Strava, and COROS** with recursive GPS/polyline stripping.
+   - OAuth2 PKCE backend connector + CSV/TCX/GPX/JSON import for **WHOOP, Garmin, Oura, Strava, COROS**, **Strength Logs** (sets, volume, Epley estimated 1RM), and **Withings Smart Scale** (weight, body fat %, muscle mass, WHtR trend) with recursive GPS/polyline stripping.
 4. **Dynamic Macronutrients & 3-Mode Camera Meal Scanner**
    - Auto-adjusts daily calories, protein, carbs, fat, hydration, and sodium from anthropometrics, mission goal, and wearable active burn.
    - **Plate Photo** (EXIF/GPS stripped on-device via canvas/UIImage re-encode), **Offline Nutrition Label OCR** (Apple Vision / regex parser), and **UPC Barcode Lookup** (offline military/commissary cache + Open Food Facts).
-5. **Individualized Training Plans & Endurance Goals**
-   - Service Fitness Test Peak, 15-Mile Heavy Pack Hike, Marathon, 50K Ultramarathon, Ironman / 70.3, Body Comp / WHtR Recomp, and Custom Manual Goals.
-   - Individualized constraints: daily time cap, rest days/week, full mobility day, weekend long-session toggle, equipment access, joint guardrails, and individualized target fitness test scores.
-6. **4-Domain Total Force Wellness & Tactical Box Breathing**
+5. **Multi-Week Periodized Blocks & Individualized Training Plans**
+   - Anchors a **Base → Build → Peak → Taper** countdown calendar to any target test or race date with automatic 4th-week deload microcycles and clickable week inspection.
+   - Supports Service Fitness Test Peak, 15-Mile Heavy Pack Hike, Marathon, 50K Ultramarathon, Ironman / 70.3, Body Comp / WHtR Recomp, and Custom Manual Goals with individualized time caps, rest days, mobility days, equipment access, and joint guardrails.
+6. **Voice/Text Quick Check-In & Longitudinal Brain Memory (100% On-Device)**
+   - Speak or type natural-language workouts, RPE, soreness, meals, and hydration with automatic OPSEC redaction of GPS/MGRS coordinates and unit IDs.
+   - **SENTINEL Brain** synthesizes 30-day & 90-day local memory into readiness trajectories, recurring soreness guardrail alerts, sleep-debt cluster warnings, and exportable JSON backups.
+7. **4-Domain Total Force Wellness & Tactical Box Breathing**
    - Curated offline guides across Physical, Mental, Social, and Spiritual domains + interactive 4-4-4-4 Box Breathing pacer + 988 Press 1 crisis resources.
 
-## Live iPhone Web App (GitHub Pages)
+## Live iPhone Web App & Public Overview (GitHub Pages)
 
-Open on iPhone Safari and tap **Share → Add to Home Screen**:
-`https://rwpallas.github.io/CorpsReady/`
+- **Public Front-Door Overview:** `https://rwpallas.github.io/CorpsReady/overview.html`
+- **Live iPhone Web App (Share → Add to Home Screen):** `https://rwpallas.github.io/CorpsReady/`
 
 ## Repository Layout
 
 ```text
 CorpsReady/
-├── docs/                            # Live iPhone PWA (GitHub Pages)
+├── docs/
+│   ├── index.html                   # Live iPhone PWA (GitHub Pages)
+│   ├── overview.html                # Public Front-Door Showcase & Live Parser Demo
+│   └── manifest.json
 ├── ios/
 │   ├── project.yml                  # XcodeGen spec (SENTINEL + SENTINELWatch)
 │   ├── CorpsReadyApp/               # SwiftUI iOS 17+ App
 │   └── CorpsReadyWatch/             # watchOS 10+ Offline Companion
-└── backend/                         # Node 22 TypeScript OAuth2 Wearable & Analytics API
-    └── tests/corpsready.test.ts     # Automated test suite (11 tests)
+└── backend/                         # Node 22 TypeScript OAuth2 Wearable & Intelligence API
+    ├── src/intelligence/            # OPSEC Check-In NLP & Longitudinal Brain Memory
+    └── tests/corpsready.test.ts     # Automated test suite (21 tests)
 ```
 
 ## Running Locally

@@ -9,9 +9,11 @@ import {
   parseWearableExportFile,
   type ProviderSlug,
 } from "./providers/registry.ts";
-import { evaluateReadiness, evaluateUSMCBCP, aggregateRolling7DayActivity, synthesizeIndividualizedPlan, getServiceFitnessStandards, type ServiceBranch } from "./analytics/readiness.ts";
+import { evaluateReadiness, evaluateUSMCBCP, aggregateRolling7DayActivity, synthesizeIndividualizedPlan, buildPeriodizedBlock, getServiceFitnessStandards, type ServiceBranch } from "./analytics/readiness.ts";
 import { parseNutritionLabelText, analyzePlatedMealPhoto } from "./nutrition/scanner.ts";
 import { dispatchAutomatedExport, type ExportScheduleConfig, type MacroExportPayload } from "./nutrition/exporter.ts";
+import { parseVoiceOrTextCheckIn } from "./intelligence/checkin.ts";
+import { synthesizeLongitudinalMemory } from "./intelligence/memory.ts";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL ?? `http://localhost:${PORT}`;
@@ -222,8 +224,53 @@ export function createServer() {
           targetPftScore: body.targetPftScore !== undefined ? Number(body.targetPftScore) : undefined,
           currentCftScore: body.currentCftScore !== undefined ? Number(body.currentCftScore) : undefined,
           targetCftScore: body.targetCftScore !== undefined ? Number(body.targetCftScore) : undefined,
+          targetDateISO: body.targetDateISO ? String(body.targetDateISO) : undefined,
+          referenceDateISO: body.referenceDateISO ? String(body.referenceDateISO) : undefined,
+          totalWeeks: body.totalWeeks !== undefined ? Number(body.totalWeeks) : undefined,
+          activeWeek: body.activeWeek !== undefined ? Number(body.activeWeek) : undefined,
         })
       );
+    }
+
+    if (req.method === "POST" && path === "/api/v1/plans/periodized") {
+      const body = await readJsonBody(req) as any;
+      return sendJson(
+        res,
+        200,
+        buildPeriodizedBlock({
+          serviceBranch: body.serviceBranch ?? "usmc",
+          goal: String(body.goal ?? "pftPeak"),
+          maxSessionMinutes: Number(body.maxSessionMinutes ?? 60),
+          allowWeekendLongSession: body.allowWeekendLongSession !== false,
+          restDaysPerWeek: Number(body.restDaysPerWeek ?? 1),
+          includeFullMobilityDay: body.includeFullMobilityDay !== false,
+          readinessScore: Number(body.readinessScore ?? 82),
+          targetDateISO: body.targetDateISO ? String(body.targetDateISO) : undefined,
+          referenceDateISO: body.referenceDateISO ? String(body.referenceDateISO) : undefined,
+          totalWeeks: body.totalWeeks !== undefined ? Number(body.totalWeeks) : undefined,
+          activeWeek: body.activeWeek !== undefined ? Number(body.activeWeek) : undefined,
+        })
+      );
+    }
+
+    // Conversational & Voice-First Quick Check-In (100% OPSEC-safe deterministic NLP)
+    if (req.method === "POST" && path === "/api/v1/checkin/parse") {
+      const body = await readJsonBody(req) as any;
+      const result = parseVoiceOrTextCheckIn(String(body.text ?? ""), {
+        readinessScore: body.readinessScore !== undefined ? Number(body.readinessScore) : undefined,
+        sleepHours: body.sleepHours !== undefined ? Number(body.sleepHours) : undefined,
+        recentSorenessRegions: Array.isArray(body.recentSorenessRegions) ? body.recentSorenessRegions.map(String) : [],
+        serviceBranch: body.serviceBranch ? String(body.serviceBranch) : undefined,
+      });
+      return sendJson(res, 200, result);
+    }
+
+    // Longitudinal Brain Memory Synthesis (30d / 90d trends & recurring pattern detection)
+    if (req.method === "POST" && path === "/api/v1/analytics/memory-synthesis") {
+      const body = await readJsonBody(req) as any;
+      const entries = Array.isArray(body.entries) ? body.entries : [];
+      const refDate = body.referenceDateISO ? new Date(String(body.referenceDateISO)) : new Date();
+      return sendJson(res, 200, synthesizeLongitudinalMemory(entries, refDate));
     }
 
     if (req.method === "POST" && path === "/api/v1/nutrition/parse-label") {

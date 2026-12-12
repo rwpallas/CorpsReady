@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { stripSensitiveLocationData } from "../opsec/sanitizer.ts";
 
-export type ProviderSlug = "whoop" | "garmin" | "oura" | "strava" | "coros";
+export type ProviderSlug = "whoop" | "garmin" | "oura" | "strava" | "coros" | "strength" | "withings";
 
 export interface WearableProviderConfig {
   slug: ProviderSlug;
@@ -80,6 +80,24 @@ export const WEARABLE_PROVIDERS: Record<ProviderSlug, WearableProviderConfig> = 
     scopes: ["read:workout", "read:daily"],
     clientIdEnv: "COROS_CLIENT_ID",
     opsecNotes: "Imports EvoLab training load, pace, and HR telemetry with zero GPS storage.",
+  },
+  strength: {
+    slug: "strength",
+    displayName: "Strength",
+    authorizeUrl: "https://sentinel.local/strength/import",
+    tokenUrl: "https://sentinel.local/strength/token",
+    scopes: ["workouts:read"],
+    clientIdEnv: "STRENGTH_CLIENT_ID",
+    opsecNotes: "Imports lifting sets, reps, load, RPE, and estimated 1RM locally; strips notes/location metadata.",
+  },
+  withings: {
+    slug: "withings",
+    displayName: "Withings Smart Scale",
+    authorizeUrl: "https://account.withings.com/oauth2_user/authorize2",
+    tokenUrl: "https://wbsapi.withings.net/v2/oauth2",
+    scopes: ["user.metrics"],
+    clientIdEnv: "WITHINGS_CLIENT_ID",
+    opsecNotes: "Imports body weight, body fat %, muscle mass, and waist trend for BCP/WHtR tracking with zero GPS storage.",
   },
 };
 
@@ -199,6 +217,32 @@ export function normalizeWearablePayload(
       recentWorkouts: [
         { title: "Threshold Cruise Intervals (6x800m)", sport: "Track", durationMinutes: 48, distanceMiles: 5.2, avgHeartRate: 168, calories: 640 },
       ],
+    },
+    strength: {
+      provider: "strength",
+      hrvMs: Number(safe.hrvMs ?? 74),
+      restingHeartRateBpm: Number(safe.rhr ?? 50),
+      sleepHours: Number(safe.sleepHours ?? 7.5),
+      restorativeSleepPercent: Number(safe.restorativePct ?? 40),
+      vo2Max: Number(safe.vo2Max ?? 53.4),
+      activeCalories: Number(safe.calories ?? 420),
+      dailyStrain: Number(safe.strain ?? 12.8),
+      respiratoryRate: 14.2,
+      recentWorkouts: [
+        { title: String(safe.title ?? "Compound Strength Session"), sport: "Weightlifting", durationMinutes: Number(safe.durationMinutes ?? 55), distanceMiles: 0, avgHeartRate: 132, calories: Number(safe.calories ?? 420) },
+      ],
+    },
+    withings: {
+      provider: "withings",
+      hrvMs: Number(safe.hrvMs ?? 74),
+      restingHeartRateBpm: Number(safe.rhr ?? 50),
+      sleepHours: Number(safe.sleepHours ?? 7.5),
+      restorativeSleepPercent: Number(safe.restorativePct ?? 40),
+      vo2Max: Number(safe.vo2Max ?? 53.4),
+      activeCalories: Number(safe.calories ?? 820),
+      dailyStrain: Number(safe.strain ?? 11.5),
+      respiratoryRate: 14.1,
+      recentWorkouts: [],
     },
   };
 
@@ -448,6 +492,23 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
       }
     }
 
+    const weightRaw = obj.weightLbs ?? obj.weight_lbs ?? (obj.weight_kg !== undefined ? Number(obj.weight_kg) * 2.20462 : null);
+    const bodyFatRaw = obj.bodyFatPercent ?? obj.body_fat_pct ?? obj.fat_ratio ?? null;
+    const muscleRaw = obj.muscleMassLbs ?? obj.muscle_mass_lbs ?? (obj.muscle_mass_kg !== undefined ? Number(obj.muscle_mass_kg) * 2.20462 : null);
+    const waistRaw = obj.waistInches ?? obj.waist_in ?? null;
+    const bodyComposition =
+      weightRaw !== null || bodyFatRaw !== null
+        ? {
+            weightLbs: weightRaw !== null ? Number(Number(weightRaw).toFixed(1)) : null,
+            bodyFatPercent: bodyFatRaw !== null ? Number(Number(bodyFatRaw).toFixed(1)) : null,
+            muscleMassLbs: muscleRaw !== null ? Number(Number(muscleRaw).toFixed(1)) : null,
+            waistInches: waistRaw !== null ? Number(Number(waistRaw).toFixed(1)) : null,
+            deltaLbs: 0,
+            measuredAt: String(obj.date ?? obj.day ?? new Date().toISOString().slice(0, 10)),
+            history: [],
+          }
+        : undefined;
+
     return {
       sourceFormat: "JSON",
       opsecGPSStripped: true,
@@ -461,6 +522,7 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
         vo2Max: obj.vo2Max ?? obj.vo2_max ?? null,
       },
       workouts,
+      ...(bodyComposition ? { bodyComposition } : {}),
     };
   }
 
@@ -495,7 +557,7 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
     };
   }
 
-  // 3. CSV (Garmin Connect Activities/Sleep CSV, WHOOP Cycles/Sleeps CSV, Oura CSV, Strava CSV)
+  // 3. CSV (Garmin, WHOOP, Oura, Strava, Strength Logs, Withings Smart Scale)
   const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length < 2) throw new Error("INVALID_CSV: CSV must include header row and at least one data row.");
 
@@ -527,6 +589,179 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
     }
     return -1;
   };
+
+  // 3A. Strength Training CSV
+  const isStrengthCsv =
+    headers.some((h) => h.includes("exercise_title") || h.includes("exercise name")) ||
+    ((lowerName.includes("strength") || lowerName.includes("lift")) && headers.some((h) => h.includes("reps")));
+  if (isStrengthCsv) {
+    const titleCol = idxOf(["title", "workout_name", "workout"]);
+    const exCol = idxOf(["exercise_title", "exercise name", "exercise"]);
+    const wtCol = idxOf(["weight_lbs", "weight (lb)", "weight_kg", "weight (kg)", "weight"]);
+    const repsCol = idxOf(["reps"]);
+    const rpeCol = idxOf(["rpe"]);
+    const startCol = idxOf(["start_time", "date"]);
+    const endCol = idxOf(["end_time"]);
+    const isKg = wtCol >= 0 && headers[wtCol].includes("kg");
+
+    const liftMap = new Map<string, { bestWeightLbs: number; bestReps: number; estimated1RM: number; sets: number; volumeLbs: number }>();
+    let totalSets = 0;
+    let totalVolumeLbs = 0;
+    const rpes: number[] = [];
+    let sessionTitle = "Strength Session";
+    let sessionMinutes = 50;
+
+    for (const r of rawRows) {
+      const ex = (exCol >= 0 ? r[exCol] : "") || "Compound Lift";
+      if (titleCol >= 0 && r[titleCol] && sessionTitle === "Strength Session") {
+        sessionTitle = r[titleCol];
+      }
+      if (startCol >= 0 && endCol >= 0 && r[startCol] && r[endCol]) {
+        const sMs = Date.parse(r[startCol]);
+        const eMs = Date.parse(r[endCol]);
+        if (!Number.isNaN(sMs) && !Number.isNaN(eMs) && eMs > sMs) {
+          sessionMinutes = Math.min(180, Math.max(15, Math.round((eMs - sMs) / 60000)));
+        }
+      }
+      const rawWt = wtCol >= 0 ? Number(String(r[wtCol] || "").replace(/[^0-9.\-]/g, "")) : 0;
+      const wtLbs = Number.isFinite(rawWt) && rawWt > 0 ? Number((isKg ? rawWt * 2.20462 : rawWt).toFixed(1)) : 0;
+      const reps = repsCol >= 0 ? Math.max(0, Math.round(Number(String(r[repsCol] || "").replace(/[^0-9.]/g, "")) || 0)) : 0;
+      const rpeVal = rpeCol >= 0 ? Number(String(r[rpeCol] || "").replace(/[^0-9.]/g, "")) : NaN;
+      if (Number.isFinite(rpeVal) && rpeVal >= 1 && rpeVal <= 10) rpes.push(rpeVal);
+      if (reps <= 0 && wtLbs <= 0) continue;
+
+      totalSets += 1;
+      const setVol = Math.round(wtLbs * Math.max(1, reps));
+      totalVolumeLbs += setVol;
+      // Epley estimated 1RM for loaded exercises
+      const e1rm = wtLbs > 0 ? Math.round(wtLbs * (1 + reps / 30)) : reps;
+      const cur = liftMap.get(ex) ?? { bestWeightLbs: 0, bestReps: 0, estimated1RM: 0, sets: 0, volumeLbs: 0 };
+      cur.sets += 1;
+      cur.volumeLbs += setVol;
+      if (e1rm > cur.estimated1RM || (wtLbs === 0 && reps > cur.bestReps)) {
+        cur.bestWeightLbs = wtLbs;
+        cur.bestReps = reps;
+        cur.estimated1RM = e1rm;
+      }
+      liftMap.set(ex, cur);
+    }
+
+    const topLifts = Array.from(liftMap.entries())
+      .map(([exercise, stats]) => ({ exercise, ...stats }))
+      .sort((a, b) => b.estimated1RM - a.estimated1RM)
+      .slice(0, 6);
+
+    const estKcal = Math.round(sessionMinutes * 7.5 + totalSets * 4);
+    const avgRpe = rpes.length > 0 ? Number((rpes.reduce((a, b) => a + b, 0) / rpes.length).toFixed(1)) : null;
+
+    return {
+      sourceFormat: "Strength CSV (OPSEC Sanitized)",
+      opsecGPSStripped: true,
+      biometrics: {
+        activeCalories: estKcal,
+      },
+      workouts: [
+        {
+          title: `${sessionTitle} (${totalSets} sets • ${totalVolumeLbs.toLocaleString()} lb vol)`,
+          modality: "weightlifting",
+          durationMinutes: sessionMinutes,
+          activeCalories: estKcal,
+          distanceMiles: 0,
+        },
+      ],
+      strengthSummary: {
+        sessionTitle,
+        totalSets,
+        totalVolumeLbs,
+        avgRpe,
+        topLifts,
+      },
+    };
+  }
+
+  // 3B. Withings / Smart Scale Body Composition CSV
+  const isScaleCsv =
+    headers.some((h) => h.includes("weight (lb)") || h.includes("weight (kg)") || h.includes("fat mass") || h.includes("body fat")) ||
+    ((lowerName.includes("withings") || lowerName.includes("scale") || lowerName.includes("weight")) && headers.some((h) => h.includes("weight")));
+  if (isScaleCsv) {
+    const scaleDateIdx = idxOf(["date", "day", "timestamp"]);
+    const wtCol = idxOf(["weight (lb)", "weight (kg)", "weight"]);
+    const bfPctCol = idxOf(["fat ratio", "body fat", "fat %", "bf%"]);
+    const fatMassCol = idxOf(["fat mass"]);
+    const muscleCol = idxOf(["muscle mass", "lean mass"]);
+    const waistCol = idxOf(["waist"]);
+    const wtIsKg = wtCol >= 0 && headers[wtCol].includes("kg");
+    const fatIsKg = fatMassCol >= 0 && headers[fatMassCol].includes("kg");
+    const musIsKg = muscleCol >= 0 && headers[muscleCol].includes("kg");
+
+    const ordered = [...rawRows];
+    if (scaleDateIdx >= 0 && ordered.length > 1) {
+      const tFirst = Date.parse(ordered[0][scaleDateIdx] || "");
+      const tLast = Date.parse(ordered[ordered.length - 1][scaleDateIdx] || "");
+      if (!Number.isNaN(tFirst) && !Number.isNaN(tLast) && tLast > tFirst) ordered.reverse();
+    }
+
+    const grabScaleNum = (r: string[], i: number) => {
+      if (i < 0 || !r[i]) return null;
+      const n = Number(r[i].replace(/[^0-9.\-]/g, ""));
+      return Number.isFinite(n) && n > 0 ? n : null;
+    };
+
+    const history: Array<{ date: string; weightLbs: number; bodyFatPercent: number | null }> = [];
+    let latestWeight: number | null = null;
+    let latestBf: number | null = null;
+    let latestMuscle: number | null = null;
+    let latestWaist: number | null = null;
+    let measuredAt = new Date().toISOString().slice(0, 10);
+
+    for (const r of ordered.slice(0, 14)) {
+      const rawWt = grabScaleNum(r, wtCol);
+      if (rawWt === null) continue;
+      const wtLbs = Number((wtIsKg ? rawWt * 2.20462 : rawWt).toFixed(1));
+      let bfPct = grabScaleNum(r, bfPctCol);
+      if (bfPct === null) {
+        const rawFat = grabScaleNum(r, fatMassCol);
+        if (rawFat !== null) {
+          const fatLbs = fatIsKg ? rawFat * 2.20462 : rawFat;
+          bfPct = Number(((fatLbs / wtLbs) * 100).toFixed(1));
+        }
+      } else {
+        bfPct = Number(bfPct.toFixed(1));
+      }
+      const rawMus = grabScaleNum(r, muscleCol);
+      const musLbs = rawMus !== null ? Number((musIsKg ? rawMus * 2.20462 : rawMus).toFixed(1)) : null;
+      const waistIn = grabScaleNum(r, waistCol);
+      const dt = (scaleDateIdx >= 0 && r[scaleDateIdx]) ? r[scaleDateIdx].slice(0, 10) : new Date().toISOString().slice(0, 10);
+
+      if (latestWeight === null) {
+        latestWeight = wtLbs;
+        latestBf = bfPct;
+        latestMuscle = musLbs;
+        latestWaist = waistIn !== null ? Number(waistIn.toFixed(1)) : null;
+        measuredAt = dt;
+      }
+      history.push({ date: dt, weightLbs: wtLbs, bodyFatPercent: bfPct });
+    }
+
+    const oldestWeight = history.length > 1 ? history[history.length - 1].weightLbs : latestWeight;
+    const deltaLbs = latestWeight !== null && oldestWeight !== null ? Number((latestWeight - oldestWeight).toFixed(1)) : 0;
+
+    return {
+      sourceFormat: "Withings Smart Scale CSV (OPSEC Sanitized)",
+      opsecGPSStripped: true,
+      biometrics: {},
+      workouts: [],
+      bodyComposition: {
+        weightLbs: latestWeight,
+        bodyFatPercent: latestBf,
+        muscleMassLbs: latestMuscle,
+        waistInches: latestWaist,
+        deltaLbs,
+        measuredAt,
+        history: history.reverse(),
+      },
+    };
+  }
 
   const dateIdx = idxOf(["cycle start", "sleep onset", "date", "start time", "day"]);
   // Order rows newest-first if a valid date column is present

@@ -286,3 +286,34 @@ public struct TailoredTrainingPlan: Identifiable, Codable {
     public let readinessAdjustedNote: String
     public let weeklySessions: [PlannedSession]
 }
+
+public enum TrainingPhase: String, Codable, CaseIterable {
+    case base = "BASE"
+    case build = "BUILD"
+    case peak = "PEAK"
+    case taper = "TAPER"
+}
+
+public struct PeriodizedWeekSummary: Identifiable, Codable {
+    public var id: Int { weekNumber }
+    public let weekNumber: Int
+    public let phase: TrainingPhase
+    public let isDeloadWeek: Bool
+    public let volumeMultiplier: Double
+    public let focusTitle: String
+    public let keyWorkout: String
+    public let startDate: Date
+}
+
+public struct PeriodizedTrainingBlock: Codable {
+    public let goal: MissionGoal
+    public let targetDate: Date
+    public let daysUntilEvent: Int
+    public let totalWeeks: Int
+    public let activeWeek: Int
+    public let weeks: [PeriodizedWeekSummary]
+
+    public var currentPhase: TrainingPhase {
+        weeks[min(max(0, activeWeek - 1), max(0, weeks.count - 1))].phase
+    }
+}

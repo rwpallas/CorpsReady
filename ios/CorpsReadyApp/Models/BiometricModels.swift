@@ -7,24 +7,30 @@ public enum WearableProvider: String, Codable, CaseIterable, Identifiable {
     case oura = "Oura Ring"
     case strava = "Strava"
     case coros = "COROS"
+    case strength = "Strength"
+    case withings = "Withings / Smart Scale"
 
     public var id: String { rawValue }
 
     public var syncTransport: String {
         switch self {
         case .appleHealth: return "On-Device HealthKit"
+        case .strength: return "CSV Export / Local Parser"
+        case .withings: return "CSV / HealthKit Body Mass"
         case .whoop, .garmin, .oura, .strava, .coros: return "OAuth2 PKCE Connector"
         }
     }
 
     public var primaryMetrics: [String] {
         switch self {
-        case .appleHealth: return ["HRV", "RHR", "Sleep", "VO2 Max", "Workouts", "Macros"]
+        case .appleHealth: return ["HRV", "RHR", "Sleep", "VO2 Max", "Workouts", "Macros", "Body Mass"]
         case .whoop: return ["Recovery", "Strain", "HRV", "Sleep Performance"]
         case .garmin: return ["Body Battery", "Training Readiness", "VO2 Max", "Ruck/Run"]
         case .oura: return ["Readiness", "HRV Balance", "Sleep Stages", "Temp Delta"]
         case .strava: return ["Runs", "Rucks", "Rides", "Pace (GPS Stripped)"]
         case .coros: return ["EvoLab Load", "Base Fitness", "Fatigue", "Threshold Pace"]
+        case .strength: return ["Lifting Sets", "Volume (lb)", "Estimated 1RM", "RPE"]
+        case .withings: return ["Weight (lb)", "Body Fat %", "Muscle Mass", "WHtR Trend"]
         }
     }
 
@@ -36,7 +42,62 @@ public enum WearableProvider: String, Codable, CaseIterable, Identifiable {
         case .oura: return "oura"
         case .strava: return "strava"
         case .coros: return "coros"
+        case .strength: return "strength"
+        case .withings: return "withings"
         }
+    }
+}
+
+public struct StrengthLiftMetric: Identifiable, Codable {
+    public var id: String { exercise }
+    public let exercise: String
+    public let bestWeightLbs: Double
+    public let bestReps: Int
+    public let estimated1RM: Int
+    public let sets: Int
+
+    public init(exercise: String, bestWeightLbs: Double, bestReps: Int, estimated1RM: Int, sets: Int) {
+        self.exercise = exercise
+        self.bestWeightLbs = bestWeightLbs
+        self.bestReps = bestReps
+        self.estimated1RM = estimated1RM
+        self.sets = sets
+    }
+}
+
+public struct StrengthSessionSummary: Codable {
+    public let sessionTitle: String
+    public let totalSets: Int
+    public let totalVolumeLbs: Int
+    public let avgRpe: Double?
+    public let topLifts: [StrengthLiftMetric]
+    public let updatedAt: Date
+
+    public init(sessionTitle: String, totalSets: Int, totalVolumeLbs: Int, avgRpe: Double?, topLifts: [StrengthLiftMetric], updatedAt: Date = Date()) {
+        self.sessionTitle = sessionTitle
+        self.totalSets = totalSets
+        self.totalVolumeLbs = totalVolumeLbs
+        self.avgRpe = avgRpe
+        self.topLifts = topLifts
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct SmartScaleWeighIn: Identifiable, Codable {
+    public let id: UUID
+    public let date: Date
+    public let weightLbs: Double
+    public let bodyFatPercent: Double?
+    public let muscleMassLbs: Double?
+    public let waistInches: Double?
+
+    public init(id: UUID = UUID(), date: Date = Date(), weightLbs: Double, bodyFatPercent: Double? = nil, muscleMassLbs: Double? = nil, waistInches: Double? = nil) {
+        self.id = id
+        self.date = date
+        self.weightLbs = weightLbs
+        self.bodyFatPercent = bodyFatPercent
+        self.muscleMassLbs = muscleMassLbs
+        self.waistInches = waistInches
     }
 }
 

@@ -482,6 +482,133 @@ test("Sleep parser never mistakes timestamps, scores, or naps for 12.0 hrs and h
   assert.equal(tRes.biometrics.sleepHours, undefined);
 });
 
+test("Voice/text check-in parser extracts workouts, meals, hydration, soreness, and redacts OPSEC coordinates", async () => {
+  const { parseVoiceOrTextCheckIn } = await import("../src/intelligence/checkin.ts");
+
+  const res = parseVoiceOrTextCheckIn(
+    "Easy 45 min run 5 miles near 33.3046, -117.3506 grid 11S MS 67234 86123, slight shin soreness, RPE 5. Ate chicken and rice bowl 650 cal 48g protein and drank 24 oz water.",
+    { readinessScore: 78, recentSorenessRegions: ["shins"] }
+  );
+
+  assert.equal(res.opsecRedactedCount, 2);
+  assert.ok(res.sanitizedText.includes("[GPS_REDACTED]"));
+  assert.ok(res.sanitizedText.includes("[GRID_REDACTED]"));
+  assert.ok(res.workout);
+  assert.equal(res.workout.modality, "running");
+  assert.equal(res.workout.durationMinutes, 45);
+  assert.equal(res.workout.distanceMiles, 5);
+  assert.equal(res.workout.rpe, 5);
+  assert.ok(res.meal);
+  assert.equal(res.meal.calories, 650);
+  assert.equal(res.meal.proteinGrams, 48);
+  assert.equal(res.hydrationOz, 24);
+  assert.ok(res.sorenessRegions.includes("shins"));
+  assert.equal(res.recommendedGuardrail, "lowerLimbProtect");
+  assert.ok(res.coachReply.toLowerCase().includes("recurring lower-limb"));
+});
+
+test("Longitudinal Brain memory engine computes 30d/90d rollups and recurring injury & sleep-debt alerts", async () => {
+  const { synthesizeLongitudinalMemory } = await import("../src/intelligence/memory.ts");
+  const ref = new Date("2026-12-12T12:00:00Z");
+
+  const synthesis = synthesizeLongitudinalMemory(
+    [
+      { id: "m1", dateISO: "2026-12-11T08:00:00Z", type: "injury", summary: "Left shin tightness after 6mi tempo", tags: ["running", "lower-limb", "soreness"], rpe: 8, readinessScore: 66, sleepHours: 6.0, bodyRegion: "shins" },
+      { id: "m2", dateISO: "2026-12-09T07:30:00Z", type: "checkin", summary: "Heavy legs after field night", tags: ["rucking", "sleep-debt", "soreness"], rpe: 8, readinessScore: 62, sleepHours: 5.8, bodyRegion: "shins" },
+      { id: "m3", dateISO: "2026-12-06T09:00:00Z", type: "workout", summary: "Hard 10mi pack ruck", tags: ["rucking", "sleep-debt"], rpe: 9, readinessScore: 68, sleepHours: 6.1 },
+      { id: "m4", dateISO: "2026-11-10T10:00:00Z", type: "milestone", summary: "Hit 290 mock USMC PFT (20 pull-ups, 19:20 3-mi)", tags: ["pft", "milestone", "running"], readinessScore: 86, sleepHours: 7.9 },
+    ],
+    ref
+  );
+
+  assert.equal(synthesis.totalMemories, 4);
+  assert.ok(synthesis.totalConnections > 5);
+  assert.equal(synthesis.window30d.entriesCount, 3);
+  assert.equal(synthesis.window90d.milestonesCount, 1);
+  assert.equal(synthesis.readinessTrend, "DECLINING");
+  assert.ok(synthesis.recurringSorenessRegions.includes("shins"));
+  assert.ok(synthesis.alerts.some((a) => a.code === "RECURRING_SORENESS"));
+  assert.ok(synthesis.alerts.some((a) => a.code === "SLEEP_DEBT_CLUSTER"));
+  assert.ok(synthesis.alerts.some((a) => a.code === "HIGH_RPE_STREAK"));
+});
+
+test("Periodized training planner builds Base -> Build -> Peak -> Taper countdown with 4th-week deloads", async () => {
+  const { buildPeriodizedBlock, synthesizeIndividualizedPlan } = await import("../src/analytics/readiness.ts");
+
+  const block = buildPeriodizedBlock({
+    serviceBranch: "usmc",
+    goal: "marathon",
+    maxSessionMinutes: 60,
+    allowWeekendLongSession: true,
+    restDaysPerWeek: 1,
+    includeFullMobilityDay: true,
+    readinessScore: 84,
+    referenceDateISO: "2026-12-12T00:00:00Z",
+    targetDateISO: "2027-04-03T00:00:00Z", // 16 weeks out
+    activeWeek: 4,
+  });
+
+  assert.equal(block.totalWeeks, 16);
+  assert.equal(block.weeks.length, 16);
+  assert.equal(block.weeks[0].phase, "BASE");
+  assert.equal(block.weeks[15].phase, "TAPER");
+  assert.equal(block.weeks[3].isDeloadWeek, true); // Week 4 deload
+  assert.ok(block.phaseBreakdown.BASE >= 4);
+  assert.ok(block.phaseBreakdown.BUILD >= 4);
+  assert.ok(block.phaseBreakdown.PEAK >= 2);
+  assert.equal(block.phaseBreakdown.TAPER, 2);
+  assert.ok(block.weeks[15].volumeMultiplier < 0.65);
+
+  const plan = synthesizeIndividualizedPlan({
+    serviceBranch: "usmc",
+    goal: "marathon",
+    maxSessionMinutes: 60,
+    allowWeekendLongSession: true,
+    restDaysPerWeek: 1,
+    includeFullMobilityDay: true,
+    readinessScore: 84,
+    referenceDateISO: "2026-12-12T00:00:00Z",
+    targetDateISO: "2027-04-03T00:00:00Z",
+    activeWeek: 4,
+  });
+  assert.equal(plan.deloadApplied, true);
+  assert.equal(plan.periodizedBlock.activeWeek, 4);
+});
+
+test("Wearable export parser ingests Strength CSV and Withings Smart Scale CSV (OPSEC-safe)", async () => {
+  const { parseWearableExportFile } = await import("../src/providers/registry.ts");
+
+  const strengthCsv = [
+    "title,start_time,end_time,exercise_title,set_index,weight_lbs,reps,rpe",
+    "Tactical Lower & Pull,2026-12-12 06:00:00,2026-12-12 06:55:00,Trap Bar Deadlift,0,315,5,8",
+    "Tactical Lower & Pull,2026-12-12 06:00:00,2026-12-12 06:55:00,Trap Bar Deadlift,1,335,3,8.5",
+    "Tactical Lower & Pull,2026-12-12 06:00:00,2026-12-12 06:55:00,Weighted Pull Up,0,45,8,8",
+  ].join("\n");
+  const hRes = parseWearableExportFile(strengthCsv, "strength_workouts.csv") as any;
+  assert.equal(hRes.opsecGPSStripped, true);
+  assert.equal(hRes.workouts[0].modality, "weightlifting");
+  assert.equal(hRes.workouts[0].durationMinutes, 55);
+  assert.equal(hRes.strengthSummary.totalSets, 3);
+  assert.equal(hRes.strengthSummary.totalVolumeLbs, 315 * 5 + 335 * 3 + 45 * 8);
+  assert.equal(hRes.strengthSummary.topLifts[0].exercise, "Trap Bar Deadlift");
+  assert.ok(hRes.strengthSummary.topLifts[0].estimated1RM >= 365);
+
+  const withingsCsv = [
+    "Date,Weight (lb),Fat Mass (lb),Muscle Mass (lb),Waist (in)",
+    "2026-12-01,186.4,28.9,149.2,34.0",
+    "2026-12-12,183.2,26.0,149.6,33.2",
+  ].join("\n");
+  const wRes = parseWearableExportFile(withingsCsv, "withings_weight.csv") as any;
+  assert.equal(wRes.opsecGPSStripped, true);
+  assert.equal(wRes.bodyComposition.weightLbs, 183.2);
+  assert.equal(wRes.bodyComposition.bodyFatPercent, 14.2);
+  assert.equal(wRes.bodyComposition.muscleMassLbs, 149.6);
+  assert.equal(wRes.bodyComposition.waistInches, 33.2);
+  assert.equal(wRes.bodyComposition.deltaLbs, -3.2);
+  assert.equal(wRes.bodyComposition.history.length, 2);
+});
+
+
 
 
 

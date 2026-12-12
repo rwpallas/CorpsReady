@@ -24,7 +24,9 @@ public final class WearableConnectorService: NSObject, ObservableObject {
         WearableConnectionState(provider: .oura, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 3),
         WearableConnectionState(provider: .strava, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 4),
         WearableConnectionState(provider: .coros, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 5),
-        WearableConnectionState(provider: .appleHealth, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 6)
+        WearableConnectionState(provider: .appleHealth, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 6),
+        WearableConnectionState(provider: .strength, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 7),
+        WearableConnectionState(provider: .withings, isConnected: false, lastSyncedAt: nil, opsecGPSStripped: true, priorityRank: 8)
     ]
 
     @Published public var backendBaseURLString: String {

@@ -17,6 +17,12 @@ public final class AppCoordinator: ObservableObject {
     @Published public var pftInput: PFTInput
     @Published public var cftInput: CFTInput
     @Published public var multiServiceInput = MultiServiceTestInput()
+    @Published public var targetEventDate: Date = Calendar.current.date(byAdding: .weekOfYear, value: 12, to: Date()) ?? Date()
+    @Published public var activePlanWeek: Int = 1
+    @Published public var memoryLog: [BrainMemoryEntry] = []
+    @Published public var strengthStats: StrengthSessionSummary? = nil
+    @Published public var bodyCompHistory: [SmartScaleWeighIn] = []
+    @Published public var lastCheckIn: QuickCheckInResult? = nil
     @Published public var isUnlocked: Bool = true
 
     public let healthKit = HealthKitManager()
@@ -164,6 +170,54 @@ public final class AppCoordinator: ObservableObject {
                 offlineOnly: profile.offlineOnlyMode
             )
         }
+    }
+
+    public var brainSynthesis: LongitudinalMemorySynthesis {
+        LongitudinalMemoryEngine.synthesize(entries: memoryLog)
+    }
+
+    public var periodizedBlock: PeriodizedTrainingBlock {
+        PeriodizedBlockGenerator.build(goal: selectedGoal, targetDate: targetEventDate, activeWeek: activePlanWeek)
+    }
+
+    public func submitQuickCheckIn(_ rawText: String) {
+        let parsed = QuickCheckInService.parse(
+            rawText: rawText,
+            readinessScore: readiness.score,
+            recentSorenessRegions: brainSynthesis.recurringSorenessRegions
+        )
+        if let w = parsed.detectedWorkout { workoutLog.append(w) }
+        if let m = parsed.detectedMeal { addMeal(m) }
+        if let oz = parsed.hydrationOz { hydrationOuncesLogged += oz }
+        memoryLog.insert(
+            BrainMemoryEntry(
+                type: parsed.sorenessRegions.isEmpty ? .checkin : .injury,
+                summary: parsed.sanitizedText,
+                tags: parsed.tags,
+                rpe: parsed.rpe,
+                readinessScore: readiness.score,
+                sleepHours: todaySnapshot.sleepHours,
+                bodyRegion: parsed.sorenessRegions.first
+            ),
+            at: 0
+        )
+        lastCheckIn = parsed
+    }
+
+    public func recordSmartScaleWeighIn(_ weighIn: SmartScaleWeighIn) {
+        profile.weightLbs = weighIn.weightLbs
+        if let bf = weighIn.bodyFatPercent { profile.bodyFatPercent = bf }
+        if let waist = weighIn.waistInches { profile.waistInches = waist }
+        bodyCompHistory.append(weighIn)
+        memoryLog.insert(
+            BrainMemoryEntry(
+                type: .weighin,
+                summary: "Smart-Scale weigh-in: \(String(format: "%.1f", weighIn.weightLbs)) lb",
+                tags: ["weighin", "withings", "bcp"],
+                readinessScore: readiness.score
+            ),
+            at: 0
+        )
     }
 
     public func logWorkout(_ workout: WorkoutLogEntry) {

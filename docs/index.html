@@ -59,7 +59,10 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 text-xs">
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <a href="./overview.html" class="px-2.5 py-1 rounded-full bg-[#1a221d] hover:bg-[#243029] border border-[#d6b244]/50 text-[#f2f4f2] font-semibold transition">
+          Overview ↗
+        </a>
         <span id="headerOpsecBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1a2219] border border-[#3c5234] text-[#8ec97a] font-mono">
           <span class="w-2 h-2 rounded-full bg-[#4caf7d]"></span>
           OPSEC: GPS STRIPPED
@@ -534,6 +537,8 @@
         customGoalTitle: "Sub-20:00 3-Mile + 20 Pull-Ups",
         customFocus: "Hybrid / Tactical",
         customWeeks: 12,
+        targetEventDate: new Date(Date.now() + 84 * 86400 * 1000).toISOString().slice(0, 10),
+        activePlanWeek: 1,
         maxSessionMinutes: 60,
         allowWeekendLongSession: true,
         restDaysPerWeek: 1,
@@ -550,7 +555,9 @@
         { id: "oura", slug: "oura", name: "Oura Ring", transport: "API v2 PAT / JSON / Guided", connected: false, linkMode: "Not linked", metrics: "Readiness • HRV Balance • Sleep • Temp Delta", lastSync: "Tap Link to setup" },
         { id: "strava", slug: "strava", name: "Strava", transport: "Live API v3 / CSV / GPX", connected: false, linkMode: "Not linked", metrics: "Runs • Rucks • Pace (GPS Stripped)", lastSync: "Tap Link to setup" },
         { id: "coros", slug: "coros", name: "COROS", transport: "CSV / TCX / GPX / Guided", connected: false, linkMode: "Not linked", metrics: "EvoLab Load • Base Fitness • Pace", lastSync: "Tap Link to setup" },
-        { id: "apple", slug: "apple_health", name: "Apple Health / Watch", transport: "HealthKit / iOS Shortcuts", connected: false, linkMode: "Not linked", metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Tap Link to setup" }
+        { id: "apple", slug: "apple_health", name: "Apple Health / Watch", transport: "HealthKit / iOS Shortcuts", connected: false, linkMode: "Not linked", metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Tap Link to setup" },
+        { id: "strength", slug: "strength", name: "Strength", transport: "CSV Export / Guided", connected: false, linkMode: "Not linked", metrics: "Lifting Sets • Volume (lb) • Est. 1RM • RPE", lastSync: "Tap Link to setup" },
+        { id: "withings", slug: "withings", name: "Withings / Smart Scale", transport: "CSV / JSON / HealthKit", connected: false, linkMode: "Not linked", metrics: "Weight • Body Fat % • Muscle Mass • WHtR Trend", lastSync: "Tap Link to setup" }
       ],
       wearableHub: {
         backendUrl: "",
@@ -587,6 +594,39 @@
         { id: 105, daysAgo: 2, modality: "rucking", title: "8-Mile Heavy Pack Ruck (55 lb)", mins: 118, kcal: 1140, dist: 8.0, source: "Garmin" },
         { id: 106, daysAgo: 1, modality: "yoga", title: "Hip & Thoracic Mobility Flow", mins: 35, kcal: 140, dist: 0, source: "Apple Watch" },
         { id: 107, daysAgo: 0, modality: "running", title: "Zone 2 Base Run", mins: 38, kcal: 455, dist: 4.5, source: "Garmin" }
+      ],
+      checkIn: {
+        input: "",
+        listening: false,
+        lastResult: null,
+        statusMsg: ""
+      },
+      memoryFilter: "all",
+      newMemoryOpen: false,
+      memoryLog: [
+        { id: "mem-1", dateISO: new Date(Date.now() - 2 * 86400 * 1000).toISOString(), type: "checkin", summary: "8-mi 55lb ruck felt steady; minor calf tightness on last 2 miles (RPE 7).", tags: ["rucking", "lower-limb", "soreness"], rpe: 7, readinessScore: 79, sleepHours: 7.4, bodyRegion: "achilles/calves" },
+        { id: "mem-2", dateISO: new Date(Date.now() - 6 * 86400 * 1000).toISOString(), type: "strength", summary: "Trap-Bar Deadlift 315x5 (est. 1RM 368 lb) + Weighted Pull-Ups +35 lb x 8.", tags: ["strength", "deadlift", "pull-ups"], rpe: 8, readinessScore: 84, sleepHours: 7.8, volumeLbs: 9420 },
+        { id: "mem-3", dateISO: new Date(Date.now() - 12 * 86400 * 1000).toISOString(), type: "weighin", summary: "Morning weigh-in 184.5 lb, 14.7% BF, waist 33.5 in (WHtR 0.48 — Optimal).", tags: ["weighin", "bcp", "withings"], readinessScore: 81, sleepHours: 7.5, weightLbs: 184.5 },
+        { id: "mem-4", dateISO: new Date(Date.now() - 21 * 86400 * 1000).toISOString(), type: "milestone", summary: "Diagnostic PFT check: 19 pull-ups, 3:45 plank, 19:52 3-mile (278 composite).", tags: ["milestone", "pft", "running"], rpe: 9, readinessScore: 86, sleepHours: 8.0 },
+        { id: "mem-5", dateISO: new Date(Date.now() - 36 * 86400 * 1000).toISOString(), type: "deload", summary: "Completed Week 4 recovery microcycle after 3-day FTX sleep deficit; HRV rebounded +11%.", tags: ["deload", "sleep-debt", "recovery"], rpe: 4, readinessScore: 76, sleepHours: 7.9 }
+      ],
+      strengthStats: {
+        lastSessionTitle: "Tactical Lower & Pull",
+        totalSets: 14,
+        totalVolumeLbs: 9420,
+        avgRpe: 7.8,
+        updatedAtISO: new Date(Date.now() - 6 * 86400 * 1000).toISOString(),
+        topLifts: [
+          { exercise: "Trap Bar Deadlift", bestWeightLbs: 315, bestReps: 5, estimated1RM: 368, sets: 4 },
+          { exercise: "Weighted Pull Up", bestWeightLbs: 35, bestReps: 8, estimated1RM: 44, sets: 4 },
+          { exercise: "Overhead Press", bestWeightLbs: 135, bestReps: 6, estimated1RM: 162, sets: 3 }
+        ]
+      },
+      bodyCompHistory: [
+        { date: new Date(Date.now() - 28 * 86400 * 1000).toISOString().slice(0, 10), weightLbs: 186.8, bodyFatPercent: 15.3, muscleMassLbs: 149.1, waistInches: 34.0 },
+        { date: new Date(Date.now() - 18 * 86400 * 1000).toISOString().slice(0, 10), weightLbs: 185.6, bodyFatPercent: 15.0, muscleMassLbs: 149.3, waistInches: 33.8 },
+        { date: new Date(Date.now() - 9 * 86400 * 1000).toISOString().slice(0, 10), weightLbs: 184.5, bodyFatPercent: 14.7, muscleMassLbs: 149.5, waistInches: 33.5 },
+        { date: new Date().toISOString().slice(0, 10), weightLbs: 184.0, bodyFatPercent: 14.5, muscleMassLbs: 149.7, waistInches: 33.5 }
       ],
       watchPackLbs: 55,
       watchRuckActive: false,
@@ -641,6 +681,358 @@
       };
     }
 
+    function buildPeriodizedBlockClient() {
+      const c = state.constraints;
+      const goal = GOALS[state.selectedGoal] || GOALS.pftPeak;
+      const defaultWeeks = state.selectedGoal === "custom" ? (Number(c.customWeeks) || 12) : (goal.weeks || 12);
+      const now = new Date();
+      let totalWeeks = defaultWeeks;
+      let targetDate = new Date(now.getTime() + totalWeeks * 7 * 86400 * 1000);
+      if (c.targetEventDate) {
+        const parsed = new Date(c.targetEventDate + "T00:00:00");
+        if (!Number.isNaN(parsed.getTime()) && parsed.getTime() > now.getTime()) {
+          targetDate = parsed;
+          const diffDays = Math.max(7, Math.ceil((targetDate.getTime() - now.getTime()) / (86400 * 1000)));
+          totalWeeks = clamp(Math.ceil(diffDays / 7), 4, 28);
+        }
+      }
+      const daysUntilEvent = Math.max(0, Math.ceil((targetDate.getTime() - now.getTime()) / (86400 * 1000)));
+      const taperWeeks = totalWeeks >= 12 ? 2 : 1;
+      const peakWeeks = totalWeeks >= 10 ? Math.max(2, Math.round(totalWeeks * 0.18)) : 1;
+      const remaining = Math.max(2, totalWeeks - taperWeeks - peakWeeks);
+      const baseWeeks = Math.max(1, Math.round(remaining * 0.48));
+      const buildWeeks = Math.max(1, remaining - baseWeeks);
+
+      const phaseMeta = {
+        BASE: { color: "#4a90d9", focus: "Aerobic Base & Structural Durability", key: "Zone 2 Base Volume + Compound Strength" },
+        BUILD: { color: "#d6b244", focus: "Threshold Progression & Event-Specific Load", key: "Event-Pace Threshold Intervals + Loaded Carry" },
+        PEAK: { color: "#e0485a", focus: "Peak Specificity & Dress Rehearsal", key: "Full Event-Pace Simulation / Mock Fitness Test" },
+        TAPER: { color: "#4caf7d", focus: "Taper Volume Drop & Neuromuscular Sharpness", key: "Reduced Volume, Mobility & Glycogen Peak" }
+      };
+
+      const weeks = [];
+      for (let w = 1; w <= totalWeeks; w++) {
+        let phase = "BASE";
+        if (w > baseWeeks + buildWeeks + peakWeeks) phase = "TAPER";
+        else if (w > baseWeeks + buildWeeks) phase = "PEAK";
+        else if (w > baseWeeks) phase = "BUILD";
+        const isDeloadWeek = (phase === "BASE" || phase === "BUILD") && w % 4 === 0 && w < totalWeeks - taperWeeks;
+        let volumeMultiplier = 0.85;
+        if (phase === "BASE") volumeMultiplier = isDeloadWeek ? 0.72 : Number((0.78 + (w / Math.max(1, baseWeeks)) * 0.14).toFixed(2));
+        else if (phase === "BUILD") volumeMultiplier = isDeloadWeek ? 0.75 : Number((0.92 + ((w - baseWeeks) / Math.max(1, buildWeeks)) * 0.12).toFixed(2));
+        else if (phase === "PEAK") volumeMultiplier = 1.05;
+        else volumeMultiplier = w === totalWeeks ? 0.58 : 0.72;
+
+        const wkDate = new Date(now.getTime() + (w - 1) * 7 * 86400 * 1000);
+        weeks.push({
+          weekNumber: w,
+          phase,
+          color: phaseMeta[phase].color,
+          isDeloadWeek,
+          volumeMultiplier,
+          focusTitle: isDeloadWeek ? `${phase} Deload & Tissue Recovery Microcycle` : phaseMeta[phase].focus,
+          keyWorkout: w === totalWeeks ? "Final Sharpening + Target Test / Race Execution" : phaseMeta[phase].key,
+          startDateISO: wkDate.toISOString().slice(0, 10)
+        });
+      }
+
+      const activeWeek = clamp(Number(c.activePlanWeek) || 1, 1, totalWeeks);
+      const activeWeekObj = weeks[activeWeek - 1] || weeks[0];
+      return {
+        targetDateISO: targetDate.toISOString().slice(0, 10),
+        daysUntilEvent,
+        totalWeeks,
+        activeWeek,
+        activeWeekObj,
+        phaseBreakdown: { BASE: baseWeeks, BUILD: buildWeeks, PEAK: peakWeeks, TAPER: taperWeeks },
+        weeks
+      };
+    }
+
+    function computeBrainMemorySynthesis() {
+      const entries = (state.memoryLog || []).slice().sort((a, b) => Date.parse(b.dateISO) - Date.parse(a.dateISO));
+      const now = Date.now();
+      const DAY = 86400 * 1000;
+      const inDays = (d) => entries.filter(e => {
+        const diff = now - Date.parse(e.dateISO);
+        return !Number.isNaN(diff) && diff >= -DAY && diff <= d * DAY;
+      });
+      const last14 = inDays(14);
+      const last21 = inDays(21);
+      const last30 = inDays(30);
+      const last90 = inDays(90);
+
+      const tagCounts = {};
+      let connections = 0;
+      entries.forEach(e => {
+        const uniq = Array.from(new Set((e.tags || []).map(t => String(t).toLowerCase().trim()).filter(Boolean)));
+        uniq.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+        if (uniq.length >= 2) connections += (uniq.length * (uniq.length - 1)) / 2;
+        connections += uniq.length;
+      });
+
+      const avg = (arr) => arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null;
+      const r30 = last30.map(e => e.readinessScore).filter(v => typeof v === "number");
+      const rpe30 = last30.map(e => e.rpe).filter(v => typeof v === "number");
+      const rRecent = avg(last14.map(e => e.readinessScore).filter(v => typeof v === "number"));
+      const rPrior = avg(entries.filter(e => {
+        const d = (now - Date.parse(e.dateISO)) / DAY;
+        return d > 14 && d <= 60;
+      }).map(e => e.readinessScore).filter(v => typeof v === "number"));
+
+      let trend = "STABLE";
+      if (rRecent !== null && rPrior !== null) {
+        if (rRecent - rPrior >= 3.5) trend = "IMPROVING";
+        else if (rPrior - rRecent >= 3.5) trend = "DECLINING";
+      }
+
+      const regionCounts = {};
+      last21.forEach(e => {
+        if (e.bodyRegion) {
+          const r = e.bodyRegion.toLowerCase();
+          regionCounts[r] = (regionCounts[r] || 0) + 1;
+        }
+      });
+      const recurringRegions = Object.keys(regionCounts).filter(r => regionCounts[r] >= 2);
+      const alerts = [];
+      if (recurringRegions.length > 0) {
+        const isLower = recurringRegions.some(r => /(shin|knee|achilles|calf|ankle|hip|hamstring|foot)/.test(r));
+        alerts.push({
+          severity: "action",
+          title: `Recurring Soreness: ${recurringRegions.join(", ")}`,
+          detail: `Flagged ${recurringRegions.map(r => `${r} (${regionCounts[r]}x)`).join(", ")} in the last 21 days.`,
+          actionLabel: isLower ? "Enable Lower-Limb Guardrail" : "Enable Shoulder-Friendly Guardrail",
+          guardrail: isLower ? "lowerLimbProtect" : "shoulderFriendly"
+        });
+      }
+      const sleepDebt = last14.filter(e => (typeof e.sleepHours === "number" && e.sleepHours < 6.5) || (e.tags || []).includes("sleep-debt")).length;
+      if (sleepDebt >= 3) {
+        alerts.push({
+          severity: "caution",
+          title: `Sleep Debt Cluster (${sleepDebt} nights in 14d)`,
+          detail: "Multiple nights under 6.5h elevate fatigue and injury risk. Prioritize early lights-out and Zone 2 scaling.",
+          actionLabel: null,
+          guardrail: null
+        });
+      }
+      const highRpe = inDays(10).filter(e => typeof e.rpe === "number" && e.rpe >= 8).length;
+      if (highRpe >= 3) {
+        alerts.push({
+          severity: "caution",
+          title: `High-RPE Overload Streak (${highRpe} hard sessions in 10d)`,
+          detail: "Insert a Zone 2 aerobic flush or full mobility day before your next threshold session.",
+          actionLabel: null,
+          guardrail: null
+        });
+      }
+      if (alerts.length === 0) {
+        alerts.push({
+          severity: "info",
+          title: "Adaptation Pattern Nominal",
+          detail: "No recurring injury or sleep-debt clusters across your trailing 21-day Brain log.",
+          actionLabel: null,
+          guardrail: null
+        });
+      }
+
+      const topTags = Object.entries(tagCounts).map(([tag, count]) => ({ tag, count })).sort((a, b) => b.count - a.count).slice(0, 7);
+      return {
+        entries,
+        totalMemories: entries.length,
+        uniqueTags: Object.keys(tagCounts).length,
+        totalConnections: connections,
+        avgReadiness30: avg(r30),
+        avgRpe30: avg(rpe30),
+        count30: last30.length,
+        milestones90: last90.filter(e => e.type === "milestone").length,
+        trend,
+        recurringRegions,
+        recentSorenessRegions: Object.keys(regionCounts),
+        alerts,
+        topTags
+      };
+    }
+
+    function parseCheckInClient(rawText) {
+      let sanitized = String(rawText || "").trim();
+      let redacted = 0;
+      const patterns = [
+        [/\b-?\d{1,2}\.\d{3,8}\s*,\s*-?\d{1,3}\.\d{3,8}\b/g, "[GPS_REDACTED]"],
+        [/\b\d{1,2}[C-HJ-NP-X]\s*[A-HJ-NP-Z]{2}\s*\d{4,10}(?:\s*\d{2,5})?\b/gi, "[GRID_REDACTED]"],
+        [/\b(?:uic|dodid)\s*[:#-]?\s*[a-z0-9]{5,10}\b/gi, "[UNIT_ID_REDACTED]"]
+      ];
+      patterns.forEach(([rx, rep]) => {
+        sanitized = sanitized.replace(rx, () => { redacted++; return rep; });
+      });
+
+      const lower = sanitized.toLowerCase();
+      const tags = new Set();
+      const intents = [];
+
+      // Sleep
+      let sleepHours = null;
+      const sm = lower.match(/\bslept\s+(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)?\b/) || lower.match(/\b(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)\s+(?:of\s+)?sleep\b/);
+      if (sm && Number(sm[1]) >= 1 && Number(sm[1]) <= 15) {
+        sleepHours = Number(Number(sm[1]).toFixed(1));
+        intents.push("sleep");
+        tags.add("sleep");
+        if (sleepHours < 6.5) tags.add("sleep-debt");
+      }
+
+      // Hydration
+      let hydrationOz = null;
+      const ozm = lower.match(/\b(\d{1,3})\s*(?:oz|ounces?)\b/);
+      const lm = lower.match(/\b(\d+(?:\.\d+)?)\s*(?:l|liter|liters)\b/);
+      if (ozm && /\b(water|drank|drink|hydrat|electrolyte|bottle|canteen)\b/.test(lower)) {
+        hydrationOz = clamp(Math.round(Number(ozm[1])), 4, 200);
+        intents.push("hydration");
+        tags.add("hydration");
+      } else if (lm && /\b(water|drank|drink|hydrat|electrolyte)\b/.test(lower)) {
+        hydrationOz = clamp(Math.round(Number(lm[1]) * 33.814), 8, 200);
+        intents.push("hydration");
+        tags.add("hydration");
+      }
+
+      // RPE
+      let rpe = null;
+      const rpeM = lower.match(/\brpe\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)\b/) || lower.match(/\b(\d{1,2})\s*\/\s*10\b/);
+      if (rpeM && Number(rpeM[1]) >= 1 && Number(rpeM[1]) <= 10) rpe = Math.round(Number(rpeM[1]));
+      else if (/\b(all out|max effort|brutal|smoked)\b/.test(lower)) rpe = 9;
+      else if (/\b(hard|tough|threshold|heavy)\b/.test(lower)) rpe = 8;
+      else if (/\b(moderate|steady|tempo|solid)\b/.test(lower)) rpe = 6;
+      else if (/\b(easy|light|flush|recovery|zone\s*2)\b/.test(lower)) rpe = 4;
+
+      // Soreness
+      const regionDefs = [
+        ["shins", /\b(shin|shins|shin\s*splint)\b/],
+        ["knees", /\b(knee|knees|patella)\b/],
+        ["achilles/calves", /\b(achilles|calf|calves|ankle|ankles)\b/],
+        ["hamstrings/hips", /\b(hamstring|hamstrings|hip|hips|groin|glute|quad)\b/],
+        ["shoulders", /\b(shoulder|shoulders|rotator)\b/],
+        ["lower back", /\b(lower\s*back|lumbar|back\s*(?:tight|sore|pain))\b/],
+        ["legs (general)", /\b(heavy\s*legs|sore\s*legs|dead\s*legs|legs\s*(?:felt|are|feel)\s*(?:heavy|sore|cooked|tight))\b/]
+      ];
+      const sorenessRegions = regionDefs.filter(([, rx]) => rx.test(lower)).map(([lbl]) => lbl);
+      if (sorenessRegions.length > 0) {
+        intents.push("soreness");
+        tags.add("soreness");
+        if (sorenessRegions.some(r => ["shins", "knees", "achilles/calves", "hamstrings/hips"].includes(r))) tags.add("lower-limb");
+        if (sorenessRegions.includes("shoulders")) tags.add("shoulder");
+      }
+
+      // Workout
+      let modality = null;
+      if (/\b(ruck|rucked|rucking|pack hike|hump)\b/.test(lower)) modality = "rucking";
+      else if (/\b(run|ran|running|jog|tempo|intervals|track|mile run|5k|10k)\b/.test(lower)) modality = "running";
+      else if (/\b(lift|lifted|lifting|deadlift|squat|bench|pull-?ups?|strength|gym|weights)\b/.test(lower)) modality = "weightlifting";
+      else if (/\b(swim|swam|swimming|pool|laps)\b/.test(lower)) modality = "swimming";
+      else if (/\b(row|rowed|rowing|erg|concept2)\b/.test(lower)) modality = "rowing";
+      else if (/\b(bike|biked|cycling|ride|rode|zwift|spin)\b/.test(lower)) modality = "cycling";
+      else if (/\b(yoga|mobility|stretch|foam roll)\b/.test(lower)) modality = "yoga";
+      else if (/\b(hiit|cft|crossfit|circuit|wod|metcon)\b/.test(lower)) modality = "hiit";
+
+      let workout = null;
+      if (modality) {
+        let mins = modality === "rucking" ? 60 : modality === "yoga" ? 30 : 45;
+        const hm = lower.match(/\b(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\s*(\d+)\s*(?:m|min|mins|minutes)\b/);
+        const mm = lower.match(/\b(\d{1,3})\s*(?:min|mins|minutes|m)\b/);
+        const imp = lower.match(/\b(?:easy|hard|tempo|zone\s*2|steady|recovery|did)\s+(\d{2,3})\b/);
+        if (hm) mins = Math.round(Number(hm[1]) * 60 + Number(hm[2]));
+        else if (mm && Number(mm[1]) >= 5 && Number(mm[1]) <= 420) mins = Number(mm[1]);
+        else if (imp && Number(imp[1]) >= 10 && Number(imp[1]) <= 240) mins = Number(imp[1]);
+
+        let dist = 0;
+        const mi = lower.match(/\b(\d+(?:\.\d+)?)\s*(?:mi|mile|miles)\b/);
+        const km = lower.match(/\b(\d+(?:\.\d+)?)\s*(?:k|km)\b/);
+        if (mi) dist = Number(Number(mi[1]).toFixed(2));
+        else if (km) dist = Number((Number(km[1]) * 0.621371).toFixed(2));
+
+        const packM = lower.match(/\b(\d{2,3})\s*(?:lb|lbs|#)\s*(?:pack|ruck|vest)?\b/);
+        const packLbs = modality === "rucking" && packM ? Number(packM[1]) : null;
+        const rate = { running: 12, rucking: 10.5, weightlifting: 7.5, swimming: 10.5, rowing: 11, cycling: 10, yoga: 4, hiit: 11.5 }[modality];
+        const kcal = Math.round(mins * rate * (packLbs ? 1 + Math.min(0.35, packLbs / 200) : 1));
+        const modNames = { running: "Run", rucking: "Pack Ruck", weightlifting: "Strength Session", swimming: "Swim", rowing: "Erg Row", cycling: "Bike / Ride", yoga: "Mobility Flow", hiit: "Tactical HIIT" };
+        const title = [rpe && rpe <= 4 ? "Easy" : rpe && rpe >= 8 ? "Hard" : "", dist > 0 ? `${dist} mi` : "", modNames[modality], packLbs ? `(${packLbs} lb)` : ""].filter(Boolean).join(" ");
+        workout = { title, modality, mins, dist, packLbs, rpe, kcal };
+        intents.push("workout");
+        tags.add(modality);
+      }
+
+      // Meal
+      let meal = null;
+      const hasMealCue = /\b(ate|eat|had|breakfast|lunch|dinner|chow|dfac|mre|meal|shake|bar|protein|cal|kcal)\b/.test(lower);
+      const ek = lower.match(/\b(\d{2,4})\s*(?:cal|cals|kcal|calories)\b/);
+      const ep = lower.match(/\b(\d{1,3})\s*g?\s*(?:protein|pro)\b/);
+      const ec = lower.match(/\b(\d{1,3})\s*g?\s*(?:carbs?|cho)\b/);
+      const ef = lower.match(/\b(\d{1,3})\s*g?\s*(?:fat|fats)\b/);
+      if (hasMealCue || ek || ep) {
+        const mealPresets = [
+          { kw: ["chicken", "rice"], m: { name: "Chicken & Rice Bowl", cat: "Lunch / Chow", kcal: 640, p: 52, c: 70, f: 14 } },
+          { kw: ["mre", "ration"], m: { name: "Field MRE Ration", cat: "Field Ration", kcal: 1250, p: 44, c: 165, f: 45 } },
+          { kw: ["protein shake", "whey", "fairlife"], m: { name: "Protein Recovery Shake", cat: "Post-Workout", kcal: 240, p: 42, c: 10, f: 4 } },
+          { kw: ["omelet", "eggs", "oatmeal"], m: { name: "Eggs & Oatmeal Breakfast", cat: "Breakfast", kcal: 620, p: 38, c: 58, f: 24 } },
+          { kw: ["salmon", "sweet potato"], m: { name: "Salmon & Sweet Potato Plate", cat: "Dinner", kcal: 610, p: 46, c: 48, f: 24 } },
+          { kw: ["steak", "beef"], m: { name: "Steak / Beef Recovery Plate", cat: "Dinner", kcal: 720, p: 56, c: 45, f: 32 } }
+        ];
+        const hit = mealPresets.find(x => x.kw.some(k => lower.includes(k)));
+        if (hit || ek || ep) {
+          const base = hit ? hit.m : { name: "Voice-Logged Meal", cat: lower.includes("breakfast") ? "Breakfast" : lower.includes("dinner") ? "Dinner" : "Lunch / Chow", kcal: 500, p: 35, c: 50, f: 16 };
+          const p = ep ? Number(ep[1]) : base.p;
+          const c = ec ? Number(ec[1]) : base.c;
+          const f = ef ? Number(ef[1]) : base.f;
+          const kcal = ek ? Number(ek[1]) : (hit ? base.kcal : p * 4 + c * 4 + f * 9);
+          meal = { name: base.name, cat: base.cat, kcal, p, c, f };
+          intents.push("meal");
+          tags.add("nutrition");
+        }
+      }
+      if (intents.length === 0) { intents.push("note"); tags.add("journal"); }
+
+      const brain = computeBrainMemorySynthesis();
+      const r = computeReadiness();
+      const currentLower = sorenessRegions.some(x => ["shins", "knees", "achilles/calves", "hamstrings/hips"].includes(x));
+      const priorLower = brain.recentSorenessRegions.some(x => /(shin|knee|achilles|calf|ankle|hip|hamstring)/.test(x));
+      let recommendedGuardrail = "none";
+      if (currentLower) recommendedGuardrail = "lowerLimbProtect";
+      else if (sorenessRegions.includes("shoulders")) recommendedGuardrail = "shoulderFriendly";
+
+      const loggedBits = [];
+      if (workout) loggedBits.push(`${workout.title} (${workout.mins}m, ~${workout.kcal} kcal${workout.rpe ? `, RPE ${workout.rpe}` : ""})`);
+      if (meal) loggedBits.push(`${meal.name} (${meal.kcal} kcal, ${meal.p}g P)`);
+      if (hydrationOz) loggedBits.push(`+${hydrationOz} oz hydration`);
+      if (sleepHours !== null) loggedBits.push(`sleep ${sleepHours.toFixed(1)}h`);
+
+      const reply = [];
+      reply.push(loggedBits.length ? `Logged: ${loggedBits.join(" • ")}.` : "Saved to your local SENTINEL Brain memory.");
+      if (currentLower && priorLower) {
+        reply.push(`Brain Pattern Alert: recurring lower-limb soreness (${sorenessRegions.join(", ")}) matches prior 21-day logs. Recommend activating Lower-Limb Guardrail and swapping tomorrow's impact run for row/swim/bike.`);
+      } else if (sorenessRegions.length > 0) {
+        reply.push(`Noted ${sorenessRegions.join(", ")} in Brain memory. Extend warm-up and add 15m mobility/tissue care.`);
+      } else if ((sleepHours !== null && sleepHours < 6.5) || r.score < 55) {
+        reply.push(`Recovery advisory: Readiness ${r.score} / short sleep detected. Auto-deload scaling active; prioritize carbs, sodium, and sleep.`);
+      } else if (workout && workout.rpe && workout.rpe >= 8) {
+        reply.push("High-strain output (RPE 8+). Hit 40g protein within 60m and keep tomorrow Zone 2 or recovery.");
+      } else {
+        reply.push("Readiness & trailing load look sharp — tomorrow stays as planned.");
+      }
+      if (redacted > 0) reply.push(`OPSEC: auto-redacted ${redacted} GPS/grid token${redacted === 1 ? "" : "s"}.`);
+
+      return {
+        sanitizedText: sanitized,
+        redacted,
+        intents,
+        workout,
+        meal,
+        hydrationOz,
+        sleepHours,
+        rpe,
+        sorenessRegions,
+        tags: Array.from(tags),
+        recommendedGuardrail,
+        coachReply: reply.join(" ")
+      };
+    }
+
     function buildIndividualizedWeek(deload) {
       const c = state.constraints;
       const goal = GOALS[state.selectedGoal] || GOALS.pftPeak;
@@ -648,12 +1040,24 @@
       const restDays = clamp(Number(c.restDaysPerWeek) || 0, 0, 3);
       const branch = state.profile.serviceBranch || "usmc";
       const bMeta = getBranchMeta();
+      const block = buildPeriodizedBlockClient();
+      const wk = block.activeWeekObj;
+      const effectiveDeload = deload || Boolean(wk && wk.isDeloadWeek) || (wk && wk.phase === "TAPER");
+      const volMult = wk ? wk.volumeMultiplier : 1.0;
 
-      const raw = goal.sessions(deload).map(s => {
+      const raw = goal.sessions(effectiveDeload).map(s => {
         const allowLong = Boolean(s.weekendLong && c.allowWeekendLongSession);
-        const mins = allowLong ? s.mins : Math.min(s.mins, cap);
+        const phaseScaled = Math.max(20, Math.round(s.mins * (allowLong ? Math.max(0.65, volMult) : Math.min(1.05, volMult))));
+        const mins = allowLong ? phaseScaled : Math.min(phaseScaled, cap);
         let rx = s.rx;
-        if (mins < s.mins) {
+        if (wk && wk.phase === "TAPER") {
+          rx = `[${wk.phase} W${wk.weekNumber}] ${rx} — reduced volume (${Math.round(volMult * 100)}%) for race/test-day freshness.`;
+        } else if (wk && wk.isDeloadWeek) {
+          rx = `[W${wk.weekNumber} Deload] ${rx} — scheduled 4th-week absorption microcycle.`;
+        } else if (wk && wk.phase === "PEAK") {
+          rx = `[PEAK W${wk.weekNumber}] ${rx} — target event-pace specificity.`;
+        }
+        if (mins < s.mins && !effectiveDeload) {
           rx = `[Time-Capped ${mins}m] ${rx} — compressed with supersets & tighter rest to fit your ${cap}m window.`;
         }
         if (c.equipmentAccess === "barracksMinimal") {
@@ -1372,6 +1776,56 @@
             </div>
           </div>
 
+          <!-- Option 1: Voice & Text Quick Check-In (100% On-Device / OPSEC-Safe) -->
+          ${(() => {
+            const ci = state.checkIn || { input: "", listening: false, lastResult: null, statusMsg: "" };
+            const lr = ci.lastResult;
+            return `
+              <div class="tac-surface rounded-2xl p-3.5 space-y-2.5 border-[#3b4b38]">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">Voice &amp; Text Quick Check-In</div>
+                    <div class="text-[11px] text-[#8e9992]">Talk or type workouts, RPE, soreness, meals &amp; hydration • Local OPSEC parser</div>
+                  </div>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1b2419] text-[#9ec16a] border border-[#32452f]">ON-DEVICE</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button id="voiceMicBtn" onclick="toggleVoiceCheckIn()" title="Tap to speak (Web Speech API)" class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center border transition ${ci.listening ? 'bg-tac-scarlet text-white border-[#f07683] animate-pulse' : 'bg-[#1a221d] hover:bg-[#232f27] text-[#d6b244] border-[#344038]'}">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/></svg>
+                  </button>
+                  <input id="quickCheckInInput" type="text" value="${(ci.input || '').replace(/"/g, '&quot;')}" oninput="updateCheckInInput(this.value)" onkeydown="if(event.key==='Enter')submitQuickCheckIn()" placeholder="e.g. Easy 45m run 5 mi, heavy legs, RPE 5..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2] placeholder-[#6c7670]"/>
+                  <button onclick="submitQuickCheckIn()" class="shrink-0 px-3 py-2 rounded-xl bg-tac-olive hover:bg-[#668039] text-white text-xs font-bold">Log</button>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="runSampleCheckIn('Easy 45 min run 5 miles, legs felt heavy, RPE 5')" class="px-2 py-1 rounded-lg bg-[#181f1b] hover:bg-[#222c26] border border-[#2b362f] text-[10px] text-[#aeb8b1]">“Easy 45m run, RPE 5”</button>
+                  <button onclick="runSampleCheckIn('6 mile ruck 55lb pack 85 min, slight calf soreness, RPE 7')" class="px-2 py-1 rounded-lg bg-[#181f1b] hover:bg-[#222c26] border border-[#2b362f] text-[10px] text-[#aeb8b1]">“6mi 55lb ruck + soreness”</button>
+                  <button onclick="runSampleCheckIn('Ate chicken and rice bowl 650 cal 48g protein and drank 24 oz water')" class="px-2 py-1 rounded-lg bg-[#181f1b] hover:bg-[#222c26] border border-[#2b362f] text-[10px] text-[#aeb8b1]">“Chicken rice + 24oz H2O”</button>
+                </div>
+
+                ${ci.statusMsg ? `<div class="text-[11px] font-mono text-[#d6b244]">${ci.statusMsg}</div>` : ''}
+
+                ${lr ? `
+                  <div class="p-3 rounded-xl bg-[#111613] border border-[#324634] space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-[10px] uppercase tracking-wider text-[#9ec16a] font-bold">SENTINEL Coach Read</span>
+                      <div class="flex flex-wrap gap-1">
+                        ${(lr.intents || []).map(i => `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1d2720] text-[#d6b244]">${i}</span>`).join("")}
+                      </div>
+                    </div>
+                    <p class="text-[#dfe6e1] leading-relaxed">${lr.coachReply}</p>
+                    ${lr.recommendedGuardrail && lr.recommendedGuardrail !== "none" && state.constraints.jointGuardrail !== lr.recommendedGuardrail ? `
+                      <button onclick="applyRecommendedGuardrail('${lr.recommendedGuardrail}')" class="px-2.5 py-1 rounded-lg bg-tac-scarlet text-white text-[11px] font-bold">
+                        Activate ${lr.recommendedGuardrail === 'lowerLimbProtect' ? 'Lower-Limb Guardrail' : 'Shoulder-Friendly Guardrail'} →
+                      </button>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })()}
+
           <!-- Real-Time Biometric Grid -->
           <div class="grid grid-cols-2 gap-3">
             <div class="tac-surface rounded-xl p-3">
@@ -1571,6 +2025,166 @@
                       </div>
                     `;
                   }).join("")}
+                </div>
+              </div>
+            `;
+          })()}
+
+          <!-- Option 4: Strength & Smart Scale Progression Strip -->
+          ${(() => {
+            const st = state.strengthStats || { topLifts: [], totalVolumeLbs: 0, totalSets: 0 };
+            const bc = state.bodyCompHistory || [];
+            const latestBc = bc[bc.length - 1];
+            const firstBc = bc[0];
+            const deltaWt = latestBc && firstBc ? Number((latestBc.weightLbs - firstBc.weightLbs).toFixed(1)) : 0;
+            return `
+              <div class="tac-surface rounded-2xl p-4 space-y-3 border-[#2f3b34]">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Strength &amp; Smart-Scale Telemetry</div>
+                    <div class="text-[11px] text-[#8e9992]">Strength lifting progression • Withings / HealthKit BCP body-comp trend</div>
+                  </div>
+                  <button onclick="switchTab('wearables')" class="px-2.5 py-1 rounded-lg bg-[#1d2520] hover:bg-[#27322b] border border-[#36443a] text-[11px] font-bold text-[#9ec16a]">Import CSV</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div class="p-3 rounded-xl bg-[#1a201d] border border-[#29332d] space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[10px] text-[#9ec16a]">STRENGTH</span>
+                      <span class="font-mono text-[11px] text-[#d6b244]">${(st.totalVolumeLbs || 0).toLocaleString()} lb vol</span>
+                    </div>
+                    <div class="font-semibold text-[#f2f4f2] truncate">${st.lastSessionTitle || 'Strength Log'} (${st.totalSets || 0} sets)</div>
+                    <div class="space-y-1 pt-1">
+                      ${(st.topLifts || []).slice(0, 3).map(l => `
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="text-[#c5cfc9] truncate">${l.exercise}</span>
+                          <span class="font-mono text-[#e7ede9] shrink-0">${l.bestWeightLbs > 0 ? `${l.bestWeightLbs}×${l.bestReps} (e1RM ${l.estimated1RM})` : `${l.bestReps} reps`}</span>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#1a201d] border border-[#29332d] space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[10px] text-[#9ec16a]">SMART SCALE / BCP</span>
+                      <span class="font-mono text-[11px] ${deltaWt <= 0 ? 'text-[#4caf7d]' : 'text-[#d6b244]'}">${deltaWt > 0 ? '+' : ''}${deltaWt} lb (${bc.length} logs)</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                      <span class="text-lg font-bold tabular text-[#f2f4f2]">${state.profile.weightLbs.toFixed(1)} lb</span>
+                      <span class="font-mono text-xs text-[#d6b244]">${state.profile.bodyFatPercent.toFixed(1)}% BF</span>
+                      <span class="font-mono text-[11px] text-[#9ec16a]">WHtR ${bcp.whtr.toFixed(2)}</span>
+                    </div>
+                    <div class="text-[11px] text-[#9ca69f]">
+                      ${latestBc && latestBc.muscleMassLbs ? `Lean/Muscle: <strong class="text-[#e7ede9]">${latestBc.muscleMassLbs} lb</strong> • ` : ''}Status: <strong class="text-[#e7ede9]">${bcp.status}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })()}
+
+          <!-- Option 2: SENTINEL Brain — Longitudinal Memory & Pattern Recall -->
+          ${(() => {
+            const brain = computeBrainMemorySynthesis();
+            const f = state.memoryFilter || "all";
+            const filteredMem = brain.entries.filter(e => {
+              if (f === "all") return true;
+              if (f === "injury") return e.type === "injury" || Boolean(e.bodyRegion) || (e.tags || []).includes("soreness");
+              if (f === "milestone") return e.type === "milestone";
+              if (f === "checkin") return e.type === "checkin";
+              if (f === "strength") return e.type === "strength" || e.type === "weighin";
+              return true;
+            }).slice(0, 8);
+            const trendColor = brain.trend === "IMPROVING" ? "#4caf7d" : brain.trend === "DECLINING" ? "#e05260" : "#d6b244";
+            return `
+              <div class="tac-surface rounded-2xl p-4 space-y-3 border-[#334438]">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">SENTINEL Brain — Longitudinal Memory</div>
+                    <div class="text-[11px] text-[#8e9992]">Local 30d/90d context graph • Zero cloud tracking</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="toggleNewMemoryForm()" class="px-2 py-1 rounded-lg bg-tac-olive text-white text-[11px] font-bold">${state.newMemoryOpen ? 'Close' : '+ Note'}</button>
+                    <button onclick="exportBrainMemoryJson()" class="px-2 py-1 rounded-lg bg-[#1d2420] border border-[#323e37] text-[11px] font-mono text-[#aeb8b1] hover:text-white">JSON</button>
+                  </div>
+                </div>
+
+                <!-- Connected Graph Stats -->
+                <div class="grid grid-cols-4 gap-1.5 text-center">
+                  <div class="p-2 rounded-xl bg-[#181e1b] border border-[#26302a]">
+                    <div class="text-[10px] font-mono text-[#87928b]">MEMORIES</div>
+                    <div class="text-sm font-bold tabular text-[#f2f4f2]">${brain.totalMemories}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[#181e1b] border border-[#26302a]">
+                    <div class="text-[10px] font-mono text-[#87928b]">LINKS</div>
+                    <div class="text-sm font-bold tabular text-[#9ec16a]">${brain.totalConnections}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[#181e1b] border border-[#26302a]">
+                    <div class="text-[10px] font-mono text-[#87928b]">30D AVG</div>
+                    <div class="text-sm font-bold tabular text-[#d6b244]">${brain.avgReadiness30 !== null ? brain.avgReadiness30 : '—'}</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-[#181e1b] border border-[#26302a]">
+                    <div class="text-[10px] font-mono text-[#87928b]">TREND</div>
+                    <div class="text-[11px] font-bold font-mono mt-0.5" style="color:${trendColor}">${brain.trend}</div>
+                  </div>
+                </div>
+
+                <!-- Pattern Alerts -->
+                <div class="space-y-1.5">
+                  ${brain.alerts.map(a => {
+                    const col = a.severity === "action" ? "#e05260" : a.severity === "caution" ? "#e09f3e" : "#4caf7d";
+                    return `
+                      <div class="p-2.5 rounded-xl text-xs space-y-1" style="background:${col}16;border:1px solid ${col}44">
+                        <div class="font-bold" style="color:${col}">${a.title}</div>
+                        <div class="text-[#d6ded9]">${a.detail}</div>
+                        ${a.guardrail && state.constraints.jointGuardrail !== a.guardrail ? `
+                          <button onclick="applyRecommendedGuardrail('${a.guardrail}')" class="mt-1 px-2.5 py-1 rounded-lg bg-tac-scarlet text-white text-[11px] font-bold">${a.actionLabel}</button>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+
+                <!-- Optional Add Manual Memory / Milestone Form -->
+                ${state.newMemoryOpen ? `
+                  <div class="p-3 rounded-xl bg-[#121614] border border-[#324334] space-y-2 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                      <select id="newMemType" class="px-2 py-1.5 rounded-lg bg-[#191f1c] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                        <option value="milestone">Milestone / PR</option>
+                        <option value="injury">Soreness / Injury Note</option>
+                        <option value="checkin">Training Reflection</option>
+                        <option value="deload">Recovery / Deload Note</option>
+                      </select>
+                      <input id="newMemTags" type="text" placeholder="Tags (e.g. pft, knees, pr)" class="px-2 py-1.5 rounded-lg bg-[#191f1c] border border-[#2d3631] text-xs text-[#f2f4f2]"/>
+                    </div>
+                    <input id="newMemSummary" type="text" placeholder="e.g. Ran 19:15 3-mile PR or mild right knee soreness after hills" class="w-full px-2.5 py-1.5 rounded-lg bg-[#191f1c] border border-[#2d3631] text-xs text-[#f2f4f2]"/>
+                    <button onclick="addManualMemoryNote()" class="w-full py-1.5 rounded-lg bg-tac-olive text-white text-xs font-bold">Save to Local Brain</button>
+                  </div>
+                ` : ''}
+
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap gap-1">
+                  ${[
+                    ["all", "All"],
+                    ["injury", "Soreness / Guard"],
+                    ["milestone", "Milestones"],
+                    ["checkin", "Check-Ins"],
+                    ["strength", "Strength / Scale"]
+                  ].map(([k, lbl]) => `
+                    <button onclick="setMemoryFilter('${k}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition ${f === k ? 'bg-[#c9a227] text-[#0e100f]' : 'bg-[#181e1b] text-[#9ca69f] border border-[#28312c]'}">${lbl}</button>
+                  `).join("")}
+                </div>
+
+                <!-- Memory Feed -->
+                <div class="space-y-1.5">
+                  ${filteredMem.length === 0 ? `<div class="text-xs text-[#87928b] py-2">No memory entries in this filter yet.</div>` : filteredMem.map(m => `
+                    <div class="p-2.5 rounded-xl bg-[#181e1b] border border-[#26302a] space-y-1 text-xs">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#232c26] text-[#d6b244]">${m.type}</span>
+                        <span class="font-mono text-[10px] text-[#87928b]">${String(m.dateISO || '').slice(0, 10)}${m.rpe ? ` • RPE ${m.rpe}` : ''}${m.readinessScore ? ` • R${m.readinessScore}` : ''}</span>
+                      </div>
+                      <div class="text-[#e5ebe7]">${m.summary}</div>
+                      ${(m.tags || []).length ? `<div class="flex flex-wrap gap-1">${m.tags.slice(0, 4).map(t => `<span class="text-[10px] font-mono text-[#87a35a]">#${t}</span>`).join("")}</div>` : ''}
+                    </div>
+                  `).join("")}
                 </div>
               </div>
             `;
@@ -2163,12 +2777,82 @@
             `;
           })()}
 
+          <!-- Option 3: Multi-Week Periodized Block (Base -> Build -> Peak -> Taper) -->
+          ${(() => {
+            const blk = buildPeriodizedBlockClient();
+            const wk = blk.activeWeekObj;
+            const phases = [
+              { id: "BASE", count: blk.phaseBreakdown.BASE, color: "#4a90d9" },
+              { id: "BUILD", count: blk.phaseBreakdown.BUILD, color: "#d6b244" },
+              { id: "PEAK", count: blk.phaseBreakdown.PEAK, color: "#e0485a" },
+              { id: "TAPER", count: blk.phaseBreakdown.TAPER, color: "#4caf7d" }
+            ];
+            return `
+              <div class="tac-surface rounded-2xl p-4 space-y-3 border-[#394b3b]">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Periodized Countdown Block</div>
+                    <div class="text-[11px] text-[#9ca69f]">Base → Build → Peak → Taper • Auto 4th-Week Deloads</div>
+                  </div>
+                  <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#241c1a] text-[#f0be67] border border-[#564428]">T-${blk.daysUntilEvent} DAYS</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <label class="block text-[10px] font-mono text-[#8e9992] mb-1">TARGET TEST / RACE DATE</label>
+                    <input type="date" value="${blk.targetDateISO}" onchange="setPlanTargetDate(this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/>
+                  </div>
+                  <div class="p-2 rounded-lg bg-[#181e1b] border border-[#26302a] flex flex-col justify-center">
+                    <div class="text-[10px] font-mono text-[#8e9992]">ACTIVE PHASE</div>
+                    <div class="text-xs font-bold font-mono" style="color:${wk.color}">W${wk.weekNumber}/${blk.totalWeeks} • ${wk.phase}${wk.isDeloadWeek ? ' (DELOAD)' : ''}</div>
+                  </div>
+                </div>
+
+                <!-- 4-Phase Visual Bar -->
+                <div class="space-y-1.5">
+                  <div class="flex h-2.5 rounded-full overflow-hidden bg-[#1a201d] gap-0.5">
+                    ${phases.map(p => `<div style="width:${(p.count / Math.max(1, blk.totalWeeks)) * 100}%;background:${p.color}" title="${p.id}: ${p.count} wks"></div>`).join("")}
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] font-mono text-[#9ca69f]">
+                    ${phases.map(p => `<span style="color:${p.color}">${p.id} ${p.count}w</span>`).join("")}
+                  </div>
+                </div>
+
+                <!-- Clickable Week Strip -->
+                <div class="flex flex-wrap gap-1">
+                  ${blk.weeks.map(w => {
+                    const active = w.weekNumber === blk.activeWeek;
+                    return `
+                      <button onclick="selectPlanWeek(${w.weekNumber})" class="px-2 py-1 rounded-lg font-mono text-[10px] font-bold transition border" style="background:${active ? w.color : '#161b18'};color:${active ? '#0b0d0c' : w.color};border-color:${active ? w.color : w.color + '44'}">
+                        W${w.weekNumber}${w.isDeloadWeek ? '·DL' : ''}
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                <!-- Selected Week Detail Readout -->
+                <div class="p-2.5 rounded-xl bg-[#151a17] border border-[#2b352f] space-y-1 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-[#f2f4f2]">Week ${wk.weekNumber} (${wk.startDateISO}): ${wk.focusTitle}</span>
+                    <span class="font-mono text-[11px] text-[#9ec16a] shrink-0">${Math.round(wk.volumeMultiplier * 100)}% vol</span>
+                  </div>
+                  <div class="text-[11px] text-[#aeb8b1]">Key Focus: <strong class="text-[#d6b244]">${wk.keyWorkout}</strong></div>
+                </div>
+              </div>
+            `;
+          })()}
+
           <!-- Full 7-Day Individualized Schedule (MON - SUN) -->
+          ${(() => {
+            const blk = buildPeriodizedBlockClient();
+            const wk = blk.activeWeekObj;
+            return `
           <div class="tac-surface rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Week ${Math.min(4, totalWeeks)}/${totalWeeks} ${bMeta.short} 7-Day Split</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Week ${wk.weekNumber}/${blk.totalWeeks} • ${wk.phase} ${bMeta.short} 7-Day Split</span>
               <span class="text-xs font-mono text-[#9ca69f]">${sessions.reduce((a, s) => a + s.mins, 0)}m total</span>
-            </div>
+            </div>`;
+          })()}
             <div class="space-y-2.5">
               ${sessions.map(s => {
                 const badgeStyle = s.kind === "rest"
@@ -2225,16 +2909,17 @@
 
           ${(() => {
             const attr = resolveTelemetryAttribution();
-            if (attr.linked.length < 1) return '';
+            const sleepCapable = attr.linked.filter(lw => lw.id !== "strength" && lw.id !== "withings");
+            if (sleepCapable.length < 1) return '';
             return `
               <div class="tac-surface rounded-2xl p-3.5 space-y-2 border-[#384a36]">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-[#9ec16a]">Active Sleep Source (Operational Overview)</span>
                   <span class="text-[11px] font-mono text-[#d6b244]">${attr.sleepSourceName}</span>
                 </div>
-                ${attr.linked.length > 1 ? `
+                ${sleepCapable.length > 1 ? `
                   <div class="flex flex-wrap gap-1.5">
-                    ${attr.linked.map(lw => `
+                    ${sleepCapable.map(lw => `
                       <button onclick="setPreferredSleepSource('${lw.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${attr.sleepWearable && attr.sleepWearable.id === lw.id ? 'bg-tac-olive text-white border-[#7c9c4a]' : 'bg-[#171c19] text-[#aeb8b1] border-[#2c3630] hover:text-white'}">
                         Use ${lw.name} for Sleep
                       </button>
@@ -2258,7 +2943,7 @@
           <div class="space-y-2.5">
             ${state.wearables.map(w => {
               const isOpen = hub.activeId === w.id;
-              const isPartnerOnly = w.id === "garmin" || w.id === "coros";
+              const isPartnerOnly = w.id === "garmin" || w.id === "coros" || w.id === "strength" || w.id === "withings";
               return `
                 <div class="tac-surface rounded-xl p-3.5 space-y-3 ${isOpen ? 'border-[#c9a227]/70' : ''}">
                   <div class="flex items-center justify-between gap-3">
@@ -2292,10 +2977,10 @@
                       ${hub.setupMode === 'api' ? `
                         <div class="space-y-2.5 text-xs">
                           ${w.id === 'apple' ? `
-                            <p class="text-[#aeb8b1]">In the native iOS app, Apple HealthKit connects natively on-device. On iPhone Safari / PWA, use the <strong>Apple Shortcuts Bridge</strong> below to push HealthKit HRV, RHR, Sleep, and Active Calories automatically every morning.</p>
+                            <p class="text-[#aeb8b1]">In the native iOS app, Apple HealthKit connects natively on-device (HRV, Sleep, Body Mass, BF%). On iPhone Safari / PWA, use the <strong>Apple Shortcuts Bridge</strong> below to push HealthKit telemetry automatically every morning.</p>
                             <button onclick="toggleShortcutsBridge()" class="w-full py-2 rounded-xl bg-tac-olive text-white text-xs font-bold">Open Apple Health / Shortcuts Bridge</button>
                           ` : isPartnerOnly ? `
-                            <p class="text-[#f0be67]">${w.name} requires formal enterprise partner approval for direct OAuth API keys. For instant OPSEC-safe syncing today, import your ${w.name} CSV / TCX / GPX export or use Guided Input.</p>
+                            <p class="text-[#f0be67]">${w.id === 'strength' ? 'Export your lifting history CSV from your strength tracker and drop it in Import File to compute total volume, sets, and estimated 1RMs offline.' : w.id === 'withings' ? 'Export your Withings / Smart Scale weight & body-fat CSV (or sync via Apple HealthKit) to auto-update BCP / WHtR compliance and trend charts.' : `${w.name} requires formal enterprise partner approval for direct OAuth API keys. For instant OPSEC-safe syncing today, import your ${w.name} CSV / TCX / GPX export or use Guided Input.`}</p>
                             <div class="grid grid-cols-2 gap-2">
                               <button onclick="setWearableSetupMode('file')" class="py-2 rounded-xl bg-tac-olive text-white text-xs font-bold">Import ${w.name} File</button>
                               <button onclick="setWearableSetupMode('guided')" class="py-2 rounded-xl bg-[#252d28] text-[#e5ebe7] text-xs font-bold border border-[#344039]">Guided Check-In</button>
@@ -2314,17 +2999,34 @@
                         </div>
                       ` : hub.setupMode === 'file' ? `
                         <div class="space-y-2.5 text-xs">
-                          <p class="text-[#aeb8b1]">Upload an exported <strong>CSV</strong> (Garmin Connect Sleep/Activities, WHOOP Cycles/Sleeps, Oura, Strava), <strong>JSON</strong> (Apple Shortcuts / Oura), or <strong>TCX / GPX</strong> file. Sleep (hrs, mins, HH:MM, Deep/REM) updates the front page immediately; GPS trackpoints are stripped.</p>
+                          <p class="text-[#aeb8b1]">Upload an exported <strong>CSV</strong> (Garmin Sleep/Activities, WHOOP, <strong>Strength</strong>, <strong>Withings Smart Scale</strong>, Oura, Strava), <strong>JSON</strong>, or <strong>TCX / GPX</strong> file. Processed 100% locally with GPS &amp; route metadata stripped.</p>
                           <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#1d2520] hover:bg-[#253029] border border-dashed border-[#6b7f47] text-xs font-bold text-[#e7ede9] cursor-pointer">
                             <span>Choose CSV / JSON / TCX / GPX File</span>
                             <input type="file" accept=".csv,.json,.tcx,.gpx,.xml,.txt" onchange="handleWearableFileImport(event, '${w.id}')" class="hidden"/>
                           </label>
                           <div class="flex flex-wrap gap-1.5">
-                            <button onclick="loadSampleWearableFile('whoop_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test WHOOP Sleep/Cycle CSV</button>
-                            <button onclick="loadSampleWearableFile('garmin_sleep_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Garmin Sleep CSV</button>
-                            <button onclick="loadSampleWearableFile('garmin_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Garmin Ruck CSV</button>
-                            <button onclick="loadSampleWearableFile('tcx_gps', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test TCX (Strips GPS)</button>
+                            ${w.id === 'strength' ? `
+                              <button onclick="loadSampleWearableFile('strength_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Strength CSV</button>
+                            ` : w.id === 'withings' ? `
+                              <button onclick="loadSampleWearableFile('withings_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Withings Smart Scale CSV</button>
+                            ` : `
+                              <button onclick="loadSampleWearableFile('whoop_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test WHOOP Sleep/Cycle CSV</button>
+                              <button onclick="loadSampleWearableFile('garmin_sleep_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Garmin Sleep CSV</button>
+                              <button onclick="loadSampleWearableFile('strength_csv', 'strength')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Strength CSV</button>
+                              <button onclick="loadSampleWearableFile('withings_csv', 'withings')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Withings Scale CSV</button>
+                              <button onclick="loadSampleWearableFile('tcx_gps', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test TCX (Strips GPS)</button>
+                            `}
                           </div>
+                        </div>
+                      ` : w.id === 'withings' ? `
+                        <div class="space-y-2.5 text-xs">
+                          <p class="text-[#aeb8b1]">Log a smart-scale weigh-in directly to update your BCP / WHtR compliance card and longitudinal body-comp sparkline.</p>
+                          <div class="grid grid-cols-3 gap-2">
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">Weight (lb)</label><input id="gScaleWt" type="number" step="0.1" value="${state.profile.weightLbs}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">Body Fat (%)</label><input id="gScaleBf" type="number" step="0.1" value="${state.profile.bodyFatPercent}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">Waist (in)</label><input id="gScaleWaist" type="number" step="0.1" value="${state.profile.waistInches}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                          </div>
+                          <button onclick="saveGuidedScaleWeighIn()" class="w-full py-2 rounded-xl bg-tac-scarlet text-white text-xs font-bold">SAVE WEIGH-IN &amp; UPDATE BCP / WHtR</button>
                         </div>
                       ` : `
                         <div class="space-y-2.5 text-xs">
@@ -2521,6 +3223,35 @@
                 <div class="text-base font-bold font-mono mt-0.5">${bcp.bmr} / ${bcp.baselineTDEE}</div>
               </div>
             </div>
+            ${(() => {
+              const hist = (state.bodyCompHistory || []).slice(-8);
+              if (hist.length < 2) return '';
+              const wts = hist.map(h => h.weightLbs);
+              const minW = Math.min(...wts) - 1;
+              const maxW = Math.max(...wts) + 1;
+              const pts = hist.map((h, i) => {
+                const x = 14 + (i / Math.max(1, hist.length - 1)) * 292;
+                const y = 44 - ((h.weightLbs - minW) / Math.max(0.5, maxW - minW)) * 34;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+              }).join(" ");
+              const delta = Number((wts[wts.length - 1] - wts[0]).toFixed(1));
+              return `
+                <div class="pt-2 border-t border-[#252d28] space-y-1">
+                  <div class="flex items-center justify-between text-[11px] font-mono">
+                    <span class="text-[#9ec16a]">SMART-SCALE WEIGHT TREND (${hist.length} LOGS)</span>
+                    <span class="${delta <= 0 ? 'text-[#4caf7d]' : 'text-[#d6b244]'}">${delta > 0 ? '+' : ''}${delta} lb</span>
+                  </div>
+                  <svg viewBox="0 0 320 56" class="w-full h-14 overflow-visible">
+                    <polyline fill="none" stroke="#d6b244" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
+                    ${hist.map((h, i) => {
+                      const x = 14 + (i / Math.max(1, hist.length - 1)) * 292;
+                      const y = 44 - ((h.weightLbs - minW) / Math.max(0.5, maxW - minW)) * 34;
+                      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#d6b244"/>`;
+                    }).join("")}
+                  </svg>
+                </div>
+              `;
+            })()}
           </div>
 
           <!-- OPSEC Toggles -->
@@ -3422,6 +4153,150 @@
         return -1;
       };
 
+      // 3A. Strength Training CSV
+      const isStrengthCsv =
+        headers.some(h => h.includes("exercise_title") || h.includes("exercise name")) ||
+        ((lower.includes("strength") || lower.includes("lift")) && headers.some(h => h.includes("reps")));
+      if (isStrengthCsv) {
+        const titleCol = findCol(["title", "workout_name", "workout"]);
+        const exCol = findCol(["exercise_title", "exercise name", "exercise"]);
+        const wtCol = findCol(["weight_lbs", "weight (lb)", "weight_kg", "weight (kg)", "weight"]);
+        const repsCol = findCol(["reps"]);
+        const rpeCol = findCol(["rpe"]);
+        const startCol = findCol(["start_time", "date"]);
+        const endCol = findCol(["end_time"]);
+        const isKg = wtCol >= 0 && headers[wtCol].includes("kg");
+
+        const liftMap = {};
+        let totalSets = 0, totalVol = 0, sessionMins = 50, sessionTitle = "Strength Session";
+        const rpes = [];
+        rows.forEach(r => {
+          const ex = (exCol >= 0 ? r[exCol] : "") || "Compound Lift";
+          if (titleCol >= 0 && r[titleCol] && sessionTitle === "Strength Session") sessionTitle = r[titleCol];
+          if (startCol >= 0 && endCol >= 0 && r[startCol] && r[endCol]) {
+            const s = Date.parse(r[startCol]), e = Date.parse(r[endCol]);
+            if (!Number.isNaN(s) && !Number.isNaN(e) && e > s) sessionMins = clamp(Math.round((e - s) / 60000), 15, 180);
+          }
+          const rawWt = wtCol >= 0 ? Number(String(r[wtCol] || "").replace(/[^0-9.\-]/g, "")) : 0;
+          const wtLbs = Number.isFinite(rawWt) && rawWt > 0 ? Number((isKg ? rawWt * 2.20462 : rawWt).toFixed(1)) : 0;
+          const reps = repsCol >= 0 ? Math.max(0, Math.round(Number(String(r[repsCol] || "").replace(/[^0-9.]/g, "")) || 0)) : 0;
+          const rv = rpeCol >= 0 ? Number(String(r[rpeCol] || "").replace(/[^0-9.]/g, "")) : NaN;
+          if (Number.isFinite(rv) && rv >= 1 && rv <= 10) rpes.push(rv);
+          if (reps <= 0 && wtLbs <= 0) return;
+
+          totalSets++;
+          const setVol = Math.round(wtLbs * Math.max(1, reps));
+          totalVol += setVol;
+          const e1rm = wtLbs > 0 ? Math.round(wtLbs * (1 + reps / 30)) : reps;
+          if (!liftMap[ex]) liftMap[ex] = { exercise: ex, bestWeightLbs: 0, bestReps: 0, estimated1RM: 0, sets: 0, volumeLbs: 0 };
+          liftMap[ex].sets++;
+          liftMap[ex].volumeLbs += setVol;
+          if (e1rm > liftMap[ex].estimated1RM || (wtLbs === 0 && reps > liftMap[ex].bestReps)) {
+            liftMap[ex].bestWeightLbs = wtLbs;
+            liftMap[ex].bestReps = reps;
+            liftMap[ex].estimated1RM = e1rm;
+          }
+        });
+        const topLifts = Object.values(liftMap).sort((a, b) => b.estimated1RM - a.estimated1RM).slice(0, 6);
+        const avgRpe = rpes.length ? Number((rpes.reduce((a, b) => a + b, 0) / rpes.length).toFixed(1)) : null;
+        const estKcal = Math.round(sessionMins * 7.5 + totalSets * 4);
+
+        state.strengthStats = {
+          lastSessionTitle: sessionTitle,
+          totalSets,
+          totalVolumeLbs: totalVol,
+          avgRpe,
+          updatedAtISO: new Date().toISOString(),
+          topLifts
+        };
+        state.workouts.push({
+          id: Date.now() + Math.random(),
+          daysAgo: 0,
+          modality: "weightlifting",
+          title: `${sessionTitle} (${totalSets} sets • ${totalVol.toLocaleString()} lb)`,
+          mins: sessionMins,
+          kcal: estKcal,
+          dist: 0,
+          source: "Strength"
+        });
+        state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + estKcal, 250, 3500);
+        const leadLift = topLifts[0] ? `${topLifts[0].exercise} ${topLifts[0].bestWeightLbs}×${topLifts[0].bestReps} (e1RM ${topLifts[0].estimated1RM} lb)` : `${totalSets} sets`;
+        state.memoryLog.unshift({
+          id: "strength-" + Date.now(),
+          dateISO: new Date().toISOString(),
+          type: "strength",
+          summary: `Imported Strength "${sessionTitle}": ${totalSets} sets, ${totalVol.toLocaleString()} lb vol • Top: ${leadLift}.`,
+          tags: ["strength", "weightlifting"],
+          rpe: avgRpe ? Math.round(avgRpe) : null,
+          readinessScore: computeReadiness().score,
+          volumeLbs: totalVol
+        });
+        markWearableLinked("strength", "Strength CSV", `Imported ${filename} — ${totalSets} sets, ${totalVol.toLocaleString()} lb volume, Top: ${leadLift} ✓`, { updatedSleep: false });
+        return;
+      }
+
+      // 3B. Withings / Smart Scale Body Composition CSV
+      const isScaleCsv =
+        headers.some(h => h.includes("weight (lb)") || h.includes("weight (kg)") || h.includes("fat mass") || h.includes("body fat")) ||
+        ((lower.includes("withings") || lower.includes("scale") || lower.includes("weight")) && headers.some(h => h.includes("weight")));
+      if (isScaleCsv) {
+        const sDateIdx = findCol(["date", "day", "timestamp"]);
+        const wtCol = findCol(["weight (lb)", "weight (kg)", "weight"]);
+        const bfPctCol = findCol(["fat ratio", "body fat", "fat %", "bf%"]);
+        const fatMassCol = findCol(["fat mass"]);
+        const musCol = findCol(["muscle mass", "lean mass"]);
+        const waistCol = findCol(["waist"]);
+        const wtKg = wtCol >= 0 && headers[wtCol].includes("kg");
+        const fatKg = fatMassCol >= 0 && headers[fatMassCol].includes("kg");
+        const musKg = musCol >= 0 && headers[musCol].includes("kg");
+
+        const ordered = rows.slice();
+        if (sDateIdx >= 0 && ordered.length > 1) {
+          const t0 = Date.parse(ordered[0][sDateIdx] || ""), tN = Date.parse(ordered[ordered.length - 1][sDateIdx] || "");
+          if (!Number.isNaN(t0) && !Number.isNaN(tN) && tN > t0) ordered.reverse();
+        }
+        const gn = (r, i) => {
+          if (i < 0 || !r[i]) return null;
+          const n = Number(r[i].replace(/[^0-9.\-]/g, ""));
+          return Number.isFinite(n) && n > 0 ? n : null;
+        };
+        const parsedHist = [];
+        ordered.slice(0, 14).forEach(r => {
+          const rawW = gn(r, wtCol);
+          if (rawW === null) return;
+          const weightLbs = Number((wtKg ? rawW * 2.20462 : rawW).toFixed(1));
+          let bodyFatPercent = gn(r, bfPctCol);
+          if (bodyFatPercent === null) {
+            const rf = gn(r, fatMassCol);
+            if (rf !== null) bodyFatPercent = Number((((fatKg ? rf * 2.20462 : rf) / weightLbs) * 100).toFixed(1));
+          } else bodyFatPercent = Number(bodyFatPercent.toFixed(1));
+          const rm = gn(r, musCol);
+          const muscleMassLbs = rm !== null ? Number((musKg ? rm * 2.20462 : rm).toFixed(1)) : null;
+          const waistInches = gn(r, waistCol);
+          const date = (sDateIdx >= 0 && r[sDateIdx]) ? r[sDateIdx].slice(0, 10) : new Date().toISOString().slice(0, 10);
+          parsedHist.push({ date, weightLbs, bodyFatPercent, muscleMassLbs, waistInches: waistInches !== null ? Number(waistInches.toFixed(1)) : null });
+        });
+        if (parsedHist.length > 0) {
+          const newest = parsedHist[0];
+          state.profile.weightLbs = clamp(newest.weightLbs, 100, 275);
+          if (newest.bodyFatPercent !== null) state.profile.bodyFatPercent = clamp(newest.bodyFatPercent, 6, 36);
+          if (newest.waistInches !== null) state.profile.waistInches = clamp(newest.waistInches, 24, 50);
+          state.bodyCompHistory = parsedHist.reverse();
+          const delta = parsedHist.length > 1 ? Number((newest.weightLbs - state.bodyCompHistory[0].weightLbs).toFixed(1)) : 0;
+          state.memoryLog.unshift({
+            id: "scale-" + Date.now(),
+            dateISO: new Date().toISOString(),
+            type: "weighin",
+            summary: `Smart-Scale sync: ${newest.weightLbs} lb (${delta > 0 ? '+' : ''}${delta} lb trend)${newest.bodyFatPercent !== null ? `, ${newest.bodyFatPercent}% BF` : ''}${newest.waistInches !== null ? `, ${newest.waistInches}" waist` : ''}.`,
+            tags: ["weighin", "withings", "bcp"],
+            readinessScore: computeReadiness().score,
+            weightLbs: newest.weightLbs
+          });
+          markWearableLinked("withings", "Scale CSV", `Imported ${filename} — ${newest.weightLbs} lb${newest.bodyFatPercent !== null ? `, ${newest.bodyFatPercent}% BF` : ''} (${delta > 0 ? '+' : ''}${delta} lb). BCP & WHtR updated ✓`, { updatedSleep: false });
+          return;
+        }
+      }
+
       // Order newest-date-first if a date column exists
       const dateIdx = findCol(["cycle start", "sleep onset", "date", "start time", "day"]);
       if (dateIdx >= 0 && rows.length > 1) {
@@ -3529,6 +4404,23 @@
       } else if (sampleKind === "whoop_csv") {
         const csv = "Cycle start time,Recovery score %,Resting heart rate (bpm),Heart rate variability (ms),Day Strain,Energy burned (cal),Asleep duration (min),Deep (SWS) duration (min),REM duration (min)\n2026-12-12,86,47,85,15.4,1140,486,108,112";
         parseWearableFileClient(csv, "whoop-cycles.csv", wearableId);
+      } else if (sampleKind === "strength_csv") {
+        const csv = [
+          "title,start_time,end_time,exercise_title,set_index,weight_lbs,reps,rpe",
+          "Tactical Lower & Pull,2026-12-12 06:00:00,2026-12-12 06:55:00,Trap Bar Deadlift,0,315,5,8",
+          "Tactical Lower & Pull,2026-12-12 06:00:00,2026-12-12 06:55:00,Trap Bar Deadlift,1,335,3,8.5",
+          "Tactical Lower & Pull,2026-12-12 06:00:00,2026-12-12 06:55:00,Weighted Pull Up,0,45,8,8",
+          "Tactical Lower & Pull,2026-12-12 06:00:00,2026-12-12 06:55:00,Overhead Press,0,145,5,7.5"
+        ].join("\n");
+        parseWearableFileClient(csv, "strength_workouts.csv", wearableId || "strength");
+      } else if (sampleKind === "withings_csv") {
+        const csv = [
+          "Date,Weight (lb),Fat Mass (lb),Muscle Mass (lb),Waist (in)",
+          "2026-11-20,186.4,28.9,149.2,34.0",
+          "2026-12-01,184.8,27.5,149.4,33.6",
+          "2026-12-12,182.9,25.6,149.8,33.1"
+        ].join("\n");
+        parseWearableFileClient(csv, "withings_weight.csv", wearableId || "withings");
       } else {
         const tcx = `<TrainingCenterDatabase><Activities><Activity Sport="Running"><Lap><TotalTimeSeconds>2460</TotalTimeSeconds><DistanceMeters>8046</DistanceMeters><Calories>615</Calories><Track><Trackpoint><Position><LatitudeDegrees>34.6789</LatitudeDegrees><LongitudeDegrees>-77.3456</LongitudeDegrees></Position></Trackpoint><Trackpoint><Position><LatitudeDegrees>34.6795</LatitudeDegrees><LongitudeDegrees>-77.3461</LongitudeDegrees></Position></Trackpoint></Track></Lap></Activity></Activities></TrainingCenterDatabase>`;
         parseWearableFileClient(tcx, "field-run.tcx", wearableId);
@@ -3548,6 +4440,204 @@
       state.biometrics.activeCalories = clamp(Math.round(val("gKcal", state.biometrics.activeCalories)), 200, 3500);
       state.biometrics.vo2Max = clamp(val("gVo2", state.biometrics.vo2Max), 25, 85);
       markWearableLinked(wearableId, "Guided Input", `Updated biometrics (Sleep ${state.biometrics.sleepHours.toFixed(1)}h / ${state.biometrics.restorativePct}% REM+Deep, HRV ${state.biometrics.hrvMs}ms) — Operational Overview updated ✓`, { updatedSleep: true });
+    };
+
+    window.saveGuidedScaleWeighIn = () => {
+      const wt = Number(document.getElementById("gScaleWt")?.value || state.profile.weightLbs);
+      const bf = Number(document.getElementById("gScaleBf")?.value || state.profile.bodyFatPercent);
+      const waist = Number(document.getElementById("gScaleWaist")?.value || state.profile.waistInches);
+      state.profile.weightLbs = clamp(Number(wt.toFixed(1)), 100, 275);
+      state.profile.bodyFatPercent = clamp(Number(bf.toFixed(1)), 6, 36);
+      state.profile.waistInches = clamp(Number(waist.toFixed(1)), 24, 50);
+      state.bodyCompHistory.push({
+        date: new Date().toISOString().slice(0, 10),
+        weightLbs: state.profile.weightLbs,
+        bodyFatPercent: state.profile.bodyFatPercent,
+        muscleMassLbs: Number((state.profile.weightLbs * (1 - state.profile.bodyFatPercent / 100) * 0.95).toFixed(1)),
+        waistInches: state.profile.waistInches
+      });
+      state.memoryLog.unshift({
+        id: "scale-manual-" + Date.now(),
+        dateISO: new Date().toISOString(),
+        type: "weighin",
+        summary: `Weigh-in logged: ${state.profile.weightLbs} lb, ${state.profile.bodyFatPercent}% BF, ${state.profile.waistInches}" waist.`,
+        tags: ["weighin", "bcp", "withings"],
+        readinessScore: computeReadiness().score,
+        weightLbs: state.profile.weightLbs
+      });
+      markWearableLinked("withings", "Guided Weigh-In", `Logged weigh-in (${state.profile.weightLbs} lb, ${state.profile.bodyFatPercent}% BF) — BCP & WHtR updated ✓`, { updatedSleep: false });
+    };
+
+    // ===== OPTION 1, 2, 3 INTERACTIVE HANDLERS =====
+    let _activeSpeechRec = null;
+    window.updateCheckInInput = (val) => {
+      state.checkIn.input = val;
+    };
+
+    window.toggleVoiceCheckIn = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        state.checkIn.statusMsg = "Browser voice capture unavailable here — type your check-in or tap a sample prompt below.";
+        render();
+        return;
+      }
+      if (state.checkIn.listening && _activeSpeechRec) {
+        try { _activeSpeechRec.stop(); } catch (e) {}
+        state.checkIn.listening = false;
+        render();
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = "en-US";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        _activeSpeechRec = rec;
+        state.checkIn.listening = true;
+        state.checkIn.statusMsg = "Listening… speak your workout, RPE, soreness, or meal.";
+        render();
+        rec.onresult = (e) => {
+          const transcript = e.results?.[0]?.[0]?.transcript || "";
+          state.checkIn.listening = false;
+          state.checkIn.input = transcript;
+          state.checkIn.statusMsg = `Captured voice: "${transcript}"`;
+          window.submitQuickCheckIn();
+        };
+        rec.onerror = () => {
+          state.checkIn.listening = false;
+          state.checkIn.statusMsg = "Mic permission denied or unavailable — type your check-in directly.";
+          render();
+        };
+        rec.onend = () => {
+          if (state.checkIn.listening) {
+            state.checkIn.listening = false;
+            render();
+          }
+        };
+        rec.start();
+      } catch (e) {
+        state.checkIn.listening = false;
+        state.checkIn.statusMsg = "Could not start voice capture — use text check-in directly.";
+        render();
+      }
+    };
+
+    window.runSampleCheckIn = (promptText) => {
+      state.checkIn.input = promptText;
+      window.submitQuickCheckIn();
+    };
+
+    window.submitQuickCheckIn = () => {
+      const raw = (state.checkIn.input || document.getElementById("quickCheckInInput")?.value || "").trim();
+      if (!raw) return;
+      const parsed = parseCheckInClient(raw);
+      if (parsed.workout) {
+        state.workouts.push({
+          id: Date.now() + Math.random(),
+          daysAgo: 0,
+          modality: parsed.workout.modality,
+          title: parsed.workout.title,
+          mins: parsed.workout.mins,
+          kcal: parsed.workout.kcal,
+          dist: parsed.workout.dist,
+          source: "Voice/Quick Check-In"
+        });
+        state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + parsed.workout.kcal, 250, 3500);
+        state.biometrics.dailyStrain = clamp(Number((state.biometrics.dailyStrain + parsed.workout.mins * 0.04).toFixed(1)), 0, 21);
+      }
+      if (parsed.meal) {
+        state.meals.push({ id: Date.now() + Math.random(), ...parsed.meal });
+      }
+      if (parsed.hydrationOz) {
+        state.hydrationOz = clamp((state.hydrationOz || 0) + parsed.hydrationOz, 0, 260);
+      }
+      if (parsed.sleepHours !== null) {
+        state.biometrics.sleepHours = parsed.sleepHours;
+      }
+      state.memoryLog.unshift({
+        id: "ci-" + Date.now(),
+        dateISO: new Date().toISOString(),
+        type: parsed.sorenessRegions.length > 0 ? "injury" : "checkin",
+        summary: parsed.sanitizedText,
+        tags: parsed.tags,
+        rpe: parsed.rpe,
+        readinessScore: computeReadiness().score,
+        sleepHours: parsed.sleepHours ?? state.biometrics.sleepHours,
+        bodyRegion: parsed.sorenessRegions[0] || null
+      });
+      state.checkIn.lastResult = parsed;
+      state.checkIn.input = "";
+      state.checkIn.statusMsg = "";
+      syncSimulatorInputs();
+      render();
+    };
+
+    window.applyRecommendedGuardrail = (guardrail) => {
+      state.constraints.jointGuardrail = guardrail;
+      state.checkIn.statusMsg = `Activated ${guardrail === "lowerLimbProtect" ? "Lower-Limb / Shin-Splint Guard" : "Shoulder-Friendly"} in Plans ✓`;
+      render();
+    };
+
+    window.toggleNewMemoryForm = () => {
+      state.newMemoryOpen = !state.newMemoryOpen;
+      render();
+    };
+
+    window.setMemoryFilter = (f) => {
+      state.memoryFilter = f;
+      render();
+    };
+
+    window.addManualMemoryNote = () => {
+      const summary = (document.getElementById("newMemSummary")?.value || "").trim();
+      if (!summary) return;
+      const type = document.getElementById("newMemType")?.value || "checkin";
+      const rawTags = (document.getElementById("newMemTags")?.value || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const parsed = parseCheckInClient(summary);
+      state.memoryLog.unshift({
+        id: "note-" + Date.now(),
+        dateISO: new Date().toISOString(),
+        type,
+        summary: parsed.sanitizedText,
+        tags: Array.from(new Set([type, ...rawTags, ...parsed.tags])),
+        rpe: parsed.rpe,
+        readinessScore: computeReadiness().score,
+        sleepHours: state.biometrics.sleepHours,
+        bodyRegion: parsed.sorenessRegions[0] || null
+      });
+      state.newMemoryOpen = false;
+      render();
+    };
+
+    window.exportBrainMemoryJson = () => {
+      const payload = {
+        app: "SENTINEL",
+        exportedAtISO: new Date().toISOString(),
+        opsecGPSStripped: true,
+        synthesis: computeBrainMemorySynthesis(),
+        memoryLog: state.memoryLog,
+        strengthStats: state.strengthStats,
+        bodyCompHistory: state.bodyCompHistory
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sentinel-brain-memory-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    window.setPlanTargetDate = (iso) => {
+      if (!iso) return;
+      state.constraints.targetEventDate = iso;
+      state.constraints.activePlanWeek = 1;
+      render();
+    };
+
+    window.selectPlanWeek = (weekNum) => {
+      state.constraints.activePlanWeek = Number(weekNum) || 1;
+      render();
     };
 
     window.toggleShortcutsBridge = () => {
@@ -3676,6 +4766,9 @@
         if (Array.isArray(saved.meals)) state.meals = saved.meals;
         if (typeof saved.hydrationOz === "number") state.hydrationOz = saved.hydrationOz;
         if (Array.isArray(saved.workouts)) state.workouts = saved.workouts;
+        if (Array.isArray(saved.memoryLog) && saved.memoryLog.length > 0) state.memoryLog = saved.memoryLog;
+        if (saved.strengthStats && typeof saved.strengthStats === "object") Object.assign(state.strengthStats, saved.strengthStats);
+        if (Array.isArray(saved.bodyCompHistory) && saved.bodyCompHistory.length > 0) state.bodyCompHistory = saved.bodyCompHistory;
         if (Array.isArray(saved.wearables)) {
           saved.wearables.forEach(sw => {
             const target = state.wearables.find(w => w.id === sw.id);
@@ -3742,6 +4835,9 @@
           meals: state.meals,
           hydrationOz: state.hydrationOz,
           workouts: state.workouts,
+          memoryLog: state.memoryLog,
+          strengthStats: state.strengthStats,
+          bodyCompHistory: state.bodyCompHistory,
           wearables: state.wearables,
           wearableHub: { backendUrl: state.wearableHub.backendUrl || "" },
           macroExport: {
