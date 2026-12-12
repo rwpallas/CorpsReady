@@ -367,6 +367,43 @@ export async function fetchLiveProviderTelemetry(
  * Parses uploaded Garmin Connect CSV, WHOOP Cycles CSV, Strava CSV, Apple Shortcuts JSON,
  * or TCX/GPX workout files while stripping 100% of GPS coordinates & route polylines.
  */
+function parseSleepHoursValue(raw: unknown, headerHint = ""): number | null {
+  if (raw === null || raw === undefined) return null;
+  const str = String(raw).trim();
+  if (!str) return null;
+  const hLower = headerHint.toLowerCase();
+
+  // "7h 45m" or "7 hr 30 min"
+  const hmMatch = str.match(/(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m(?:in|ins)?)?/i);
+  if (hmMatch) {
+    const h = Number(hmMatch[1]) || 0;
+    const m = Number(hmMatch[2]) || 0;
+    const total = h + m / 60;
+    return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+  }
+
+  // "7:45" or "07:45:00"
+  if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(str)) {
+    const parts = str.split(":").map(Number);
+    const total = parts[0] + (parts[1] || 0) / 60 + (parts[2] || 0) / 3600;
+    return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+  }
+
+  const num = Number(str.replace(/[^0-9.\-]/g, ""));
+  if (!Number.isFinite(num) || num <= 0) return null;
+
+  if (hLower.includes("milli") || hLower.includes("(ms)") || num > 100000) {
+    return Number((num / 3600000).toFixed(2));
+  }
+  if (hLower.includes("sec") || hLower.includes("(s)") || num > 1440) {
+    return Number((num / 3600).toFixed(2));
+  }
+  if (hLower.includes("min") || num > 20) {
+    return Number((num / 60).toFixed(2));
+  }
+  return Number(num.toFixed(2));
+}
+
 export function parseWearableExportFile(content: string, filename = "export.csv") {
   const lowerName = filename.toLowerCase();
   const trimmed = (content || "").trim();
@@ -375,7 +412,8 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
   // 1. JSON (Apple Shortcuts / Oura / Strava / SENTINEL telemetry JSON)
   if (lowerName.endsWith(".json") || trimmed.startsWith("{") || trimmed.startsWith("[")) {
     const parsed = stripSensitiveLocationData(JSON.parse(trimmed)) as any;
-    const obj = Array.isArray(parsed) ? parsed[0] || {} : parsed;
+    const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.data) ? parsed.data : [parsed];
+    const obj = list[list.length - 1] || {};
     const workouts = Array.isArray(obj.workouts)
       ? obj.workouts.map((w: any) => ({
           title: String(w.title || w.name || "Imported Workout"),
@@ -385,16 +423,28 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
           distanceMiles: Number(Number(w.distanceMiles ?? w.dist ?? 0).toFixed(2)),
         }))
       : [];
+
+    const rawSleep = obj.sleepHours ?? obj.sleep_hours ?? obj.sleep ?? obj.total_sleep_duration ?? obj.totalSleepSeconds ?? obj.asleep_duration_min;
+    const sleepHours = parseSleepHoursValue(rawSleep, obj.total_sleep_duration !== undefined ? "sec" : obj.asleep_duration_min !== undefined ? "min" : "");
+    let restorativeSleepPercent: number | null = obj.restorativeSleepPercent ?? obj.restorativePct ?? obj.rem_deep_pct ?? null;
+    if (restorativeSleepPercent === null && sleepHours && sleepHours > 0) {
+      const deepHrs = parseSleepHoursValue(obj.deep_sleep_duration ?? obj.deepSleepMinutes ?? obj.deep_min, obj.deep_sleep_duration !== undefined ? "sec" : "min") ?? 0;
+      const remHrs = parseSleepHoursValue(obj.rem_sleep_duration ?? obj.remSleepMinutes ?? obj.rem_min, obj.rem_sleep_duration !== undefined ? "sec" : "min") ?? 0;
+      if (deepHrs + remHrs > 0) {
+        restorativeSleepPercent = Math.min(80, Math.max(5, Math.round(((deepHrs + remHrs) / sleepHours) * 100)));
+      }
+    }
+
     return {
       sourceFormat: "JSON",
       opsecGPSStripped: true,
       biometrics: {
         hrvMs: obj.hrvMs ?? obj.hrv ?? obj.average_hrv ?? null,
-        restingHeartRateBpm: obj.restingHeartRateBpm ?? obj.rhr ?? obj.resting_heart_rate ?? null,
-        sleepHours: obj.sleepHours ?? obj.sleep_hours ?? null,
-        restorativeSleepPercent: obj.restorativeSleepPercent ?? obj.restorativePct ?? null,
+        restingHeartRateBpm: obj.restingHeartRateBpm ?? obj.rhr ?? obj.resting_heart_rate ?? obj.lowest_heart_rate ?? null,
+        sleepHours,
+        restorativeSleepPercent,
         dailyStrain: obj.dailyStrain ?? obj.strain ?? null,
-        activeCalories: obj.activeCalories ?? obj.calories ?? null,
+        activeCalories: obj.activeCalories ?? obj.activeKcal ?? obj.kcal ?? obj.calories ?? null,
         vo2Max: obj.vo2Max ?? obj.vo2_max ?? null,
       },
       workouts,
@@ -432,7 +482,7 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
     };
   }
 
-  // 3. CSV (Garmin Connect Activities CSV, WHOOP Cycles CSV, Strava CSV)
+  // 3. CSV (Garmin Connect Activities/Sleep CSV, WHOOP Cycles/Sleeps CSV, Oura CSV, Strava CSV)
   const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length < 2) throw new Error("INVALID_CSV: CSV must include header row and at least one data row.");
 
@@ -452,17 +502,38 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
   };
 
   const headers = parseRow(lines[0]).map((h) => h.toLowerCase());
-  const rows = lines.slice(1).map(parseRow);
-  const idxOf = (patterns: string[]) => headers.findIndex((h) => patterns.some((p) => h.includes(p)));
+  const rawRows = lines.slice(1).map(parseRow);
+  const idxOf = (patterns: string[], exclude: string[] = []) =>
+    headers.findIndex(
+      (h) => patterns.some((p) => h.includes(p)) && !exclude.some((ex) => h.includes(ex))
+    );
+
+  const dateIdx = idxOf(["date", "cycle start", "sleep onset", "start time", "day"]);
+  // Order rows newest-first if a valid date column is present
+  const rows = [...rawRows];
+  if (dateIdx >= 0 && rows.length > 1) {
+    const tFirst = Date.parse(rows[0][dateIdx] || "");
+    const tLast = Date.parse(rows[rows.length - 1][dateIdx] || "");
+    if (!Number.isNaN(tFirst) && !Number.isNaN(tLast) && tLast > tFirst) {
+      rows.reverse();
+    }
+  }
 
   const hrvIdx = idxOf(["hrv", "heart rate variability", "rmssd"]);
   const rhrIdx = idxOf(["resting heart", "rhr"]);
-  const sleepIdx = idxOf(["asleep duration", "sleep hours", "sleep duration", "sleep"]);
-  const strainIdx = idxOf(["day strain", "strain"]);
+  const sleepIdx = idxOf(
+    ["asleep duration", "total sleep", "sleep duration", "sleep hours", "sleep time", "time asleep", "duration asleep", "sleep"],
+    ["score", "performance", "efficiency", "need", "debt", "onset", "consistency", "deep", "rem", "light", "awake"]
+  );
+  const deepIdx = idxOf(["deep (sws)", "deep sleep", "deep duration", "sws duration"]);
+  const remIdx = idxOf(["rem sleep", "rem duration"]);
+  const restorativeIdx = idxOf(["restorative", "rem+deep", "rem + deep"]);
+  const strainIdx = idxOf(["day strain", "strain", "training load"]);
   const calIdx = idxOf(["calories", "energy burned", "active kcal"]);
+  const vo2Idx = idxOf(["vo2"]);
   const actTypeIdx = idxOf(["activity type", "sport", "workout type", "modality"]);
   const titleIdx = idxOf(["title", "activity name", "name"]);
-  const timeIdx = idxOf(["moving time", "elapsed time", "duration", "time"]);
+  const timeIdx = idxOf(["moving time", "elapsed time", "duration", "time"], ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end"]);
   const distIdx = idxOf(["distance"]);
 
   let latestBio: Record<string, number | null> = {};
@@ -476,15 +547,29 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
     };
     const hrv = grabNum(hrvIdx);
     const rhr = grabNum(rhrIdx);
-    const slp = grabNum(sleepIdx);
+    const slp = sleepIdx >= 0 ? parseSleepHoursValue(r[sleepIdx], headers[sleepIdx]) : null;
+    const restPct = grabNum(restorativeIdx);
     const strain = grabNum(strainIdx);
     const cals = grabNum(calIdx);
+    const vo2 = grabNum(vo2Idx);
 
-    if (hrv && !latestBio.hrvMs) latestBio.hrvMs = Math.round(hrv);
-    if (rhr && !latestBio.restingHeartRateBpm) latestBio.restingHeartRateBpm = Math.round(rhr);
-    if (slp && !latestBio.sleepHours) latestBio.sleepHours = slp > 24 ? Number((slp / 60).toFixed(1)) : Number(slp.toFixed(1));
-    if (strain && !latestBio.dailyStrain) latestBio.dailyStrain = Number(strain.toFixed(1));
-    if (cals && !latestBio.activeCalories) latestBio.activeCalories = Math.round(cals);
+    if (hrv && latestBio.hrvMs === undefined) latestBio.hrvMs = Math.round(hrv);
+    if (rhr && latestBio.restingHeartRateBpm === undefined) latestBio.restingHeartRateBpm = Math.round(rhr);
+    if (slp && latestBio.sleepHours === undefined) {
+      latestBio.sleepHours = Number(slp.toFixed(1));
+      if (restPct !== null) {
+        latestBio.restorativeSleepPercent = Math.min(80, Math.max(5, Math.round(restPct)));
+      } else if (deepIdx >= 0 || remIdx >= 0) {
+        const dHrs = deepIdx >= 0 ? (parseSleepHoursValue(r[deepIdx], headers[deepIdx]) ?? 0) : 0;
+        const rHrs = remIdx >= 0 ? (parseSleepHoursValue(r[remIdx], headers[remIdx]) ?? 0) : 0;
+        if (dHrs + rHrs > 0) {
+          latestBio.restorativeSleepPercent = Math.min(80, Math.max(5, Math.round(((dHrs + rHrs) / slp) * 100)));
+        }
+      }
+    }
+    if (strain && latestBio.dailyStrain === undefined) latestBio.dailyStrain = Number(strain.toFixed(1));
+    if (cals && latestBio.activeCalories === undefined) latestBio.activeCalories = Math.round(cals);
+    if (vo2 && latestBio.vo2Max === undefined) latestBio.vo2Max = Number(vo2.toFixed(1));
 
     if (actTypeIdx >= 0 || titleIdx >= 0) {
       const sport = (actTypeIdx >= 0 ? r[actTypeIdx] : "") || (titleIdx >= 0 ? r[titleIdx] : "") || "Workout";

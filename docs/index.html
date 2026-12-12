@@ -200,7 +200,7 @@
                 <span class="text-[#b8c2bc]">Last Night Sleep</span>
                 <span id="simSleepVal" class="font-mono tabular text-[#f2f4f2] font-semibold">7.6 hrs</span>
               </div>
-              <input id="simSleep" type="range" min="3.0" max="9.5" step="0.1" value="7.6" class="w-full" />
+              <input id="simSleep" type="range" min="2.0" max="12.0" step="0.1" value="7.6" class="w-full" />
             </div>
 
             <div>
@@ -509,6 +509,12 @@
         dailyStrain: 14.2,
         chronicStrain: 12.1,
         activeCalories: 920
+      },
+      telemetryMeta: {
+        sourceName: "Apple Health / Watch",
+        linkMode: "On-Device Baseline",
+        updatedAtISO: null,
+        lastFields: []
       },
       pft: { pullUps: 18, plankSec: 215, runSec: 1200 },
       cft: { mtcSec: 182, ammoLifts: 96, mufSec: 155 },
@@ -1266,8 +1272,31 @@
         return `${x},${y.toFixed(1)}`;
       }).join(" ");
 
+      const meta = state.telemetryMeta || { sourceName: "Apple Health / Watch", linkMode: "Baseline", updatedAtISO: null, lastFields: [] };
+      const syncTimeLabel = meta.updatedAtISO
+        ? new Date(meta.updatedAtISO).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : "Ready";
+      const totalSleepMins = Math.round(b.sleepHours * 60);
+      const sleepH = Math.floor(totalSleepMins / 60);
+      const sleepM = totalSleepMins % 60;
+      const sleepStatus = b.sleepHours >= 7.5
+        ? { label: "OPTIMAL", color: "#4caf7d" }
+        : b.sleepHours >= 6.5
+          ? { label: "ADEQUATE", color: "#e09f3e" }
+          : { label: "SLEEP DEBT", color: "#e05260" };
+      const sleepBarPct = Math.min(100, Math.round((b.sleepHours / 8.0) * 100));
+
       return `
         <div class="space-y-4">
+          <!-- Live Telemetry Sync Bar -->
+          <div class="tac-surface rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 border-[#354632]">
+            <div class="min-w-0">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-[#9ec16a]">Operational Telemetry Source</div>
+              <div class="text-xs font-semibold text-[#e7ede9] truncate">${meta.sourceName} • <span class="text-[#d6b244]">${meta.linkMode}</span> <span class="text-[#8e9992] font-mono">(${syncTimeLabel})</span></div>
+            </div>
+            <button onclick="switchTab('wearables')" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#232f1e] hover:bg-[#2f4029] border border-[#425739] text-[11px] font-bold text-[#9ec16a]">Upload / Sync</button>
+          </div>
+
           <!-- Hero Readiness Card -->
           <div class="tac-surface rounded-2xl p-4" style="border-color: ${r.color}55">
             <div class="flex items-center gap-4">
@@ -1305,10 +1334,16 @@
               <div class="text-xl font-bold tabular mt-0.5">${b.rhrBpm} <span class="text-xs font-normal text-[#9ca69f]">bpm</span></div>
               <div class="text-xs font-mono mt-1 ${r.rhrDelta <= 0 ? 'text-[#4caf7d]' : 'text-[#e09f3e]'}">${r.rhrDelta > 0 ? '+' : ''}${r.rhrDelta.toFixed(0)} bpm vs base</div>
             </div>
-            <div class="tac-surface rounded-xl p-3">
-              <div class="text-xs font-mono text-[#87928b]">SLEEP</div>
-              <div class="text-xl font-bold tabular mt-0.5">${b.sleepHours.toFixed(1)} <span class="text-xs font-normal text-[#9ca69f]">hrs</span></div>
-              <div class="text-xs font-mono mt-1 text-[#87a35a]">${b.restorativePct}% REM + Deep</div>
+            <div class="tac-surface rounded-xl p-3" style="border-color:${sleepStatus.color}55">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-mono text-[#87928b]">SLEEP</span>
+                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded" style="background:${sleepStatus.color}22;color:${sleepStatus.color}">${sleepStatus.label}</span>
+              </div>
+              <div class="text-xl font-bold tabular mt-0.5">${b.sleepHours.toFixed(1)} <span class="text-xs font-normal text-[#9ca69f]">hrs</span> <span class="text-[11px] font-mono text-[#8e9992]">(${sleepH}h ${String(sleepM).padStart(2,'0')}m)</span></div>
+              <div class="h-1.5 rounded-full bg-[#222925] overflow-hidden mt-1.5">
+                <div class="h-full rounded-full" style="width:${sleepBarPct}%;background:${sleepStatus.color}"></div>
+              </div>
+              <div class="text-[11px] font-mono mt-1 text-[#87a35a] truncate">${b.restorativePct}% REM+Deep • ${meta.sourceName.split(" ")[0]}</div>
             </div>
             <div class="tac-surface rounded-xl p-3">
               <div class="text-xs font-mono text-[#87928b]">VO2 MAX / STRAIN</div>
@@ -2111,7 +2146,12 @@
             </div>
             <p class="text-xs text-[#aeb8b1]">Connect wearables 3 ways: <strong>Live API / Token</strong> (Strava v3 direct, or Oura/WHOOP via SENTINEL API), <strong>File Import</strong> (Garmin/WHOOP/Strava CSV, TCX, GPX, JSON — GPS stripped on-device), or <strong>Guided Biometric Check-In</strong>.</p>
             ${state.profile.offlineOnly ? `<p class="text-xs text-[#f0be67] font-semibold">Offline-Only Field Mode is ON in Profile: cloud API fetches paused; File Import &amp; Guided Input work 100% offline.</p>` : ''}
-            ${hub.statusMsg ? `<div class="text-xs font-mono text-[#d6b244] bg-[#141916] border border-[#3a3622] rounded-lg px-2.5 py-1.5">${hub.statusMsg}</div>` : ''}
+            ${hub.statusMsg ? `
+              <div class="text-xs font-mono text-[#d6b244] bg-[#141916] border border-[#3a3622] rounded-lg px-2.5 py-2 space-y-2">
+                <div>${hub.statusMsg}</div>
+                <button onclick="switchTab('readiness')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-tac-olive hover:bg-[#668039] text-white text-[11px] font-sans font-bold">View on Operational Overview →</button>
+              </div>
+            ` : ''}
           </div>
 
           <!-- Optional SENTINEL Backend Connector URL -->
@@ -2183,14 +2223,15 @@
                         </div>
                       ` : hub.setupMode === 'file' ? `
                         <div class="space-y-2.5 text-xs">
-                          <p class="text-[#aeb8b1]">Upload an exported <strong>CSV</strong> (Garmin Connect, WHOOP Cycles, Strava), <strong>JSON</strong> (Apple Shortcuts / Oura), or <strong>TCX / GPX</strong> file. 100% parsed on-device with GPS trackpoints stripped.</p>
+                          <p class="text-[#aeb8b1]">Upload an exported <strong>CSV</strong> (Garmin Connect Sleep/Activities, WHOOP Cycles/Sleeps, Oura, Strava), <strong>JSON</strong> (Apple Shortcuts / Oura), or <strong>TCX / GPX</strong> file. Sleep (hrs, mins, HH:MM, Deep/REM) updates the front page immediately; GPS trackpoints are stripped.</p>
                           <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#1d2520] hover:bg-[#253029] border border-dashed border-[#6b7f47] text-xs font-bold text-[#e7ede9] cursor-pointer">
                             <span>Choose CSV / JSON / TCX / GPX File</span>
                             <input type="file" accept=".csv,.json,.tcx,.gpx,.xml,.txt" onchange="handleWearableFileImport(event, '${w.id}')" class="hidden"/>
                           </label>
                           <div class="flex flex-wrap gap-1.5">
-                            <button onclick="loadSampleWearableFile('garmin_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Garmin CSV</button>
-                            <button onclick="loadSampleWearableFile('whoop_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test WHOOP CSV</button>
+                            <button onclick="loadSampleWearableFile('whoop_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test WHOOP Sleep/Cycle CSV</button>
+                            <button onclick="loadSampleWearableFile('garmin_sleep_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Garmin Sleep CSV</button>
+                            <button onclick="loadSampleWearableFile('garmin_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Garmin Ruck CSV</button>
                             <button onclick="loadSampleWearableFile('tcx_gps', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test TCX (Strips GPS)</button>
                           </div>
                         </div>
@@ -2461,10 +2502,16 @@
     }
 
     // ===== INTERACTIVE ACTIONS =====
+    window.switchTab = (tabId) => {
+      state.activeTab = tabId;
+      render();
+      const scrollEl = document.getElementById("screenContent");
+      if (scrollEl) scrollEl.scrollTop = 0;
+    };
+
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.activeTab = btn.dataset.tab;
-        render();
+        window.switchTab(btn.dataset.tab);
       });
     });
 
@@ -2489,6 +2536,12 @@
         if (id === "simSleep") state.biometrics.sleepHours = v;
         if (id === "simStrain") state.biometrics.dailyStrain = v;
         if (id === "simCal") state.biometrics.activeCalories = v;
+        state.telemetryMeta = {
+          sourceName: "Live Simulator",
+          linkMode: "Manual Slider",
+          updatedAtISO: new Date().toISOString(),
+          lastFields: [id]
+        };
         syncSimulatorInputs();
         render();
       });
@@ -2964,9 +3017,43 @@
         w.linkMode = linkMode;
         w.lastSync = "Just now";
       }
+      state.telemetryMeta = {
+        sourceName: w ? w.name : "Wearable",
+        linkMode,
+        updatedAtISO: new Date().toISOString(),
+        lastFields: ["sleep", "hrv", "rhr", "strain"]
+      };
       state.wearableHub.statusMsg = msg;
       syncSimulatorInputs();
       render();
+    }
+
+    function parseSleepHoursClient(raw, headerHint = "") {
+      if (raw === null || raw === undefined) return null;
+      const str = String(raw).trim();
+      if (!str) return null;
+      const hLower = (headerHint || "").toLowerCase();
+
+      // "7h 45m" or "7 hr 30 min"
+      const hm = str.match(/(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m(?:in|ins)?)?/i);
+      if (hm) {
+        const total = (Number(hm[1]) || 0) + (Number(hm[2]) || 0) / 60;
+        return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+      }
+
+      // "7:45" or "07:45:00"
+      if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(str)) {
+        const parts = str.split(":").map(Number);
+        const total = parts[0] + (parts[1] || 0) / 60 + (parts[2] || 0) / 3600;
+        return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+      }
+
+      const num = Number(str.replace(/[^0-9.\-]/g, ""));
+      if (!Number.isFinite(num) || num <= 0) return null;
+      if (hLower.includes("milli") || hLower.includes("(ms)") || num > 100000) return Number((num / 3600000).toFixed(2));
+      if (hLower.includes("sec") || hLower.includes("(s)") || num > 1440) return Number((num / 3600).toFixed(2));
+      if (hLower.includes("min") || num > 20) return Number((num / 60).toFixed(2));
+      return Number(num.toFixed(2));
     }
 
     function inferModalityClient(text) {
@@ -3027,11 +3114,13 @@
           if (typeof tel.hrvMs === "number") state.biometrics.hrvMs = clamp(Math.round(tel.hrvMs), 20, 180);
           if (typeof tel.restingHeartRateBpm === "number") state.biometrics.rhrBpm = clamp(Math.round(tel.restingHeartRateBpm), 35, 100);
           if (typeof tel.sleepHours === "number") state.biometrics.sleepHours = clamp(Number(tel.sleepHours), 2, 12);
+          if (typeof tel.restorativeSleepPercent === "number") state.biometrics.restorativePct = clamp(Math.round(tel.restorativeSleepPercent), 10, 75);
+          if (typeof tel.vo2Max === "number") state.biometrics.vo2Max = clamp(Number(tel.vo2Max), 25, 85);
           if (typeof tel.dailyStrain === "number") state.biometrics.dailyStrain = clamp(Number(tel.dailyStrain), 0, 21);
           if (typeof tel.activeCalories === "number") state.biometrics.activeCalories = clamp(Math.round(tel.activeCalories), 200, 3500);
           hub.isFetching = false;
           hub.tokenInput = "";
-          markWearableLinked(id, "Live API", `Synced live ${w.name} telemetry via SENTINEL API (GPS stripped) ✓`);
+          markWearableLinked(id, "Live API", `Synced live ${w.name} telemetry (Sleep ${state.biometrics.sleepHours.toFixed(1)}h / ${state.biometrics.restorativePct}% REM+Deep, HRV ${state.biometrics.hrvMs}ms) — Operational Overview updated ✓`);
           return;
         }
 
@@ -3061,11 +3150,10 @@
           if (addedKcal > 0) state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + addedKcal, 250, 3500);
           hub.isFetching = false;
           hub.tokenInput = "";
-          markWearableLinked(id, "Live API", `Pulled ${Array.isArray(sanitizedActs) ? Math.min(3, sanitizedActs.length) : 0} live Strava workouts (GPS maps & coordinates stripped) ✓`);
+          markWearableLinked(id, "Live API", `Pulled ${Array.isArray(sanitizedActs) ? Math.min(3, sanitizedActs.length) : 0} live Strava workouts (GPS maps & coordinates stripped) — Operational Overview updated ✓`);
           return;
         }
 
-        // Oura / WHOOP direct browser calls are typically blocked by vendor CORS unless routed through SENTINEL backend
         hub.isFetching = false;
         hub.statusMsg = `${w.name} blocks direct browser CORS requests. Enter your SENTINEL Backend Proxy URL above (Node server included in GitHub repo) — OR use Import File / Guided Input right now.`;
         render();
@@ -3101,23 +3189,31 @@
         });
         state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + kcal, 250, 3500);
         state.biometrics.dailyStrain = clamp(Number((state.biometrics.dailyStrain + mins * 0.05).toFixed(1)), 0, 21);
-        markWearableLinked(wearableId, "TCX/GPX Import", `Imported ${filename} (${mins} min, ${kcal} kcal${distMi ? `, ${distMi} mi` : ""}). Stripped ${latTags} GPS coordinates ✓`);
+        markWearableLinked(wearableId, "TCX/GPX Import", `Imported ${filename} (${mins} min, ${kcal} kcal${distMi ? `, ${distMi} mi` : ""}). Stripped ${latTags} GPS coordinates — Operational Overview updated ✓`);
         return;
       }
 
       // 2. JSON (Apple Shortcuts / Oura / Strava)
-      if (lower.endsWith(".json") || content.trim().startsWith("{")) {
+      if (lower.endsWith(".json") || content.trim().startsWith("{") || content.trim().startsWith("[")) {
         try {
-          const clean = stripGpsFromObject(JSON.parse(content));
+          const parsedRaw = stripGpsFromObject(JSON.parse(content));
+          const list = Array.isArray(parsedRaw) ? parsedRaw : Array.isArray(parsedRaw?.data) ? parsedRaw.data : [parsedRaw];
+          const clean = list[list.length - 1] || {};
           const num = (...keys) => {
             for (const k of keys) { if (clean[k] !== undefined && !Number.isNaN(Number(clean[k]))) return Number(clean[k]); }
             return null;
           };
-          const hrv = num("hrv", "hrvMs", "hrv_ms");
-          const rhr = num("rhr", "restingHeartRate", "restingHeartRateBpm");
-          const sleep = num("sleep", "sleepHours", "sleep_hours");
-          const rest = num("restorativePct", "restorativeSleepPercent");
-          const kcal = num("kcal", "activeCalories", "activeKcal");
+          const hrv = num("hrv", "hrvMs", "hrv_ms", "average_hrv");
+          const rhr = num("rhr", "restingHeartRate", "restingHeartRateBpm", "resting_heart_rate", "lowest_heart_rate");
+          const sleepRaw = clean.sleepHours ?? clean.sleep_hours ?? clean.sleep ?? clean.total_sleep_duration ?? clean.asleep_duration_min;
+          const sleep = parseSleepHoursClient(sleepRaw, clean.total_sleep_duration !== undefined ? "sec" : clean.asleep_duration_min !== undefined ? "min" : "");
+          let rest = num("restorativePct", "restorativeSleepPercent", "rem_deep_pct");
+          if (rest === null && sleep && sleep > 0) {
+            const deepH = parseSleepHoursClient(clean.deep_sleep_duration ?? clean.deepSleepMinutes ?? clean.deep_min, clean.deep_sleep_duration !== undefined ? "sec" : "min") || 0;
+            const remH = parseSleepHoursClient(clean.rem_sleep_duration ?? clean.remSleepMinutes ?? clean.rem_min, clean.rem_sleep_duration !== undefined ? "sec" : "min") || 0;
+            if (deepH + remH > 0) rest = Math.round(((deepH + remH) / sleep) * 100);
+          }
+          const kcal = num("kcal", "activeCalories", "activeKcal", "calories");
           const strain = num("strain", "dailyStrain");
           const vo2 = num("vo2Max", "vo2_max");
           if (hrv !== null) state.biometrics.hrvMs = clamp(Math.round(hrv), 20, 180);
@@ -3127,7 +3223,7 @@
           if (kcal !== null) state.biometrics.activeCalories = clamp(Math.round(kcal), 200, 3500);
           if (strain !== null) state.biometrics.dailyStrain = clamp(strain, 0, 21);
           if (vo2 !== null) state.biometrics.vo2Max = clamp(vo2, 25, 85);
-          markWearableLinked(wearableId, "JSON Import", `Imported ${filename} (HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm, Sleep ${state.biometrics.sleepHours}h). GPS stripped ✓`);
+          markWearableLinked(wearableId, "JSON Import", `Imported ${filename} — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm. Operational Overview updated ✓`);
           return;
         } catch (e) {
           state.wearableHub.statusMsg = `Invalid JSON in ${filename}.`;
@@ -3136,37 +3232,79 @@
         }
       }
 
-      // 3. CSV (Garmin Connect / WHOOP Cycles / Strava Activities)
+      // 3. CSV (Garmin Connect Activities/Sleep, WHOOP Cycles/Sleeps, Oura, Strava)
       const lines = content.split(/\r?\n/).filter(l => l.trim().length > 0);
       if (lines.length < 2) {
         state.wearableHub.statusMsg = `Could not parse ${filename}. Expected CSV, JSON, TCX, or GPX export.`;
         render();
         return;
       }
-      const headers = lines[0].toLowerCase().split(",").map(h => h.replace(/"/g, "").trim());
-      const vals = lines[1].split(",").map(v => v.replace(/"/g, "").trim());
-      const grabCol = (keys) => {
-        for (const k of keys) {
-          const idx = headers.findIndex(h => h.includes(k));
-          if (idx >= 0 && vals[idx]) {
-            const n = Number(vals[idx].replace(/[^0-9.\-]/g, ""));
-            if (!Number.isNaN(n)) return n;
-          }
+      const parseCsvLine = (line) => {
+        const out = [];
+        let cur = "", inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = !inQ;
+          else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ""; }
+          else cur += ch;
         }
-        return null;
+        out.push(cur.trim());
+        return out;
       };
-      const hrv = grabCol(["hrv", "heart rate variability", "rmssd"]);
-      const rhr = grabCol(["resting heart", "rhr"]);
-      const sleep = grabCol(["sleep hours", "asleep", "sleep duration"]);
-      const strain = grabCol(["day strain", "strain", "training load"]);
-      const kcal = grabCol(["calories", "energy burned"]);
-      const vo2 = grabCol(["vo2"]);
-      const minsRaw = grabCol(["duration", "moving time", "time"]);
-      const dist = grabCol(["distance"]);
+      const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+      const rows = lines.slice(1).map(parseCsvLine);
+      const findCol = (keys, exclude = []) =>
+        headers.findIndex(h => keys.some(k => h.includes(k)) && !exclude.some(ex => h.includes(ex)));
+
+      // Order newest-date-first if a date column exists
+      const dateIdx = findCol(["date", "cycle start", "sleep onset", "start time", "day"]);
+      if (dateIdx >= 0 && rows.length > 1) {
+        const t0 = Date.parse(rows[0][dateIdx] || "");
+        const tN = Date.parse(rows[rows.length - 1][dateIdx] || "");
+        if (!Number.isNaN(t0) && !Number.isNaN(tN) && tN > t0) rows.reverse();
+      }
+      const vals = rows[0] || [];
+      const grabNum = (idx) => {
+        if (idx < 0 || !vals[idx]) return null;
+        const n = Number(vals[idx].replace(/[^0-9.\-]/g, ""));
+        return Number.isFinite(n) ? n : null;
+      };
+
+      const hrvIdx = findCol(["hrv", "heart rate variability", "rmssd"]);
+      const rhrIdx = findCol(["resting heart", "rhr"]);
+      const sleepIdx = findCol(
+        ["asleep duration", "total sleep", "sleep duration", "sleep hours", "sleep time", "time asleep", "duration asleep", "sleep"],
+        ["score", "performance", "efficiency", "need", "debt", "onset", "consistency", "deep", "rem", "light", "awake"]
+      );
+      const deepIdx = findCol(["deep (sws)", "deep sleep", "deep duration", "sws duration"]);
+      const remIdx = findCol(["rem sleep", "rem duration"]);
+      const restIdx = findCol(["restorative", "rem+deep", "rem + deep"]);
+      const strainIdx = findCol(["day strain", "strain", "training load"]);
+      const kcalIdx = findCol(["calories", "energy burned", "active kcal"]);
+      const vo2Idx = findCol(["vo2"]);
+      const timeIdx = findCol(["moving time", "elapsed time", "duration", "time"], ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end"]);
+      const distIdx = findCol(["distance"]);
+
+      const hrv = grabNum(hrvIdx);
+      const rhr = grabNum(rhrIdx);
+      const sleep = sleepIdx >= 0 ? parseSleepHoursClient(vals[sleepIdx], headers[sleepIdx]) : null;
+      let restPct = grabNum(restIdx);
+      if (restPct === null && sleep && sleep > 0 && (deepIdx >= 0 || remIdx >= 0)) {
+        const dH = deepIdx >= 0 ? (parseSleepHoursClient(vals[deepIdx], headers[deepIdx]) || 0) : 0;
+        const rH = remIdx >= 0 ? (parseSleepHoursClient(vals[remIdx], headers[remIdx]) || 0) : 0;
+        if (dH + rH > 0) restPct = Math.round(((dH + rH) / sleep) * 100);
+      }
+      const strain = grabNum(strainIdx);
+      const kcal = grabNum(kcalIdx);
+      const vo2 = grabNum(vo2Idx);
+      const minsRaw = grabNum(timeIdx);
+      const dist = grabNum(distIdx);
 
       if (hrv !== null) state.biometrics.hrvMs = clamp(Math.round(hrv), 20, 180);
       if (rhr !== null) state.biometrics.rhrBpm = clamp(Math.round(rhr), 35, 100);
       if (sleep !== null) state.biometrics.sleepHours = clamp(sleep, 2, 12);
+      if (restPct !== null) state.biometrics.restorativePct = clamp(Math.round(restPct), 10, 75);
       if (strain !== null) state.biometrics.dailyStrain = clamp(strain, 0, 21);
       if (kcal !== null) state.biometrics.activeCalories = clamp(Math.round(kcal), 200, 3500);
       if (vo2 !== null) state.biometrics.vo2Max = clamp(vo2, 25, 85);
@@ -3176,12 +3314,12 @@
         state.workouts.push({
           id: Date.now() + Math.random(),
           daysAgo: 0,
-          modality: inferModalityClient(lines[1]),
+          modality: inferModalityClient(vals.join(" ")),
           title: `${w.name} CSV Session`,
           mins, kcal: Math.round(kcal || mins * 10), dist: dist || 0, source: w.name
         });
       }
-      markWearableLinked(wearableId, "CSV Import", `Imported ${filename} — HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm, Sleep ${state.biometrics.sleepHours}h. GPS columns discarded ✓`);
+      markWearableLinked(wearableId, "CSV Import", `Imported ${filename} — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm. Operational Overview updated ✓`);
     }
 
     window.handleWearableFileImport = (event, wearableId) => {
@@ -3196,8 +3334,11 @@
       if (sampleKind === "garmin_csv") {
         const csv = "Activity Type,Date,Title,Distance,Calories,Duration,Avg HR,VO2 Max,Latitude,Longitude\nRucking,2026-12-12,Heavy Pack Hike 55lb,6.2,890,78,146,54.8,33.2145,-117.3891";
         parseWearableFileClient(csv, "garmin-connect-export.csv", wearableId);
+      } else if (sampleKind === "garmin_sleep_csv") {
+        const csv = "Date,Sleep Score,Total Sleep,Deep Sleep,REM Sleep,Resting Heart Rate,HRV\n2026-12-11,72,6h 15m,1h 05m,1h 15m,54,61\n2026-12-12,88,7h 45m,1h 45m,1h 50m,48,81";
+        parseWearableFileClient(csv, "garmin-sleep-export.csv", wearableId);
       } else if (sampleKind === "whoop_csv") {
-        const csv = "Cycle start time,Recovery score %,Resting heart rate (bpm),Heart rate variability (ms),Day Strain,Energy burned (cal),Sleep hours\n2026-12-12,86,47,85,15.4,1140,8.1";
+        const csv = "Cycle start time,Recovery score %,Resting heart rate (bpm),Heart rate variability (ms),Day Strain,Energy burned (cal),Asleep duration (min),Deep (SWS) duration (min),REM duration (min)\n2026-12-12,86,47,85,15.4,1140,486,108,112";
         parseWearableFileClient(csv, "whoop-cycles.csv", wearableId);
       } else {
         const tcx = `<TrainingCenterDatabase><Activities><Activity Sport="Running"><Lap><TotalTimeSeconds>2460</TotalTimeSeconds><DistanceMeters>8046</DistanceMeters><Calories>615</Calories><Track><Trackpoint><Position><LatitudeDegrees>34.6789</LatitudeDegrees><LongitudeDegrees>-77.3456</LongitudeDegrees></Position></Trackpoint><Trackpoint><Position><LatitudeDegrees>34.6795</LatitudeDegrees><LongitudeDegrees>-77.3461</LongitudeDegrees></Position></Trackpoint></Track></Lap></Activity></Activities></TrainingCenterDatabase>`;
@@ -3217,7 +3358,7 @@
       state.biometrics.dailyStrain = clamp(val("gStrain", state.biometrics.dailyStrain), 0, 21);
       state.biometrics.activeCalories = clamp(Math.round(val("gKcal", state.biometrics.activeCalories)), 200, 3500);
       state.biometrics.vo2Max = clamp(val("gVo2", state.biometrics.vo2Max), 25, 85);
-      markWearableLinked(wearableId, "Guided Input", `Updated biometrics from guided entry (HRV ${state.biometrics.hrvMs}ms, Sleep ${state.biometrics.sleepHours}h, Active ${state.biometrics.activeCalories} kcal) ✓`);
+      markWearableLinked(wearableId, "Guided Input", `Updated biometrics (Sleep ${state.biometrics.sleepHours.toFixed(1)}h / ${state.biometrics.restorativePct}% REM+Deep, HRV ${state.biometrics.hrvMs}ms) — Operational Overview updated ✓`);
     };
 
     window.toggleShortcutsBridge = () => {
@@ -3244,11 +3385,12 @@
       const clean = stripGpsFromObject(rawObj || {});
       if (clean.hrv !== undefined) state.biometrics.hrvMs = clamp(Math.round(Number(clean.hrv)), 20, 180);
       if (clean.rhr !== undefined) state.biometrics.rhrBpm = clamp(Math.round(Number(clean.rhr)), 35, 100);
-      if (clean.sleep !== undefined) state.biometrics.sleepHours = clamp(Number(clean.sleep), 2, 12);
+      const parsedSleep = parseSleepHoursClient(clean.sleep ?? clean.sleepHours ?? clean.sleep_hours);
+      if (parsedSleep !== null) state.biometrics.sleepHours = clamp(parsedSleep, 2, 12);
       if (clean.restorativePct !== undefined) state.biometrics.restorativePct = clamp(Math.round(Number(clean.restorativePct)), 10, 75);
       if (clean.kcal !== undefined) state.biometrics.activeCalories = clamp(Math.round(Number(clean.kcal)), 200, 3500);
       if (clean.strain !== undefined) state.biometrics.dailyStrain = clamp(Number(clean.strain), 0, 21);
-      markWearableLinked(clean.source || "apple", "iOS Shortcuts", `Synced Apple Health via iOS Shortcuts (HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm, Sleep ${state.biometrics.sleepHours}h; GPS stripped) ✓`);
+      markWearableLinked(clean.source || "apple", "iOS Shortcuts", `Synced Apple Health via iOS Shortcuts — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms. Operational Overview updated ✓`);
     }
 
     function ingestShortcutsUrlSync() {
@@ -3323,6 +3465,7 @@
         const saved = JSON.parse(raw);
         if (saved.profile) Object.assign(state.profile, saved.profile);
         if (saved.biometrics) Object.assign(state.biometrics, saved.biometrics);
+        if (saved.telemetryMeta) Object.assign(state.telemetryMeta, saved.telemetryMeta);
         if (saved.pft) Object.assign(state.pft, saved.pft);
         if (saved.cft) Object.assign(state.cft, saved.cft);
         if (saved.serviceTests) {
@@ -3340,7 +3483,6 @@
         if (typeof saved.hydrationOz === "number") state.hydrationOz = saved.hydrationOz;
         if (Array.isArray(saved.workouts)) state.workouts = saved.workouts;
         if (Array.isArray(saved.wearables)) {
-          // Merge by id so new metadata fields stay intact
           saved.wearables.forEach(sw => {
             const target = state.wearables.find(w => w.id === sw.id);
             if (target) Object.assign(target, sw);
@@ -3369,6 +3511,7 @@
         localStorage.setItem(SENTINEL_STORAGE_KEY, JSON.stringify({
           profile: state.profile,
           biometrics: state.biometrics,
+          telemetryMeta: state.telemetryMeta,
           pft: state.pft,
           cft: state.cft,
           serviceTests: state.serviceTests,

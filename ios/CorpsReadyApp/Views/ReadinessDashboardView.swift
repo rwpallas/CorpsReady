@@ -12,15 +12,15 @@ public struct ReadinessDashboardView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    // OPSEC + Offline Status Strip
+                    // OPSEC + Live Telemetry Source Strip
                     HStack {
                         Label(coordinator.profile.stripGPSMetadata ? "OPSEC: GPS STRIPPED" : "GPS ACTIVE", systemImage: "lock.shield.fill")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(TacticalTheme.olive)
                         Spacer()
-                        Text("SOURCE: \(snap.source.rawValue.uppercased())")
+                        Text("\(snap.source.rawValue.uppercased()) • \(snap.date.formatted(date: .omitted, time: .shortened))")
                             .font(.caption2.monospaced())
-                            .foregroundStyle(TacticalTheme.textSecondary)
+                            .foregroundStyle(TacticalTheme.gold)
                     }
                     .padding(.horizontal, 4)
 
@@ -80,6 +80,10 @@ public struct ReadinessDashboardView: View {
                     .tacticalCard(borderColor: TacticalTheme.readinessColor(for: assessment.score).opacity(0.45))
 
                     // Real-Time Biometric Telemetry Grid
+                    let sleepMinsTotal = Int((snap.sleepHours * 60.0).rounded())
+                    let sleepStatusLabel = snap.sleepHours >= 7.5 ? "OPTIMAL" : (snap.sleepHours >= 6.5 ? "ADEQUATE" : "SLEEP DEBT")
+                    let sleepAccent: Color = snap.sleepHours >= 7.5 ? TacticalTheme.readyGreen : (snap.sleepHours >= 6.5 ? TacticalTheme.gold : TacticalTheme.scarlet)
+
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                         TelemetryTile(
                             title: "HRV (SDNN)",
@@ -94,10 +98,10 @@ public struct ReadinessDashboardView: View {
                             accent: TacticalTheme.gold
                         )
                         TelemetryTile(
-                            title: "SLEEP QUALITY",
-                            value: String(format: "%.1f hr", snap.sleepHours),
-                            delta: "\(Int(snap.restorativeSleepPercent))% REM+Deep",
-                            accent: TacticalTheme.olive
+                            title: "SLEEP • \(sleepStatusLabel)",
+                            value: String(format: "%.1f hr (%dh %02dm)", snap.sleepHours, sleepMinsTotal / 60, sleepMinsTotal % 60),
+                            delta: "\(Int(snap.restorativeSleepPercent))% REM+Deep • \(snap.source.rawValue)",
+                            accent: sleepAccent
                         )
                         TelemetryTile(
                             title: "VO2 MAX / STRAIN",

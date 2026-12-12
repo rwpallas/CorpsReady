@@ -412,6 +412,43 @@ test("Macro export scheduler evaluates due frequencies and enforces HTTPS-only O
   assert.ok(localRes.csv.includes("DAILY TOTAL"));
 });
 
+test("Sleep upload parser accurately handles WHOOP minutes + Deep/REM, multi-row Garmin Sleep (7h 45m), and Oura seconds JSON", async () => {
+  const { parseWearableExportFile } = await import("../src/providers/registry.ts");
+
+  // 1. WHOOP Cycles CSV with asleep/deep/REM in minutes
+  const whoopMinCsv = [
+    "Cycle start time,Recovery score %,Resting heart rate (bpm),Heart rate variability (ms),Day Strain,Energy burned (cal),Asleep duration (min),Deep (SWS) duration (min),REM duration (min)",
+    "2026-12-12,86,47,85,15.4,1140,486,108,112",
+  ].join("\n");
+  const wRes = parseWearableExportFile(whoopMinCsv, "whoop-sleeps.csv");
+  assert.equal(wRes.biometrics.sleepHours, 8.1);
+  assert.equal(wRes.biometrics.restorativeSleepPercent, 45);
+
+  // 2. Multi-row Garmin Sleep CSV (oldest first -> must pick newest date 2026-12-12, ignore Sleep Score)
+  const garminSleepCsv = [
+    "Date,Sleep Score,Total Sleep,Deep Sleep,REM Sleep,Resting Heart Rate,HRV",
+    "2026-12-11,72,6h 15m,1h 05m,1h 15m,54,61",
+    "2026-12-12,88,7h 45m,1h 45m,1h 50m,48,81",
+  ].join("\n");
+  const gRes = parseWearableExportFile(garminSleepCsv, "garmin-sleep.csv");
+  assert.equal(gRes.biometrics.sleepHours, 7.8);
+  assert.equal(gRes.biometrics.restorativeSleepPercent, 46);
+  assert.equal(gRes.biometrics.hrvMs, 81);
+  assert.equal(gRes.biometrics.restingHeartRateBpm, 48);
+
+  // 3. Oura JSON with sleep durations in seconds
+  const ouraJson = JSON.stringify({
+    data: [
+      { day: "2026-12-11", total_sleep_duration: 21600, deep_sleep_duration: 3600, rem_sleep_duration: 3600, average_hrv: 60 },
+      { day: "2026-12-12", total_sleep_duration: 27900, deep_sleep_duration: 5400, rem_sleep_duration: 6300, average_hrv: 78, lowest_heart_rate: 48 },
+    ],
+  });
+  const oRes = parseWearableExportFile(ouraJson, "oura-sleep.json");
+  assert.equal(oRes.biometrics.sleepHours, 7.75);
+  assert.equal(oRes.biometrics.restorativeSleepPercent, 42);
+  assert.equal(oRes.biometrics.hrvMs, 78);
+});
+
 
 
 
