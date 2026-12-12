@@ -265,17 +265,28 @@ public final class WearableConnectorService: NSObject, ObservableObject {
 
         let hrv = csvDouble(["hrv", "heart rate variability", "rmssd"]) ?? currentSnapshot.hrvMs
         let rhr = csvDouble(["resting heart", "rhr"]) ?? currentSnapshot.restingHeartRateBpm
-        let sleepIdx = columnIndex(
-            ["asleep duration", "total sleep", "sleep duration", "sleep hours", "sleep time", "time asleep", "sleep"],
-            excluding: ["score", "performance", "efficiency", "need", "debt", "onset", "deep", "rem", "light", "awake"]
+        let sleepExcludes = [
+            "score", "performance", "efficiency", "need", "debt", "onset", "start", "end",
+            "bedtime", "wake", "consistency", "deep", "rem", "light", "awake", "stage",
+            "disturbance", "cycle", "quality", "nap", "deficit", "goal", "target",
+            "respiratory", "spo2", "temp", "hrv", "heart", "date", "zone", "in bed"
+        ]
+        let isSleepFile = lower.contains("sleep")
+            || headers.contains(where: { $0.contains("bedtime") || $0.contains("sleep score") || $0.contains("asleep duration") })
+        var sleepIdx = columnIndex(
+            ["asleep duration", "total sleep", "sleep duration", "sleep hours", "time asleep", "duration asleep", "sleep time", "sleep"],
+            excluding: sleepExcludes
         )
+        if sleepIdx == nil && isSleepFile {
+            sleepIdx = columnIndex(["duration"], excluding: sleepExcludes)
+        }
         let parsedSleep = sleepIdx.flatMap { parseSleepHours(from: values[$0], headerHint: headers[$0]) }
         let sleep = parsedSleep ?? currentSnapshot.sleepHours
 
         var restorative = csvDouble(["restorative", "rem+deep", "rem + deep"]) ?? currentSnapshot.restorativeSleepPercent
         if columnIndex(["restorative", "rem+deep", "rem + deep"]) == nil && sleep > 0 {
-            let deepIdx = columnIndex(["deep (sws)", "deep sleep", "deep duration", "sws"])
-            let remIdx = columnIndex(["rem sleep", "rem duration"])
+            let deepIdx = columnIndex(["deep (sws)", "deep sleep", "deep duration", "sws", "deep"])
+            let remIdx = columnIndex(["rem duration", "rem sleep", "rem"])
             let deepH = deepIdx.flatMap { parseSleepHours(from: values[$0], headerHint: headers[$0]) } ?? 0
             let remH = remIdx.flatMap { parseSleepHours(from: values[$0], headerHint: headers[$0]) } ?? 0
             if deepH + remH > 0 {
@@ -284,11 +295,12 @@ public final class WearableConnectorService: NSObject, ObservableObject {
         }
 
         let strain = csvDouble(["day strain", "strain", "training load"]) ?? currentSnapshot.dailyStrain
-        let kcal = csvDouble(["calories", "energy burned"]) ?? currentSnapshot.activeCalories
+        let kcal = csvDouble(["active calories", "calories", "energy burned"]) ?? currentSnapshot.activeCalories
         let vo2 = csvDouble(["vo2"]) ?? currentSnapshot.vo2Max
 
         var importedWorkouts: [WorkoutLogEntry] = []
-        if let mins = csvDouble(["moving time", "elapsed time", "duration", "time"], excluding: ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end"]) {
+        if !isSleepFile,
+           let mins = csvDouble(["moving time", "elapsed time", "duration", "time"], excluding: ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end", "bedtime", "wake", "onset"]) {
             let minutes = mins > 300 ? Int(mins / 60.0) : Int(max(10, mins))
             let dist = csvDouble(["distance"])
             importedWorkouts.append(WorkoutLogEntry(
@@ -323,17 +335,23 @@ public final class WearableConnectorService: NSObject, ObservableObject {
         guard let raw else { return nil }
         let str = "\(raw)".trimmingCharacters(in: .whitespacesAndNewlines)
         guard !str.isEmpty else { return nil }
+        let lowerStr = str.lowercased()
         let hLower = headerHint.lowercased()
+
+        // Reject dates, timestamps, AM/PM clock strings, and percentage values
+        if str.contains("%") || lowerStr.contains(" am") || lowerStr.contains(" pm") || str.range(of: #"\d{4}[-/]\d{1,2}[-/]\d{1,2}"#, options: .regularExpression) != nil || str.range(of: #"\d{1,2}/\d{1,2}/\d{2,4}"#, options: .regularExpression) != nil {
+            return nil
+        }
 
         // HH:MM or HH:MM:SS
         let colonParts = str.split(separator: ":").compactMap { Double($0) }
-        if str.contains(":") && colonParts.count >= 2 {
+        if str.contains(":") && colonParts.count >= 2 && str.range(of: #"^\d{1,2}:\d{2}(?::\d{2})?$"#, options: .regularExpression) != nil {
             let total = colonParts[0] + colonParts[1] / 60.0 + (colonParts.count > 2 ? colonParts[2] / 3600.0 : 0)
-            return (total >= 0.5 && total <= 20) ? total : nil
+            return (total >= 0.5 && total <= 16) ? total : nil
         }
 
         // "7h 45m" format
-        if let rx = try? NSRegularExpression(pattern: #"(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m)?"#, options: .caseInsensitive),
+        if let rx = try? NSRegularExpression(pattern: #"^(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m(?:in|ins)?)?$"#, options: .caseInsensitive),
            let m = rx.firstMatch(in: str, range: NSRange(str.startIndex..., in: str)),
            let r1 = Range(m.range(at: 1), in: str),
            let h = Double(str[r1]) {
@@ -344,15 +362,17 @@ public final class WearableConnectorService: NSObject, ObservableObject {
                 mins = 0
             }
             let total = h + mins / 60.0
-            return (total >= 0.5 && total <= 20) ? total : nil
+            return (total >= 0.5 && total <= 16) ? total : nil
         }
 
         let cleaned = str.replacingOccurrences(of: "[^0-9.\\-]", with: "", options: .regularExpression)
         guard let num = Double(cleaned), num > 0 else { return nil }
-        if hLower.contains("milli") || num > 100000 { return num / 3600000.0 }
-        if hLower.contains("sec") || num > 1440 { return num / 3600.0 }
-        if hLower.contains("min") || num > 20 { return num / 60.0 }
-        return num
+        let hours: Double
+        if hLower.contains("milli") || hLower.contains("(ms)") || num >= 600000 { hours = num / 3600000.0 }
+        else if hLower.contains("sec") || hLower.contains("(s)") || num >= 1800 { hours = num / 3600.0 }
+        else if hLower.contains("min") || num > 18 { hours = num / 60.0 }
+        else { hours = num }
+        return (hours >= 0.5 && hours <= 16) ? hours : nil
     }
 
     /// Creates a normalized BiometricSnapshot from guided manual entry fields.

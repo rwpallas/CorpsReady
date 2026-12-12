@@ -1387,13 +1387,32 @@
             <div class="tac-surface rounded-xl p-3" style="border-color:${sleepStatus.color}55">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-mono text-[#87928b]">SLEEP</span>
-                <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded" style="background:${sleepStatus.color}22;color:${sleepStatus.color}">${sleepStatus.label}</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded" style="background:${sleepStatus.color}22;color:${sleepStatus.color}">${sleepStatus.label}</span>
+                  <button onclick="toggleInlineSleepEdit()" class="text-[10px] font-mono text-[#9ca69f] hover:text-white underline px-1">${state.editingSleepCard ? 'Close' : 'Edit'}</button>
+                </div>
               </div>
-              <div class="text-xl font-bold tabular mt-0.5">${b.sleepHours.toFixed(1)} <span class="text-xs font-normal text-[#9ca69f]">hrs</span> <span class="text-[11px] font-mono text-[#8e9992]">(${sleepH}h ${String(sleepM).padStart(2,'0')}m)</span></div>
-              <div class="h-1.5 rounded-full bg-[#222925] overflow-hidden mt-1.5">
-                <div class="h-full rounded-full" style="width:${sleepBarPct}%;background:${sleepStatus.color}"></div>
-              </div>
-              <div class="text-[11px] font-mono mt-1 text-[#87a35a] truncate">${b.restorativePct}% REM+Deep • ${attr.sleepSourceShort}</div>
+              ${state.editingSleepCard ? `
+                <div class="mt-2 space-y-1.5">
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <div>
+                      <label class="text-[9px] text-[#8e9992] block">Hours</label>
+                      <input id="inlineSleepHrs" type="number" step="0.1" min="0.5" max="16" value="${b.sleepHours.toFixed(1)}" class="w-full px-1.5 py-1 rounded bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/>
+                    </div>
+                    <div>
+                      <label class="text-[9px] text-[#8e9992] block">REM+Deep %</label>
+                      <input id="inlineSleepRest" type="number" min="5" max="80" value="${b.restorativePct}" class="w-full px-1.5 py-1 rounded bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/>
+                    </div>
+                  </div>
+                  <button onclick="saveInlineSleepEdit()" class="w-full py-1 rounded-lg bg-tac-olive text-white text-[11px] font-bold">Save Sleep</button>
+                </div>
+              ` : `
+                <div class="text-xl font-bold tabular mt-0.5">${b.sleepHours.toFixed(1)} <span class="text-xs font-normal text-[#9ca69f]">hrs</span> <span class="text-[11px] font-mono text-[#8e9992]">(${sleepH}h ${String(sleepM).padStart(2,'0')}m)</span></div>
+                <div class="h-1.5 rounded-full bg-[#222925] overflow-hidden mt-1.5">
+                  <div class="h-full rounded-full" style="width:${sleepBarPct}%;background:${sleepStatus.color}"></div>
+                </div>
+                <div class="text-[11px] font-mono mt-1 text-[#87a35a] truncate">${b.restorativePct}% REM+Deep • ${attr.sleepSourceShort}</div>
+              `}
             </div>
             <div class="tac-surface rounded-xl p-3">
               <div class="text-xs font-mono text-[#87928b]">VO2 MAX / STRAIN</div>
@@ -3128,32 +3147,70 @@
       render();
     }
 
+    window.toggleInlineSleepEdit = () => {
+      state.editingSleepCard = !state.editingSleepCard;
+      render();
+    };
+    window.saveInlineSleepEdit = () => {
+      const hEl = document.getElementById("inlineSleepHrs");
+      const rEl = document.getElementById("inlineSleepRest");
+      const hVal = hEl ? Number(hEl.value) : NaN;
+      const rVal = rEl ? Number(rEl.value) : NaN;
+      if (Number.isFinite(hVal) && hVal >= 0.5 && hVal <= 16) {
+        state.biometrics.sleepHours = Number(hVal.toFixed(1));
+      }
+      if (Number.isFinite(rVal) && rVal >= 5 && rVal <= 80) {
+        state.biometrics.restorativePct = Math.round(rVal);
+      }
+      state.editingSleepCard = false;
+      state.telemetryMeta = {
+        ...(state.telemetryMeta || {}),
+        updatedAtISO: new Date().toISOString()
+      };
+      syncSimulatorInputs();
+      render();
+    };
+
     function parseSleepHoursClient(raw, headerHint = "") {
       if (raw === null || raw === undefined) return null;
       const str = String(raw).trim();
       if (!str) return null;
       const hLower = (headerHint || "").toLowerCase();
 
-      // "7h 45m" or "7 hr 30 min"
-      const hm = str.match(/(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m(?:in|ins)?)?/i);
-      if (hm) {
-        const total = (Number(hm[1]) || 0) + (Number(hm[2]) || 0) / 60;
-        return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+      // Strictly reject dates, timestamps ("2026-12-11 22:30:00", "12/11/2026", "10:30 PM"), and percentages ("88%")
+      if (
+        /\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(str) ||
+        /\d{1,2}\/\d{1,2}\/\d{2,4}/.test(str) ||
+        /\b(?:am|pm)\b/i.test(str) ||
+        str.includes("%")
+      ) {
+        return null;
       }
 
-      // "7:45" or "07:45:00"
+      // "7h 45m" or "7 hr 30 min"
+      const hm = str.match(/^(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m(?:in|ins)?)?$/i);
+      if (hm) {
+        const total = (Number(hm[1]) || 0) + (Number(hm[2]) || 0) / 60;
+        return total >= 0.5 && total <= 16 ? Number(total.toFixed(2)) : null;
+      }
+
+      // "7:45" or "07:45:00" (rejects clock times > 16:00 like 22:30)
       if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(str)) {
         const parts = str.split(":").map(Number);
         const total = parts[0] + (parts[1] || 0) / 60 + (parts[2] || 0) / 3600;
-        return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+        return total >= 0.5 && total <= 16 ? Number(total.toFixed(2)) : null;
       }
 
       const num = Number(str.replace(/[^0-9.\-]/g, ""));
       if (!Number.isFinite(num) || num <= 0) return null;
-      if (hLower.includes("milli") || hLower.includes("(ms)") || num > 100000) return Number((num / 3600000).toFixed(2));
-      if (hLower.includes("sec") || hLower.includes("(s)") || num > 1440) return Number((num / 3600).toFixed(2));
-      if (hLower.includes("min") || num > 20) return Number((num / 60).toFixed(2));
-      return Number(num.toFixed(2));
+      let hours;
+      if (hLower.includes("milli") || hLower.includes("(ms)") || num >= 600000) hours = num / 3600000;
+      else if (hLower.includes("sec") || hLower.includes("(s)") || num >= 1800) hours = num / 3600;
+      else if (hLower.includes("min") || num > 18) hours = num / 60;
+      else hours = num;
+
+      // Never clamp implausible garbage to 12.0 hrs — reject if outside 0.5–16.0h
+      return hours >= 0.5 && hours <= 16 ? Number(hours.toFixed(2)) : null;
     }
 
     function inferModalityClient(text) {
@@ -3352,44 +3409,73 @@
         out.push(cur.trim());
         return out;
       };
-      const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+      const rawHeaders = parseCsvLine(lines[0]);
+      const headers = rawHeaders.map(h => h.toLowerCase());
       const rows = lines.slice(1).map(parseCsvLine);
-      const findCol = (keys, exclude = []) =>
-        headers.findIndex(h => keys.some(k => h.includes(k)) && !exclude.some(ex => h.includes(ex)));
+
+      // Strict priority-ordered matcher: keys[0] is checked across all columns BEFORE keys[1]
+      const findCol = (keys, exclude = []) => {
+        for (const k of keys) {
+          const idx = headers.findIndex(h => h.includes(k) && !exclude.some(ex => h.includes(ex)));
+          if (idx >= 0) return idx;
+        }
+        return -1;
+      };
 
       // Order newest-date-first if a date column exists
-      const dateIdx = findCol(["date", "cycle start", "sleep onset", "start time", "day"]);
+      const dateIdx = findCol(["cycle start", "sleep onset", "date", "start time", "day"]);
       if (dateIdx >= 0 && rows.length > 1) {
         const t0 = Date.parse(rows[0][dateIdx] || "");
         const tN = Date.parse(rows[rows.length - 1][dateIdx] || "");
         if (!Number.isNaN(t0) && !Number.isNaN(tN) && tN > t0) rows.reverse();
       }
-      const vals = rows[0] || [];
+
+      // Skip WHOOP nap rows when selecting primary overnight sleep row
+      const napIdx = findCol(["nap"]);
+      const primaryRow = rows.find(r => !(napIdx >= 0 && String(r[napIdx] || "").toLowerCase() === "true")) || rows[0] || [];
+      const vals = primaryRow;
       const grabNum = (idx) => {
         if (idx < 0 || !vals[idx]) return null;
         const n = Number(vals[idx].replace(/[^0-9.\-]/g, ""));
         return Number.isFinite(n) ? n : null;
       };
 
-      const hrvIdx = findCol(["hrv", "heart rate variability", "rmssd"]);
+      const isSleepFile =
+        lower.includes("sleep") ||
+        headers.some(h => h.includes("bedtime") || h.includes("sleep score") || h.includes("asleep duration") || h.includes("deep (sws)"));
+
+      const hrvIdx = findCol(["heart rate variability", "hrv", "rmssd"]);
       const rhrIdx = findCol(["resting heart", "rhr"]);
-      const sleepIdx = findCol(
-        ["asleep duration", "total sleep", "sleep duration", "sleep hours", "sleep time", "time asleep", "duration asleep", "sleep"],
-        ["score", "performance", "efficiency", "need", "debt", "onset", "consistency", "deep", "rem", "light", "awake"]
+      const sleepExcludes = [
+        "score", "performance", "efficiency", "need", "debt", "onset", "start", "end",
+        "bedtime", "wake", "consistency", "deep", "rem", "light", "awake", "stage",
+        "disturbance", "cycle", "quality", "nap", "deficit", "goal", "target",
+        "respiratory", "spo2", "temp", "hrv", "heart", "date", "zone", "in bed"
+      ];
+      let sleepIdx = findCol(
+        ["asleep duration", "total sleep", "sleep duration", "sleep hours", "time asleep", "duration asleep", "sleep time", "sleep"],
+        sleepExcludes
       );
-      const deepIdx = findCol(["deep (sws)", "deep sleep", "deep duration", "sws duration"]);
-      const remIdx = findCol(["rem sleep", "rem duration"]);
+      if (sleepIdx < 0 && isSleepFile) {
+        sleepIdx = findCol(["duration"], sleepExcludes);
+      }
+      const deepIdx = findCol(["deep (sws)", "deep sleep", "deep duration", "sws duration", "deep"]);
+      const remIdx = findCol(["rem duration", "rem sleep", "rem"]);
       const restIdx = findCol(["restorative", "rem+deep", "rem + deep"]);
       const strainIdx = findCol(["day strain", "strain", "training load"]);
-      const kcalIdx = findCol(["calories", "energy burned", "active kcal"]);
+      const kcalIdx = findCol(["active calories", "active kcal", "calories", "energy burned"]);
       const vo2Idx = findCol(["vo2"]);
-      const timeIdx = findCol(["moving time", "elapsed time", "duration", "time"], ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end"]);
+      const timeIdx = findCol(
+        ["moving time", "elapsed time", "duration", "time"],
+        ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end", "bedtime", "wake", "onset", "zone"]
+      );
       const distIdx = findCol(["distance"]);
 
       const hrv = grabNum(hrvIdx);
       const rhr = grabNum(rhrIdx);
       const sleep = sleepIdx >= 0 ? parseSleepHoursClient(vals[sleepIdx], headers[sleepIdx]) : null;
       let restPct = grabNum(restIdx);
+      if (restPct !== null && (restPct < 5 || restPct > 80)) restPct = null;
       if (restPct === null && sleep && sleep > 0 && (deepIdx >= 0 || remIdx >= 0)) {
         const dH = deepIdx >= 0 ? (parseSleepHoursClient(vals[deepIdx], headers[deepIdx]) || 0) : 0;
         const rH = remIdx >= 0 ? (parseSleepHoursClient(vals[remIdx], headers[remIdx]) || 0) : 0;
@@ -3398,12 +3484,12 @@
       const strain = grabNum(strainIdx);
       const kcal = grabNum(kcalIdx);
       const vo2 = grabNum(vo2Idx);
-      const minsRaw = grabNum(timeIdx);
-      const dist = grabNum(distIdx);
+      const minsRaw = !isSleepFile ? grabNum(timeIdx) : null;
+      const dist = !isSleepFile ? grabNum(distIdx) : null;
 
       if (hrv !== null) state.biometrics.hrvMs = clamp(Math.round(hrv), 20, 180);
       if (rhr !== null) state.biometrics.rhrBpm = clamp(Math.round(rhr), 35, 100);
-      if (sleep !== null) state.biometrics.sleepHours = clamp(sleep, 2, 12);
+      if (sleep !== null) state.biometrics.sleepHours = Number(sleep.toFixed(1));
       if (restPct !== null) state.biometrics.restorativePct = clamp(Math.round(restPct), 10, 75);
       if (strain !== null) state.biometrics.dailyStrain = clamp(strain, 0, 21);
       if (kcal !== null) state.biometrics.activeCalories = clamp(Math.round(kcal), 200, 3500);
@@ -3419,7 +3505,10 @@
           mins, kcal: Math.round(kcal || mins * 10), dist: dist || 0, source: w.name
         });
       }
-      markWearableLinked(wearableId, "CSV Import", `Imported ${filename} — Sleep ${state.biometrics.sleepHours.toFixed(1)}h (${state.biometrics.restorativePct}% REM+Deep), HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm. Operational Overview updated ✓`, { updatedSleep: sleep !== null });
+      const sleepNote = sleep !== null
+        ? `Sleep ${state.biometrics.sleepHours.toFixed(1)}h (from "${rawHeaders[sleepIdx]}": ${vals[sleepIdx]}, ${state.biometrics.restorativePct}% REM+Deep)`
+        : `No sleep duration column in ${filename} (kept ${state.biometrics.sleepHours.toFixed(1)}h)`;
+      markWearableLinked(wearableId, "CSV Import", `Imported ${filename} — ${sleepNote}, HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm ✓`, { updatedSleep: sleep !== null });
     }
 
     window.handleWearableFileImport = (event, wearableId) => {
@@ -3565,6 +3654,11 @@
         const saved = JSON.parse(raw);
         if (saved.profile) Object.assign(state.profile, saved.profile);
         if (saved.biometrics) Object.assign(state.biometrics, saved.biometrics);
+        // One-time cleanup: clear any stuck 12.0 hrs caused by the old pre-v2 sleep column clamp bug
+        if (!saved.sleepBugFixedV2 && Number(state.biometrics.sleepHours) >= 11.95) {
+          state.biometrics.sleepHours = 7.5;
+          state.wearableHub.statusMsg = "Cleared earlier 12.0h import artifact — re-upload your WHOOP/Garmin sleep CSV or tap Edit on the Sleep card.";
+        }
         if (saved.telemetryMeta) Object.assign(state.telemetryMeta, saved.telemetryMeta);
         if (saved.pft) Object.assign(state.pft, saved.pft);
         if (saved.cft) Object.assign(state.cft, saved.cft);
@@ -3586,7 +3680,6 @@
           saved.wearables.forEach(sw => {
             const target = state.wearables.find(w => w.id === sw.id);
             if (!target) return;
-            // Migrate legacy fake-connected Apple Health if user never actually synced Apple via Shortcuts/CSV/Guided
             if (sw.id === "apple" && sw.connected && (!sw.linkMode || sw.linkMode === "On-Device")) {
               const otherLinked = saved.wearables.some(x => x.id !== "apple" && x.connected);
               if (otherLinked) {
@@ -3599,7 +3692,6 @@
             Object.assign(target, sw);
           });
         }
-        // Clear any stale telemetryMeta referencing a disconnected wearable (e.g., legacy Apple default)
         const isLinked = (id) => state.wearables.some(w => w.id === id && w.connected);
         if (state.telemetryMeta.sleepSourceId && !isLinked(state.telemetryMeta.sleepSourceId)) {
           state.telemetryMeta.sleepSourceId = null;
@@ -3638,6 +3730,7 @@
       _baseRender();
       try {
         localStorage.setItem(SENTINEL_STORAGE_KEY, JSON.stringify({
+          sleepBugFixedV2: true,
           profile: state.profile,
           biometrics: state.biometrics,
           telemetryMeta: state.telemetryMeta,

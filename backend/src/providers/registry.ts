@@ -373,35 +373,48 @@ function parseSleepHoursValue(raw: unknown, headerHint = ""): number | null {
   if (!str) return null;
   const hLower = headerHint.toLowerCase();
 
+  // Reject dates, timestamps (e.g. "2026-12-11 22:30:00", "12/11/2026", "10:30 PM"), and percentages ("88%")
+  if (
+    /\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(str) ||
+    /\d{1,2}\/\d{1,2}\/\d{2,4}/.test(str) ||
+    /\b(?:am|pm)\b/i.test(str) ||
+    str.includes("%")
+  ) {
+    return null;
+  }
+
   // "7h 45m" or "7 hr 30 min"
-  const hmMatch = str.match(/(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m(?:in|ins)?)?/i);
+  const hmMatch = str.match(/^(\d+(?:\.\d+)?)\s*h(?:r|rs|our|ours)?(?:\s*(\d+(?:\.\d+)?)\s*m(?:in|ins)?)?$/i);
   if (hmMatch) {
     const h = Number(hmMatch[1]) || 0;
     const m = Number(hmMatch[2]) || 0;
     const total = h + m / 60;
-    return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+    return total >= 0.5 && total <= 16 ? Number(total.toFixed(2)) : null;
   }
 
-  // "7:45" or "07:45:00"
+  // "7:45" or "07:45:00" (rejects clock times > 16:00 like 22:30)
   if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(str)) {
     const parts = str.split(":").map(Number);
     const total = parts[0] + (parts[1] || 0) / 60 + (parts[2] || 0) / 3600;
-    return total >= 0.5 && total <= 20 ? Number(total.toFixed(2)) : null;
+    return total >= 0.5 && total <= 16 ? Number(total.toFixed(2)) : null;
   }
 
   const num = Number(str.replace(/[^0-9.\-]/g, ""));
   if (!Number.isFinite(num) || num <= 0) return null;
 
-  if (hLower.includes("milli") || hLower.includes("(ms)") || num > 100000) {
-    return Number((num / 3600000).toFixed(2));
+  let hours: number;
+  if (hLower.includes("milli") || hLower.includes("(ms)") || num >= 600000) {
+    hours = num / 3600000;
+  } else if (hLower.includes("sec") || hLower.includes("(s)") || num >= 1800) {
+    hours = num / 3600;
+  } else if (hLower.includes("min") || num > 18) {
+    hours = num / 60;
+  } else {
+    hours = num;
   }
-  if (hLower.includes("sec") || hLower.includes("(s)") || num > 1440) {
-    return Number((num / 3600).toFixed(2));
-  }
-  if (hLower.includes("min") || num > 20) {
-    return Number((num / 60).toFixed(2));
-  }
-  return Number(num.toFixed(2));
+
+  // Strictly reject implausible durations rather than silently clamping garbage to 12 hrs
+  return hours >= 0.5 && hours <= 16 ? Number(hours.toFixed(2)) : null;
 }
 
 export function parseWearableExportFile(content: string, filename = "export.csv") {
@@ -503,12 +516,19 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
 
   const headers = parseRow(lines[0]).map((h) => h.toLowerCase());
   const rawRows = lines.slice(1).map(parseRow);
-  const idxOf = (patterns: string[], exclude: string[] = []) =>
-    headers.findIndex(
-      (h) => patterns.some((p) => h.includes(p)) && !exclude.some((ex) => h.includes(ex))
-    );
 
-  const dateIdx = idxOf(["date", "cycle start", "sleep onset", "start time", "day"]);
+  // Strict priority-ordered matcher: patterns[0] is checked across all columns BEFORE patterns[1]
+  const idxOf = (patterns: string[], exclude: string[] = []) => {
+    for (const p of patterns) {
+      const idx = headers.findIndex(
+        (h) => h.includes(p) && !exclude.some((ex) => h.includes(ex))
+      );
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  };
+
+  const dateIdx = idxOf(["cycle start", "sleep onset", "date", "start time", "day"]);
   // Order rows newest-first if a valid date column is present
   const rows = [...rawRows];
   if (dateIdx >= 0 && rows.length > 1) {
@@ -519,21 +539,38 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
     }
   }
 
-  const hrvIdx = idxOf(["hrv", "heart rate variability", "rmssd"]);
+  const napIdx = idxOf(["nap"]);
+  const isSleepFile =
+    lowerName.includes("sleep") ||
+    headers.some((h) => h.includes("bedtime") || h.includes("sleep score") || h.includes("asleep duration") || h.includes("deep (sws)"));
+
+  const hrvIdx = idxOf(["heart rate variability", "hrv", "rmssd"]);
   const rhrIdx = idxOf(["resting heart", "rhr"]);
-  const sleepIdx = idxOf(
-    ["asleep duration", "total sleep", "sleep duration", "sleep hours", "sleep time", "time asleep", "duration asleep", "sleep"],
-    ["score", "performance", "efficiency", "need", "debt", "onset", "consistency", "deep", "rem", "light", "awake"]
+  const sleepExcludes = [
+    "score", "performance", "efficiency", "need", "debt", "onset", "start", "end",
+    "bedtime", "wake", "consistency", "deep", "rem", "light", "awake", "stage",
+    "disturbance", "cycle", "quality", "nap", "deficit", "goal", "target",
+    "respiratory", "spo2", "temp", "hrv", "heart", "date", "zone", "in bed",
+  ];
+  let sleepIdx = idxOf(
+    ["asleep duration", "total sleep", "sleep duration", "sleep hours", "time asleep", "duration asleep", "sleep time", "sleep"],
+    sleepExcludes
   );
-  const deepIdx = idxOf(["deep (sws)", "deep sleep", "deep duration", "sws duration"]);
-  const remIdx = idxOf(["rem sleep", "rem duration"]);
+  if (sleepIdx < 0 && isSleepFile) {
+    sleepIdx = idxOf(["duration"], sleepExcludes);
+  }
+  const deepIdx = idxOf(["deep (sws)", "deep sleep", "deep duration", "sws duration", "deep"]);
+  const remIdx = idxOf(["rem duration", "rem sleep", "rem"]);
   const restorativeIdx = idxOf(["restorative", "rem+deep", "rem + deep"]);
   const strainIdx = idxOf(["day strain", "strain", "training load"]);
-  const calIdx = idxOf(["calories", "energy burned", "active kcal"]);
+  const calIdx = idxOf(["active calories", "active kcal", "calories", "energy burned"]);
   const vo2Idx = idxOf(["vo2"]);
   const actTypeIdx = idxOf(["activity type", "sport", "workout type", "modality"]);
-  const titleIdx = idxOf(["title", "activity name", "name"]);
-  const timeIdx = idxOf(["moving time", "elapsed time", "duration", "time"], ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end"]);
+  const titleIdx = idxOf(["title", "activity name"]);
+  const timeIdx = idxOf(
+    ["moving time", "elapsed time", "duration", "time"],
+    ["sleep", "asleep", "deep", "rem", "light", "awake", "start", "end", "bedtime", "wake", "onset", "zone"]
+  );
   const distIdx = idxOf(["distance"]);
 
   let latestBio: Record<string, number | null> = {};
@@ -545,10 +582,12 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
       const n = Number(r[i].replace(/[^0-9.\-]/g, ""));
       return Number.isFinite(n) ? n : null;
     };
+    const isNapRow = napIdx >= 0 && String(r[napIdx] || "").toLowerCase() === "true";
+
     const hrv = grabNum(hrvIdx);
     const rhr = grabNum(rhrIdx);
-    const slp = sleepIdx >= 0 ? parseSleepHoursValue(r[sleepIdx], headers[sleepIdx]) : null;
-    const restPct = grabNum(restorativeIdx);
+    const slp = !isNapRow && sleepIdx >= 0 ? parseSleepHoursValue(r[sleepIdx], headers[sleepIdx]) : null;
+    const restPct = !isNapRow ? grabNum(restorativeIdx) : null;
     const strain = grabNum(strainIdx);
     const cals = grabNum(calIdx);
     const vo2 = grabNum(vo2Idx);
@@ -557,8 +596,8 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
     if (rhr && latestBio.restingHeartRateBpm === undefined) latestBio.restingHeartRateBpm = Math.round(rhr);
     if (slp && latestBio.sleepHours === undefined) {
       latestBio.sleepHours = Number(slp.toFixed(1));
-      if (restPct !== null) {
-        latestBio.restorativeSleepPercent = Math.min(80, Math.max(5, Math.round(restPct)));
+      if (restPct !== null && restPct >= 5 && restPct <= 80) {
+        latestBio.restorativeSleepPercent = Math.round(restPct);
       } else if (deepIdx >= 0 || remIdx >= 0) {
         const dHrs = deepIdx >= 0 ? (parseSleepHoursValue(r[deepIdx], headers[deepIdx]) ?? 0) : 0;
         const rHrs = remIdx >= 0 ? (parseSleepHoursValue(r[remIdx], headers[remIdx]) ?? 0) : 0;
@@ -571,7 +610,7 @@ export function parseWearableExportFile(content: string, filename = "export.csv"
     if (cals && latestBio.activeCalories === undefined) latestBio.activeCalories = Math.round(cals);
     if (vo2 && latestBio.vo2Max === undefined) latestBio.vo2Max = Number(vo2.toFixed(1));
 
-    if (actTypeIdx >= 0 || titleIdx >= 0) {
+    if (!isSleepFile && (actTypeIdx >= 0 || titleIdx >= 0)) {
       const sport = (actTypeIdx >= 0 ? r[actTypeIdx] : "") || (titleIdx >= 0 ? r[titleIdx] : "") || "Workout";
       const rawTime = timeIdx >= 0 ? r[timeIdx] || "" : "";
       let mins = 40;

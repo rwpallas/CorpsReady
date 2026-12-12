@@ -449,6 +449,39 @@ test("Sleep upload parser accurately handles WHOOP minutes + Deep/REM, multi-row
   assert.equal(oRes.biometrics.hrvMs, 78);
 });
 
+test("Sleep parser never mistakes timestamps, scores, or naps for 12.0 hrs and handles Garmin Duration column", async () => {
+  const { parseWearableExportFile } = await import("../src/providers/registry.ts");
+
+  // WHOOP sleeps.csv with timestamp columns BEFORE Asleep duration (min) and a Nap=true row on top
+  const whoopTrickyCsv = [
+    "Cycle start time,Sleep onset,Wake onset,Nap,Sleep performance %,Asleep duration (min),Deep (SWS) duration (min),REM duration (min)",
+    "2026-12-12 13:00:00,2026-12-12 13:15:00,2026-12-12 13:45:00,true,100,30,5,5",
+    "2026-12-11 22:30:00,2026-12-11 22:35:00,2026-12-12 06:00:00,false,88,444,98,95",
+  ].join("\n");
+  const wRes = parseWearableExportFile(whoopTrickyCsv, "sleeps.csv");
+  assert.equal(wRes.biometrics.sleepHours, 7.4);
+  assert.equal(wRes.biometrics.restorativeSleepPercent, 43);
+  assert.equal(wRes.workouts.length, 0);
+
+  // Garmin Sleep CSV with Sleep Start Time, Bedtime, and plain "Duration" column
+  const garminTrickyCsv = [
+    "Date,Sleep Start Time,Bedtime,Sleep Score,Duration,Deep,REM",
+    "2026-12-12,2026-12-11 22:15:00,10:15 PM,84,7h 24m,1h 30m,1h 45m",
+  ].join("\n");
+  const gRes = parseWearableExportFile(garminTrickyCsv, "Sleep.csv");
+  assert.equal(gRes.biometrics.sleepHours, 7.4);
+  assert.equal(gRes.biometrics.restorativeSleepPercent, 44);
+  assert.equal(gRes.workouts.length, 0);
+
+  // Timestamp-only sleep column must return undefined (never clamped to 12)
+  const timestampOnlyCsv = [
+    "Date,Sleep Start,Calories",
+    "2026-12-12,2026-12-11 22:15:00,650",
+  ].join("\n");
+  const tRes = parseWearableExportFile(timestampOnlyCsv, "activities.csv");
+  assert.equal(tRes.biometrics.sleepHours, undefined);
+});
+
 
 
 
