@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CorpsReady" />
+  <meta name="apple-mobile-web-app-title" content="ATHENA" />
   <meta name="theme-color" content="#0b0d0c" />
   <link rel="manifest" href="./manifest.json" />
-  <title>CorpsReady — USMC Total Fitness &amp; Biometric Readiness Prototype</title>
+  <title>ATHENA — Adaptive Tactical Human Endurance and Nutritional Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -53,10 +53,10 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-wide text-[#f2f4f2]">CORPSREADY</h1>
+            <h1 class="text-base sm:text-lg font-bold tracking-widest text-[#f2f4f2]">ATHENA</h1>
             <span class="text-xs px-2 py-0.5 rounded-full bg-[#242e1b] text-[#9ec16a] border border-[#3e522d] font-mono">iOS 17+ / watchOS</span>
           </div>
-          <p class="text-xs text-[#9ca69f]">USMC Biometric Readiness, Tailored Plans, Macros &amp; Total Fitness Prototype</p>
+          <p class="text-xs text-[#9ca69f]">Adaptive Tactical Human Endurance and Nutritional Analytics</p>
         </div>
       </div>
 
@@ -196,7 +196,7 @@
           <div class="flex items-center gap-4">
             <div class="w-40 shrink-0 rounded-[26px] bg-[#0a0c0b] border-2 border-[#39423d] p-3 text-center space-y-2 shadow-inner">
               <div class="flex items-center justify-between text-[11px] font-mono">
-                <span class="text-[#d6b244] font-bold">CR</span>
+                <span class="text-[#d6b244] font-bold">ATHENA</span>
                 <span id="watchReadyPill" class="text-[#4caf7d] font-bold">86%</span>
               </div>
               <div class="rounded-lg bg-[#181d1a] py-1.5 px-2">
@@ -394,7 +394,9 @@
         restDaysPerWeek: 1,
         includeFullMobilityDay: true,
         equipmentAccess: "fullGym",
-        jointGuardrail: "none"
+        jointGuardrail: "none",
+        targetPftScore: 285,
+        targetCftScore: 285
       },
       wearables: [
         { id: "apple", name: "Apple Health / Watch", transport: "On-Device HealthKit", connected: true, metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Just now" },
@@ -433,6 +435,9 @@
       const cap = Math.max(25, Number(c.maxSessionMinutes) || 60);
       const restDays = clamp(Number(c.restDaysPerWeek) || 0, 0, 3);
       const pft = scorePFT();
+      const cft = scoreCFT();
+      const pftGap = Math.max(0, (c.targetPftScore || 285) - pft.total);
+      const cftGap = Math.max(0, (c.targetCftScore || 285) - cft.total);
 
       const raw = goal.sessions(deload).map(s => {
         const allowLong = Boolean(s.weekendLong && c.allowWeekendLongSession);
@@ -454,9 +459,22 @@
         return { ...s, mins, rx };
       });
 
-      // Individualize for USMC PFT weak spots automatically
-      if (state.pft.pullUps < 18 && raw.length > 0) {
-        raw[0].rx += ` • PFT Focus: Add 3xSubmax Grease-the-Groove pull-ups (currently ${state.pft.pullUps} reps).`;
+      // Individualize directly against the user's chosen PFT & CFT goal score gaps
+      if (pftGap > 0 && raw.length > 0) {
+        const weakestPft = [
+          { name: "Pull-Ups", pts: pft.pullPts, cue: "Add 4xSubmax pull-up sets (+weighted negatives)" },
+          { name: "Plank", pts: pft.plankPts, cue: "Add 3xMax-tension plank holds toward 3:45" },
+          { name: "3-Mile Run", pts: pft.runPts, cue: "Finish with 4x400m at goal 3-mile race pace" }
+        ].sort((a, b) => a.pts - b.pts)[0];
+        raw[0].rx += ` • PFT Goal (+${pftGap} pts to ${c.targetPftScore}): Priority ${weakestPft.name} — ${weakestPft.cue}.`;
+      }
+      if (cftGap > 0 && raw.length > 1) {
+        const weakestCft = [
+          { name: "880 yd MTC", pts: cft.mtcPts, cue: "Add 4x200m fast-turnover strides" },
+          { name: "Ammo Can Lifts", pts: cft.ammoPts, cue: "Add 2x45s rapid 30 lb overhead press sets" },
+          { name: "Maneuver Under Fire", pts: cft.mufPts, cue: "Add 3x50m loaded shuttle/drag sprints" }
+        ].sort((a, b) => a.pts - b.pts)[0];
+        raw[1].rx += ` • CFT Goal (+${cftGap} pts to ${c.targetCftScore}): Priority ${weakestCft.name} — ${weakestCft.cue}.`;
       }
 
       const daySlots = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
@@ -900,8 +918,8 @@
               <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Active Mission &amp; Standards</span>
               <span class="text-xs px-2 py-0.5 rounded-full border ${bcp.badgeClass}">${bcp.status}</span>
             </div>
-            <div class="text-sm font-bold text-[#f2f4f2]">${GOALS[state.selectedGoal].name}</div>
-            <div class="text-xs font-mono text-[#9ca69f]">PFT ${pft.total}/300 (${pft.cls}) • CFT ${cft.total}/300 (${cft.cls})</div>
+            <div class="text-sm font-bold text-[#f2f4f2]">${state.selectedGoal === 'custom' ? state.constraints.customGoalTitle : GOALS[state.selectedGoal].name}</div>
+            <div class="text-xs font-mono text-[#9ca69f]">PFT ${pft.total} → ${state.constraints.targetPftScore} • CFT ${cft.total} → ${state.constraints.targetCftScore}</div>
           </div>
         </div>
       `;
@@ -1113,19 +1131,39 @@
             </div>
           </div>
 
-          <!-- Interactive USMC PFT & CFT Calculator -->
+          <!-- Interactive USMC PFT & CFT Current + Individualized Goal Engine -->
           <div class="tac-surface rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC PFT &amp; CFT Score Engine</span>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC PFT &amp; CFT Current vs. Goal Scores</span>
               ${(pft.total >= 285 && cft.total >= 285) ? `<span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#1d3124] text-[#6ce09e] border border-[#31583e]">285+ BCP EXEMPT</span>` : ''}
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2">
+              <!-- PFT Current & Target Goal -->
+              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2.5">
                 <div class="flex justify-between items-center">
                   <span class="text-xs font-bold text-[#f2f4f2]">PFT SCORE</span>
-                  <span class="font-mono text-sm font-bold text-[#d6b244]">${pft.total}/300 (${pft.cls})</span>
+                  <span class="font-mono text-xs font-bold text-[#d6b244]">${pft.total} / ${c.targetPftScore} Goal</span>
                 </div>
+
+                <!-- Individualized Target PFT Picker -->
+                <div class="p-2 rounded-lg bg-[#121614] border border-[#28312c] space-y-1.5">
+                  <div class="flex justify-between items-center text-[11px]">
+                    <span class="text-[#9ca69f] font-semibold">MY PFT GOAL</span>
+                    <span class="font-mono font-bold ${pft.total >= c.targetPftScore ? 'text-[#4caf7d]' : 'text-[#d6b244]'}">${c.targetPftScore}/300 (${pft.total >= c.targetPftScore ? 'MET ✓' : `+${c.targetPftScore - pft.total} pts`})</span>
+                  </div>
+                  <input type="range" min="150" max="300" step="1" value="${c.targetPftScore}" oninput="updateConstraint('targetPftScore', Number(this.value))" class="w-full"/>
+                  <div class="grid grid-cols-4 gap-1">
+                    ${[235, 265, 285, 300].map(v => `
+                      <button onclick="updateConstraint('targetPftScore', ${v})" class="py-0.5 rounded text-[11px] font-mono transition ${c.targetPftScore === v ? 'bg-[#c9a227] text-[#0e100f] font-bold' : 'bg-[#1c221f] text-[#9ca69f] hover:text-white'}">${v}</button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.round((pft.total / Math.max(1, c.targetPftScore)) * 100))}%;background:${pft.total >= c.targetPftScore ? '#4caf7d' : '#c9a227'}"></div>
+                </div>
+
                 <div class="text-xs">
                   <div class="flex justify-between"><span>Pull-Ups</span><span class="font-mono">${state.pft.pullUps} (${pft.pullPts} pts)</span></div>
                   <input type="range" min="0" max="28" value="${state.pft.pullUps}" oninput="updatePFT('pullUps', this.value)" class="w-full"/>
@@ -1140,11 +1178,31 @@
                 </div>
               </div>
 
-              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2">
+              <!-- CFT Current & Target Goal -->
+              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2.5">
                 <div class="flex justify-between items-center">
                   <span class="text-xs font-bold text-[#f2f4f2]">CFT SCORE</span>
-                  <span class="font-mono text-sm font-bold text-[#87a35a]">${cft.total}/300 (${cft.cls})</span>
+                  <span class="font-mono text-xs font-bold text-[#87a35a]">${cft.total} / ${c.targetCftScore} Goal</span>
                 </div>
+
+                <!-- Individualized Target CFT Picker -->
+                <div class="p-2 rounded-lg bg-[#121614] border border-[#28312c] space-y-1.5">
+                  <div class="flex justify-between items-center text-[11px]">
+                    <span class="text-[#9ca69f] font-semibold">MY CFT GOAL</span>
+                    <span class="font-mono font-bold ${cft.total >= c.targetCftScore ? 'text-[#4caf7d]' : 'text-[#87a35a]'}">${c.targetCftScore}/300 (${cft.total >= c.targetCftScore ? 'MET ✓' : `+${c.targetCftScore - cft.total} pts`})</span>
+                  </div>
+                  <input type="range" min="150" max="300" step="1" value="${c.targetCftScore}" oninput="updateConstraint('targetCftScore', Number(this.value))" class="w-full"/>
+                  <div class="grid grid-cols-4 gap-1">
+                    ${[235, 265, 285, 300].map(v => `
+                      <button onclick="updateConstraint('targetCftScore', ${v})" class="py-0.5 rounded text-[11px] font-mono transition ${c.targetCftScore === v ? 'bg-[#6b7f47] text-white font-bold' : 'bg-[#1c221f] text-[#9ca69f] hover:text-white'}">${v}</button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.round((cft.total / Math.max(1, c.targetCftScore)) * 100))}%;background:${cft.total >= c.targetCftScore ? '#4caf7d' : '#7ea14e'}"></div>
+                </div>
+
                 <div class="text-xs">
                   <div class="flex justify-between"><span>880 yd MTC</span><span class="font-mono">${fmtTime(state.cft.mtcSec)} (${cft.mtcPts} pts)</span></div>
                   <input type="range" min="150" max="240" step="2" value="${state.cft.mtcSec}" oninput="updateCFT('mtcSec', this.value)" class="w-full"/>
@@ -1573,10 +1631,10 @@
     };
 
     // ===== LOCALSTORAGE PERSISTENCE (ON-DEVICE iPHONE STORAGE) =====
-    const STORAGE_KEY = "corpsready_iphone_state_v1";
+    const STORAGE_KEY = "athena_iphone_state_v1";
     function loadSavedState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("corpsready_iphone_state_v1");
         if (!raw) return;
         const saved = JSON.parse(raw);
         if (saved.profile) Object.assign(state.profile, saved.profile);

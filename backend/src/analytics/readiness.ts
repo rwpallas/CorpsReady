@@ -180,6 +180,10 @@ export interface PlanConstraintsInput {
   restDaysPerWeek: number;
   includeFullMobilityDay: boolean;
   readinessScore: number;
+  currentPftScore?: number;
+  targetPftScore?: number;
+  currentCftScore?: number;
+  targetCftScore?: number;
 }
 
 export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
@@ -189,6 +193,13 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
   const daySlots = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
   const restSlots = new Set(["SUN", "WED", "FRI"].slice(0, restDays));
   const mobilityDay = input.includeFullMobilityDay ? (restSlots.has("THU") ? "TUE" : "THU") : null;
+
+  const targetPftScore = Math.min(300, Math.max(150, Math.round(input.targetPftScore ?? 285)));
+  const targetCftScore = Math.min(300, Math.max(150, Math.round(input.targetCftScore ?? 285)));
+  const currentPftScore = input.currentPftScore ?? 275;
+  const currentCftScore = input.currentCftScore ?? 280;
+  const pftPointsNeeded = Math.max(0, targetPftScore - currentPftScore);
+  const cftPointsNeeded = Math.max(0, targetCftScore - currentCftScore);
 
   const baseQueue =
     input.goal === "ultra50K"
@@ -226,11 +237,14 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
   });
 
   return {
+    app: "ATHENA",
     goal: input.goal,
     customGoalTitle: input.customGoalTitle ?? null,
     deloadApplied: deload,
     restDaysCount: schedule.filter((d) => d.modality === "rest").length,
     hasFullMobilityDay: schedule.some((d) => d.modality === "yoga"),
+    pftGoal: { current: currentPftScore, target: targetPftScore, pointsNeeded: pftPointsNeeded },
+    cftGoal: { current: currentCftScore, target: targetCftScore, pointsNeeded: cftPointsNeeded },
     schedule,
   };
 }

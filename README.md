@@ -1,6 +1,6 @@
-# CorpsReady — USMC iOS, watchOS & COTS Wearable Performance Platform
+# ATHENA — Adaptive Tactical Human Endurance and Nutritional Analytics
 
-CorpsReady is an offline-first, OPSEC-safe iOS 17+ / watchOS 10+ application and lightweight OAuth2 wearable connector backend engineered specifically for U.S. Marines.
+**ATHENA** is an offline-first, OPSEC-safe iOS 17+ / watchOS 10+ application, installable iPhone PWA, and lightweight OAuth2 wearable connector backend engineered specifically for U.S. Marines.
 
 ## Core Capabilities
 

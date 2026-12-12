@@ -39,7 +39,8 @@ export function createServer() {
 
     if (req.method === "GET" && path === "/health") {
       return sendJson(res, 200, {
-        service: "corpsready-wearable-connector",
+        service: "athena-wearable-connector",
+        fullName: "ATHENA — Adaptive Tactical Human Endurance and Nutritional Analytics",
         status: "ok",
         opsecPolicy: "gps_stripped_by_default",
         providers: Object.keys(WEARABLE_PROVIDERS),
@@ -125,6 +126,10 @@ export function createServer() {
           restDaysPerWeek: Number(body.restDaysPerWeek ?? 1),
           includeFullMobilityDay: body.includeFullMobilityDay !== false,
           readinessScore: Number(body.readinessScore ?? 82),
+          currentPftScore: body.currentPftScore !== undefined ? Number(body.currentPftScore) : undefined,
+          targetPftScore: body.targetPftScore !== undefined ? Number(body.targetPftScore) : undefined,
+          currentCftScore: body.currentCftScore !== undefined ? Number(body.currentCftScore) : undefined,
+          targetCftScore: body.targetCftScore !== undefined ? Number(body.targetCftScore) : undefined,
         })
       );
     }

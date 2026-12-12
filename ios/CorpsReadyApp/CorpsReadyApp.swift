@@ -88,7 +88,13 @@ public final class AppCoordinator: ObservableObject {
     }
 
     public var trainingPlan: TailoredTrainingPlan {
-        TrainingPlanGenerator.generateWeeklyPlan(goal: selectedGoal, readiness: readiness, constraints: trainingConstraints)
+        TrainingPlanGenerator.generateWeeklyPlan(
+            goal: selectedGoal,
+            readiness: readiness,
+            constraints: trainingConstraints,
+            currentPFT: pftScore,
+            currentCFT: cftScore
+        )
     }
 
     public var pftScore: PFTScoreBreakdown {
@@ -124,7 +130,7 @@ public final class AppCoordinator: ObservableObject {
         var error: NSError?
         if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
             isUnlocked = false
-            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock CorpsReady biometric and tactical readiness data") { success, _ in
+            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock ATHENA biometric and tactical readiness data") { success, _ in
                 Task { @MainActor in
                     self.isUnlocked = success
                 }
@@ -151,7 +157,7 @@ public struct CorpsReadyApp: App {
                         Image(systemName: "lock.shield.fill")
                             .font(.system(size: 52))
                             .foregroundStyle(TacticalTheme.gold)
-                        Text("CORPSREADY LOCKED")
+                        Text("ATHENA LOCKED")
                             .font(.headline.weight(.bold))
                             .foregroundStyle(TacticalTheme.textPrimary)
                         Button("Authenticate with Face ID") {

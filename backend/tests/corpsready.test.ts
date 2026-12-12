@@ -169,11 +169,18 @@ test("Individualized planner supports 50K Ultramarathon and enforces 60m time ca
     restDaysPerWeek: 1,
     includeFullMobilityDay: true,
     readinessScore: 84,
+    currentPftScore: 268,
+    targetPftScore: 290,
+    currentCftScore: 282,
+    targetCftScore: 295,
   });
 
+  assert.equal(strictPlan.app, "ATHENA");
   assert.equal(strictPlan.schedule.length, 7);
   assert.equal(strictPlan.restDaysCount, 1);
   assert.equal(strictPlan.hasFullMobilityDay, true);
+  assert.equal(strictPlan.pftGoal.pointsNeeded, 22);
+  assert.equal(strictPlan.cftGoal.pointsNeeded, 13);
   assert.ok(strictPlan.schedule.every((d) => d.durationMinutes <= 60));
 
   const weekendLongPlan = synthesizeIndividualizedPlan({

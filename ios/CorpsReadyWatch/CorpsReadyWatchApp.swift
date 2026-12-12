@@ -25,7 +25,7 @@ struct WatchTacticalDashboardView: View {
         ScrollView {
             VStack(spacing: 10) {
                 HStack {
-                    Text("CORPSREADY")
+                    Text("ATHENA")
                         .font(.caption2.bold())
                         .foregroundStyle(Color(red: 0.79, green: 0.64, blue: 0.15))
                     Spacer()

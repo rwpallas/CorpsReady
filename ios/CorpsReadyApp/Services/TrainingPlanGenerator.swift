@@ -93,7 +93,9 @@ public enum TrainingPlanGenerator {
     public static func generateWeeklyPlan(
         goal: MissionGoal,
         readiness: ReadinessAssessment,
-        constraints: TrainingConstraints = TrainingConstraints()
+        constraints: TrainingConstraints = TrainingConstraints(),
+        currentPFT: PFTScoreBreakdown? = nil,
+        currentCFT: CFTScoreBreakdown? = nil
     ) -> TailoredTrainingPlan {
         let deload = readiness.band == .recovery
         let capMins = max(25, constraints.maxSessionMinutes)
@@ -238,10 +240,14 @@ public enum TrainingPlanGenerator {
             }
         }
 
-        let constraintSummary = "Cap: \(capMins)m\(constraints.allowWeekendLongSession ? " (Sat long allowed)" : " strict") • \(restDays) Rest Day\(restDays == 1 ? "" : "s") • \(constraints.includeFullMobilityDay ? "1 Full Mobility Day" : "No Mobility Day")"
+        let pftGap = currentPFT.map { max(0, constraints.targetPFTScore - $0.totalScore) } ?? 0
+        let cftGap = currentCFT.map { max(0, constraints.targetCFTScore - $0.totalScore) } ?? 0
+        let goalGapTag = "PFT Goal \(constraints.targetPFTScore)\(pftGap > 0 ? " (+\(pftGap) pts)" : " ✓") • CFT Goal \(constraints.targetCFTScore)\(cftGap > 0 ? " (+\(cftGap) pts)" : " ✓")"
+
+        let constraintSummary = "Cap: \(capMins)m\(constraints.allowWeekendLongSession ? " (Sat long allowed)" : " strict") • \(restDays) Rest • \(constraints.includeFullMobilityDay ? "1 Mobility Day" : "No Mobility") • \(goalGapTag)"
         let note = deload
             ? "Auto-Regulated (Readiness \(readiness.score)): Load scaled 30%. \(constraintSummary)"
-            : "Individualized Plan (Readiness \(readiness.score)): \(constraintSummary)"
+            : "ATHENA Plan (Readiness \(readiness.score)): \(constraintSummary)"
 
         let totalWks = goal == .custom ? constraints.customWeeks : goal.durationWeeks
         let phase = goal == .custom ? "Custom Build — \(constraints.customGoalTitle)" : "Build Phase — Individualized \(goal.rawValue)"

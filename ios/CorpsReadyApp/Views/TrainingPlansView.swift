@@ -99,14 +99,22 @@ public struct TrainingPlansView: View {
                         Stepper("Plank: \(formatTime(coordinator.pftInput.plankSeconds))", value: $coordinator.pftInput.plankSeconds, in: 60...240, step: 15)
                         Stepper("3-Mile Run: \(formatTime(coordinator.pftInput.threeMileRunSeconds))", value: $coordinator.pftInput.threeMileRunSeconds, in: 1020...1800, step: 15)
 
+                        Divider().overlay(TacticalTheme.border)
+
+                        Stepper("Target PFT Goal: \(coordinator.trainingConstraints.targetPFTScore)/300", value: $coordinator.trainingConstraints.targetPFTScore, in: 150...300, step: 5)
+                        Stepper("Target CFT Goal: \(coordinator.trainingConstraints.targetCFTScore)/300", value: $coordinator.trainingConstraints.targetCFTScore, in: 150...300, step: 5)
+
+                        let pftGap = max(0, coordinator.trainingConstraints.targetPFTScore - pft.totalScore)
+                        let cftGap = max(0, coordinator.trainingConstraints.targetCFTScore - cft.totalScore)
+
                         HStack {
-                            Text("PFT Score: \(pft.totalScore)/300 (\(pft.classification))")
-                                .font(.subheadline.bold().monospacedDigit())
-                                .foregroundStyle(TacticalTheme.textPrimary)
+                            Text("PFT: \(pft.totalScore) → \(coordinator.trainingConstraints.targetPFTScore) (\(pftGap == 0 ? "Goal Met" : "+\(pftGap) pts"))")
+                                .font(.caption.bold().monospacedDigit())
+                                .foregroundStyle(pftGap == 0 ? TacticalTheme.readyGreen : TacticalTheme.gold)
                             Spacer()
-                            Text("CFT: \(cft.totalScore)/300")
-                                .font(.subheadline.bold().monospacedDigit())
-                                .foregroundStyle(TacticalTheme.olive)
+                            Text("CFT: \(cft.totalScore) → \(coordinator.trainingConstraints.targetCFTScore) (\(cftGap == 0 ? "Goal Met" : "+\(cftGap) pts"))")
+                                .font(.caption.bold().monospacedDigit())
+                                .foregroundStyle(cftGap == 0 ? TacticalTheme.readyGreen : TacticalTheme.olive)
                         }
                     }
                     .tacticalCard()

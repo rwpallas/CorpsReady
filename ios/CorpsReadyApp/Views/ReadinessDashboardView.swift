@@ -190,7 +190,7 @@ public struct ReadinessDashboardView: View {
                         Text(coordinator.selectedGoal.rawValue)
                             .font(.headline)
                             .foregroundStyle(TacticalTheme.textPrimary)
-                        Text("PFT: \(coordinator.pftScore.totalScore)/300 (\(coordinator.pftScore.classification))  •  CFT: \(coordinator.cftScore.totalScore)/300")
+                        Text("PFT: \(coordinator.pftScore.totalScore) → \(coordinator.trainingConstraints.targetPFTScore)  •  CFT: \(coordinator.cftScore.totalScore) → \(coordinator.trainingConstraints.targetCFTScore)")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(TacticalTheme.textSecondary)
                     }
@@ -199,7 +199,7 @@ public struct ReadinessDashboardView: View {
                 .padding()
             }
             .background(TacticalTheme.background)
-            .navigationTitle("CorpsReady")
+            .navigationTitle("ATHENA")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

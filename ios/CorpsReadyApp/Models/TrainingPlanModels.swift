@@ -83,6 +83,10 @@ public struct TrainingConstraints: Codable {
     public var includeFullMobilityDay: Bool
     public var equipmentAccess: EquipmentAccess
     public var jointGuardrail: JointGuardrail
+    /// Individualized USMC PFT target goal score (150...300).
+    public var targetPFTScore: Int
+    /// Individualized USMC CFT target goal score (150...300).
+    public var targetCFTScore: Int
 
     public init(
         customGoalTitle: String = "Sub-20:00 3-Mile + 23 Pull-Ups",
@@ -93,7 +97,9 @@ public struct TrainingConstraints: Codable {
         restDaysPerWeek: Int = 1,
         includeFullMobilityDay: Bool = true,
         equipmentAccess: EquipmentAccess = .fullGym,
-        jointGuardrail: JointGuardrail = .none
+        jointGuardrail: JointGuardrail = .none,
+        targetPFTScore: Int = 285,
+        targetCFTScore: Int = 285
     ) {
         self.customGoalTitle = customGoalTitle
         self.customFocus = customFocus
@@ -104,6 +110,8 @@ public struct TrainingConstraints: Codable {
         self.includeFullMobilityDay = includeFullMobilityDay
         self.equipmentAccess = equipmentAccess
         self.jointGuardrail = jointGuardrail
+        self.targetPFTScore = targetPFTScore
+        self.targetCFTScore = targetCFTScore
     }
 }
 
