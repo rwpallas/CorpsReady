@@ -1,6 +1,97 @@
 import Foundation
 import SwiftData
 
+public enum ServiceBranch: String, Codable, CaseIterable, Identifiable {
+    case usmc = "U.S. Marine Corps"
+    case army = "U.S. Army"
+    case navy = "U.S. Navy"
+    case airForce = "U.S. Air Force"
+    case spaceForce = "U.S. Space Force"
+    case coastGuard = "U.S. Coast Guard"
+
+    public var id: String { rawValue }
+
+    public var shortName: String {
+        switch self {
+        case .usmc: return "USMC"
+        case .army: return "Army"
+        case .navy: return "Navy"
+        case .airForce: return "USAF"
+        case .spaceForce: return "USSF"
+        case .coastGuard: return "USCG"
+        }
+    }
+
+    public var memberTitle: String {
+        switch self {
+        case .usmc: return "Marine"
+        case .army: return "Soldier"
+        case .navy: return "Sailor"
+        case .airForce: return "Airman"
+        case .spaceForce: return "Guardian"
+        case .coastGuard: return "Coast Guardsman"
+        }
+    }
+
+    public var primaryTestName: String {
+        switch self {
+        case .usmc: return "USMC PFT & CFT"
+        case .army: return "Army Fitness Test (AFT)"
+        case .navy: return "Navy PRT"
+        case .airForce: return "Air Force PFRA"
+        case .spaceForce: return "Space Force HPA"
+        case .coastGuard: return "Coast Guard PFT"
+        }
+    }
+
+    public var orderReference: String {
+        switch self {
+        case .usmc: return "MCO 6100.13A w/ Admin CH-5"
+        case .army: return "Army Directive 2025-06 (Jun 2025)"
+        case .navy: return "Navy PRT Guide-5A (Dec 2025)"
+        case .airForce: return "AFMAN 36-2905 (Mar 2026)"
+        case .spaceForce: return "SPFMAN 36-2905 (Jan 2026)"
+        case .coastGuard: return "COMDTINST 6100.1 (Jul 2026)"
+        }
+    }
+
+    public var bodyCompPolicyName: String {
+        switch self {
+        case .usmc: return "USMC BCP (MCO 6110.3A)"
+        case .army: return "Army Body Composition (AR 600-9)"
+        case .navy: return "Navy BCA (WHtR < 0.55)"
+        case .airForce: return "Air Force PFRA WHtR (20 pts)"
+        case .spaceForce: return "Space Force WHtR (< 0.55)"
+        case .coastGuard: return "Coast Guard Body Comp (COMDTINST 1020.8I)"
+        }
+    }
+
+    public var maxCompositeScore: Int {
+        switch self {
+        case .usmc: return 300
+        case .army: return 500
+        case .navy, .airForce, .spaceForce, .coastGuard: return 100
+        }
+    }
+
+    public var minPassingScore: Int {
+        switch self {
+        case .usmc: return 150
+        case .army: return 300
+        case .navy, .coastGuard: return 45
+        case .airForce, .spaceForce: return 75
+        }
+    }
+
+    public var defaultGoalScore: Int {
+        switch self {
+        case .usmc: return 285
+        case .army: return 450
+        case .navy, .airForce, .spaceForce, .coastGuard: return 90
+        }
+    }
+}
+
 public enum BiologicalSex: String, Codable, CaseIterable, Identifiable {
     case male = "Male"
     case female = "Female"
@@ -25,21 +116,24 @@ public enum OperationalTempo: String, Codable, CaseIterable, Identifiable {
 }
 
 public enum BCPStatus: String, Codable {
-    case withinStandards = "Within BCP Standards"
+    case withinStandards = "Within Body Comp Standards"
     case exemptHighPerformance = "Exempt (285+ PFT & CFT)"
     case tapeRequired = "Tape / Body Fat Check Required"
 }
 
 @Model
 public final class MarineProfile {
-    /// OPSEC-safe local alias only (never requires EDIPI, unit, or full legal name).
+    /// OPSEC-safe local alias only (never requires EDIPI, DoD ID, unit, or full legal name).
     public var callsign: String
+    public var serviceBranchRaw: String
     public var age: Int
     public var biologicalSexRaw: String
-    /// Height in inches (USMC BCP standard unit).
+    /// Height in inches.
     public var heightInches: Double
     /// Weight in pounds.
     public var weightLbs: Double
+    /// Waist circumference in inches (for WHtR & tape screening across USAF/USSF/USN/USCG).
+    public var waistInches: Double
     /// Optional estimated or taped body fat percentage.
     public var bodyFatPercent: Double?
     public var tempoRaw: String
@@ -52,11 +146,13 @@ public final class MarineProfile {
     public var updatedAt: Date
 
     public init(
-        callsign: String = "Devil Dog",
+        callsign: String = "Sentinel-01",
+        serviceBranch: ServiceBranch = .usmc,
         age: Int = 25,
         biologicalSex: BiologicalSex = .male,
         heightInches: Double = 70,
         weightLbs: Double = 182,
+        waistInches: Double = 33.5,
         bodyFatPercent: Double? = 14.5,
         tempo: OperationalTempo = .garrison,
         latestPFTScore: Int = 278,
@@ -66,10 +162,12 @@ public final class MarineProfile {
         requireFaceIDLock: Bool = true
     ) {
         self.callsign = callsign
+        self.serviceBranchRaw = serviceBranch.rawValue
         self.age = age
         self.biologicalSexRaw = biologicalSex.rawValue
         self.heightInches = heightInches
         self.weightLbs = weightLbs
+        self.waistInches = waistInches
         self.bodyFatPercent = bodyFatPercent
         self.tempoRaw = tempo.rawValue
         self.latestPFTScore = latestPFTScore
@@ -78,6 +176,11 @@ public final class MarineProfile {
         self.offlineOnlyMode = offlineOnlyMode
         self.requireFaceIDLock = requireFaceIDLock
         self.updatedAt = Date()
+    }
+
+    public var serviceBranch: ServiceBranch {
+        get { ServiceBranch(rawValue: serviceBranchRaw) ?? .usmc }
+        set { serviceBranchRaw = newValue.rawValue }
     }
 
     public var biologicalSex: BiologicalSex {
@@ -90,31 +193,76 @@ public final class MarineProfile {
         set { tempoRaw = newValue.rawValue }
     }
 
-    /// Reference USMC MCO 6110.3A max weight lookup (lbs) for height (rounded to nearest inch, 58–80 in).
+    /// Waist-to-Height Ratio truncated to 2 decimals per AFMAN 36-2905 / SPFMAN 36-2905.
+    public var waistToHeightRatio: Double {
+        guard heightInches > 0 else { return 0 }
+        return floor((waistInches / heightInches) * 100.0) / 100.0
+    }
+
+    /// Reference height-weight maximum (lbs) for height (rounded to nearest inch, 58–80 in).
     public var bcpMaxWeightLbs: Double {
         let h = Int(heightInches.rounded())
+        if serviceBranch == .coastGuard {
+            // USCG COMDTINST 1020.8I screening max weight follows BMI 27.5
+            return (27.5 * Double(h * h) / 703.0).rounded()
+        }
         return USMCBCPStandards.maxWeightLbs(heightInches: h, sex: biologicalSex)
     }
 
-    /// Maximum allowable body fat % by age bracket and biological sex per MCO 6110.3A w/CH-3.
+    /// Maximum allowable body fat % by service, age bracket, and biological sex.
     public var bcpMaxBodyFatPercent: Double {
-        let base = USMCBCPStandards.maxBodyFatPercent(age: age, sex: biologicalSex)
-        // Marines scoring 250+ on both PFT and CFT receive an additional +1% body fat allowance.
-        let bonus = (latestPFTScore >= 250 && latestCFTScore >= 250) ? 1.0 : 0.0
-        return base + bonus
+        switch serviceBranch {
+        case .usmc:
+            let base = USMCBCPStandards.maxBodyFatPercent(age: age, sex: biologicalSex)
+            let bonus = (latestPFTScore >= 250 && latestCFTScore >= 250) ? 1.0 : 0.0
+            return base + bonus
+        case .army:
+            switch biologicalSex {
+            case .male:
+                if age <= 20 { return 20.0 }
+                if age <= 27 { return 22.0 }
+                if age <= 39 { return 24.0 }
+                return 26.0
+            case .female:
+                if age <= 20 { return 30.0 }
+                if age <= 27 { return 32.0 }
+                if age <= 39 { return 34.0 }
+                return 36.0
+            }
+        case .coastGuard:
+            switch biologicalSex {
+            case .male:
+                if age < 30 { return 22.0 }
+                if age < 40 { return 24.0 }
+                return 26.0
+            case .female:
+                if age < 30 { return 32.0 }
+                if age < 40 { return 34.0 }
+                return 36.0
+            }
+        case .navy, .airForce, .spaceForce:
+            return biologicalSex == .male ? 26.0 : 36.0
+        }
     }
 
     public var bcpStatus: BCPStatus {
-        if latestPFTScore >= 285 && latestCFTScore >= 285 {
-            return .exemptHighPerformance
+        switch serviceBranch {
+        case .usmc:
+            if latestPFTScore >= 285 && latestCFTScore >= 285 {
+                return .exemptHighPerformance
+            }
+            if weightLbs <= bcpMaxWeightLbs { return .withinStandards }
+            if let bf = bodyFatPercent, bf <= bcpMaxBodyFatPercent { return .withinStandards }
+            return .tapeRequired
+        case .airForce, .spaceForce, .navy:
+            if waistToHeightRatio < 0.55 { return .withinStandards }
+            if let bf = bodyFatPercent, bf <= bcpMaxBodyFatPercent { return .withinStandards }
+            return .tapeRequired
+        case .army, .coastGuard:
+            if weightLbs <= bcpMaxWeightLbs { return .withinStandards }
+            if let bf = bodyFatPercent, bf <= bcpMaxBodyFatPercent { return .withinStandards }
+            return .tapeRequired
         }
-        if weightLbs <= bcpMaxWeightLbs {
-            return .withinStandards
-        }
-        if let bf = bodyFatPercent, bf <= bcpMaxBodyFatPercent {
-            return .withinStandards
-        }
-        return .tapeRequired
     }
 
     public var weightMarginLbs: Double {

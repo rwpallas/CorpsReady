@@ -1,8 +1,8 @@
 {
-  "name": "ATHENA — Adaptive Tactical Human Endurance and Nutritional Analytics",
-  "short_name": "ATHENA",
-  "description": "Offline-first, OPSEC-safe USMC biometric readiness, BCP, macronutrients, individualized PFT/CFT goal plans, and 4-domain MCTF wellness app.",
-  "start_url": "./index.html",
+  "name": "SENTINEL \u2014 Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity",
+  "short_name": "SENTINEL",
+  "description": "Multi-service military readiness, sleep, endurance, nutrition, and longevity intelligence app (Advisory Only \u2014 Not Official Medical Advice).",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0b0d0c",
   "theme_color": "#0b0d0c",

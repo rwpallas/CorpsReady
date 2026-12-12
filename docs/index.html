@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ATHENA" />
+  <meta name="apple-mobile-web-app-title" content="SENTINEL" />
   <meta name="theme-color" content="#0b0d0c" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>ATHENA — Adaptive Tactical Human Endurance and Nutritional Analytics</title>
+  <link rel="manifest" href="manifest.json" />
+  <title>SENTINEL — Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       background-color: #0b0d0c;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
       color: #f2f4f2;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
@@ -52,11 +50,12 @@
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-widest text-[#f2f4f2]">ATHENA</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-[#242e1b] text-[#9ec16a] border border-[#3e522d] font-mono">iOS 17+ / watchOS</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-widest text-[#f2f4f2]">SENTINEL</h1>
+            <span id="headerBranchBadge" class="text-xs px-2 py-0.5 rounded-full bg-[#242e1b] text-[#9ec16a] border border-[#3e522d] font-mono">USMC</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[#1a1f1c] text-[#d6b244] border border-[#3a3625] font-mono">6-SERVICE • iOS/watchOS</span>
           </div>
-          <p class="text-xs text-[#9ca69f]">Adaptive Tactical Human Endurance and Nutritional Analytics</p>
+          <p class="text-xs text-[#9ca69f]">Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity</p>
         </div>
       </div>
 
@@ -80,7 +79,8 @@
           <div class="px-5 pt-3 pb-2 bg-[#121513] border-b border-[#222824] flex items-center justify-between text-xs font-mono text-[#a3ada7]">
             <span id="iosClock">0545 LCL</span>
             <div class="flex items-center gap-2">
-              <span id="statusCallsign" class="text-[#d6b244] font-semibold">DEVIL DOG</span>
+              <span id="statusBranch" class="px-1.5 py-0.5 rounded bg-[#222b1e] text-[#9ec16a] text-[10px] font-bold">USMC</span>
+              <span id="statusCallsign" class="text-[#d6b244] font-semibold">SENTINEL-01</span>
               <span>•</span>
               <span id="statusWearablesCount">3 SENSORS</span>
             </div>
@@ -104,12 +104,12 @@
               <span class="text-[11px] font-medium">Plans</span>
             </button>
             <button data-tab="wearables" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6l1 3h-8l1-3zm0 18h6l1-3h-8l1 3zM7 6h10a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6l1 3h-8l1-3zm0 18h6l-1-3h-8l1 3zM7 6h10a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>
               <span class="text-[11px] font-medium">Devices</span>
             </button>
             <button data-tab="mctf" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
-              <span class="text-[11px] font-medium">MCTF</span>
+              <span class="text-[11px] font-medium">Wellness</span>
             </button>
             <button data-tab="profile" class="tab-btn py-2.5 px-1 flex flex-col items-center gap-1 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -119,8 +119,8 @@
 
           <!-- Persistent Advisory Notice Footer -->
           <div class="px-4 py-2 bg-[#0b0d0c] border-t border-[#1f2522] flex items-center justify-between gap-2 text-[11px] text-[#87928b]">
-            <span>Advisory tool only • Not medical advice • Unofficial USMC/DoD app</span>
-            <button onclick="openDisclaimerModal()" class="text-[#d6b244] hover:underline shrink-0 font-semibold">Notice</button>
+            <span><strong class="text-[#d6b244]">Advisory Only:</strong> Not medical advice • Independent unofficial DoD/DHS tool</span>
+            <button onclick="openDisclaimerModal()" class="text-[#d6b244] hover:underline shrink-0 font-semibold">Disclaimer</button>
           </div>
         </div>
       </div>
@@ -135,20 +135,20 @@
               </svg>
             </div>
             <div>
-              <h2 class="text-sm font-bold tracking-wide text-[#f2f4f2]">ATHENA — ADVISORY &amp; MEDICAL DISCLAIMER</h2>
-              <p class="text-[11px] text-[#9ca69f]">Adaptive Tactical Human Endurance and Nutritional Analytics</p>
+              <h2 class="text-sm font-bold tracking-wide text-[#f2f4f2]">SENTINEL — ADVISORY &amp; MEDICAL DISCLAIMER</h2>
+              <p class="text-[11px] text-[#9ca69f]">Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity</p>
             </div>
           </div>
 
           <div class="space-y-2.5 text-xs text-[#cfd8d2] leading-relaxed">
-            <p><strong class="text-[#d6b244]">Advisory Tool Only — Not Medical Advice:</strong> ATHENA provides informational fitness, biometric readiness, and nutritional analytics only. It does not constitute medical advice, diagnosis, or treatment. Consult a physician, Military Medical Officer, or Corpsman before making major training or dietary changes.</p>
-            <p><strong class="text-[#d6b244]">Independent / Unofficial Application:</strong> ATHENA is not officially affiliated with, endorsed by, or sponsored by the U.S. Marine Corps or the Department of Defense. Official PFT, CFT, and BCP scores of record come from your command and MCTIMS.</p>
-            <p><strong class="text-[#9ec16a]">OPSEC &amp; Privacy:</strong> Do not enter classified, unit, or deployment details, and avoid capturing sensitive screens or spaces when using camera meal photos.</p>
+            <p><strong class="text-[#d6b244]">Advisory Tool Only — Not Medical Advice:</strong> SENTINEL provides informational sleep, fitness, nutrition, and longevity analytics for advisory purposes only. It does <strong>NOT</strong> constitute medical advice, diagnosis, or treatment. Always consult a qualified physician, Military Medical Officer, Corpsman, or Medic before making major training or dietary changes—especially following injury or illness.</p>
+            <p><strong class="text-[#d6b244]">Independent / Unofficial Application:</strong> SENTINEL is an independent application and is NOT affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), U.S. Marine Corps, U.S. Army, U.S. Navy, U.S. Air Force, U.S. Space Force, or U.S. Coast Guard. Official fitness and body composition scores of record always come from your command.</p>
+            <p><strong class="text-[#9ec16a]">OPSEC &amp; Privacy:</strong> Do not enter classified, unit-identifying, or deployment-sensitive information, and avoid capturing sensitive screens or workspaces when using camera meal scanning.</p>
             <p><strong class="text-[#f07683]">Emergency Support:</strong> For medical emergencies call 911. For 24/7 confidential military crisis support, dial <strong>988 then Press 1</strong> (or text 838255).</p>
           </div>
 
           <button onclick="acceptDisclaimer()" class="w-full py-2.5 rounded-xl bg-tac-scarlet text-white text-xs font-bold tracking-wide">
-            I UNDERSTAND — CONTINUE TO ATHENA
+            I UNDERSTAND — CONTINUE TO SENTINEL
           </button>
         </div>
       </div>
@@ -230,7 +230,7 @@
           <div class="flex items-center gap-4">
             <div class="w-40 shrink-0 rounded-[26px] bg-[#0a0c0b] border-2 border-[#39423d] p-3 text-center space-y-2 shadow-inner">
               <div class="flex items-center justify-between text-[11px] font-mono">
-                <span class="text-[#d6b244] font-bold">ATHENA</span>
+                <span class="text-[#d6b244] font-bold">SENTINEL</span>
                 <span id="watchReadyPill" class="text-[#4caf7d] font-bold">86%</span>
               </div>
               <div class="rounded-lg bg-[#181d1a] py-1.5 px-2">
@@ -247,7 +247,7 @@
               <div class="text-[11px] font-mono text-[#7c8780]">GPS OFF • BLE HR</div>
             </div>
             <div class="text-xs text-[#b5bfb9] space-y-2 leading-relaxed">
-              <p><strong class="text-[#f2f4f2]">Austere / Field Ready:</strong> Logs rucks, PFT/CFT intervals, and HR zones locally without cellular service or GPS breadcrumbing.</p>
+              <p><strong class="text-[#f2f4f2]">Austere / Field Ready:</strong> Logs rucks, service fitness test intervals, and HR zones locally without cellular service or GPS breadcrumbing.</p>
               <p><strong class="text-[#f2f4f2]">Auto-Sync:</strong> Transfers encrypted workout summaries to iPhone via <code class="text-[#d6b244]">WatchConnectivity</code> &amp; HealthKit.</p>
             </div>
           </div>
@@ -270,9 +270,106 @@
       { name: "Lean Steak, Sweet Potato & Greens", cat: "Dinner", kcal: 720, p: 58, c: 68, f: 22 }
     ];
 
+    const SERVICE_BRANCHES = {
+      usmc: {
+        id: "usmc", name: "U.S. Marine Corps", short: "USMC", member: "Marine",
+        testName: "USMC PFT & CFT", orderRef: "MCO 6100.13A w/ Admin CH-5",
+        bodyCompPolicy: "USMC BCP (MCO 6110.3A)", maxScore: 300, minPass: 150, defaultGoal: 285,
+        goalPresets: [235, 265, 285, 300],
+        accent: "#a6192e"
+      },
+      army: {
+        id: "army", name: "U.S. Army", short: "ARMY", member: "Soldier",
+        testName: "Army Fitness Test (AFT)", orderRef: "Army Dir 2025-06 (Jun 2025)",
+        bodyCompPolicy: "Army Body Comp (AR 600-9)", maxScore: 500, minPass: 300, defaultGoal: 450,
+        goalPresets: [350, 400, 450, 500],
+        accent: "#556b2f"
+      },
+      navy: {
+        id: "navy", name: "U.S. Navy", short: "NAVY", member: "Sailor",
+        testName: "Navy PRT", orderRef: "Guide-5A (Dec 2025)",
+        bodyCompPolicy: "Navy BCA (WHtR < 0.55)", maxScore: 100, minPass: 45, defaultGoal: 90,
+        goalPresets: [60, 75, 90, 100],
+        accent: "#2e5a88"
+      },
+      airForce: {
+        id: "airForce", name: "U.S. Air Force", short: "USAF", member: "Airman",
+        testName: "Air Force PFRA", orderRef: "AFMAN 36-2905 (Mar 2026)",
+        bodyCompPolicy: "Air Force PFRA WHtR (20 pts)", maxScore: 100, minPass: 75, defaultGoal: 90,
+        goalPresets: [75, 85, 90, 100],
+        accent: "#3b6ea5"
+      },
+      spaceForce: {
+        id: "spaceForce", name: "U.S. Space Force", short: "USSF", member: "Guardian",
+        testName: "Space Force HPA", orderRef: "SPFMAN 36-2905 (Jan 2026)",
+        bodyCompPolicy: "Space Force WHtR (< 0.55)", maxScore: 100, minPass: 75, defaultGoal: 90,
+        goalPresets: [75, 85, 90, 100],
+        accent: "#4b558a"
+      },
+      coastGuard: {
+        id: "coastGuard", name: "U.S. Coast Guard", short: "USCG", member: "Coast Guardsman",
+        testName: "Coast Guard PFT", orderRef: "COMDTINST 6100.1 (Jul 2026)",
+        bodyCompPolicy: "Coast Guard Body Comp (COMDTINST 1020.8I)", maxScore: 100, minPass: 45, defaultGoal: 90,
+        goalPresets: [60, 75, 90, 100],
+        accent: "#b84a27"
+      }
+    };
+
+    function getBranchMeta() {
+      return SERVICE_BRANCHES[state.profile.serviceBranch] || SERVICE_BRANCHES.usmc;
+    }
+
+    function getBranchPeakSessions(branch, deload) {
+      if (branch === "army") {
+        return [
+          { day: "MON", title: "AFT 3RM Hex-Bar Deadlift & HRP Strength", mins: 55, zone: "RPE 8", pack: null, modality: "Strength", rx: "Trap-Bar Deadlift 5x3 @ 82–88% 3RM, Hand-Release Push-Up density (5x60% max), Weighted Plank 3x90s", fuel: "1.0g/lb protein + creatine (OPSS NSF certified)" },
+          { day: "TUE", title: "AFT 2-Mile Speed Intervals", mins: 45, zone: "HR Zone 4–5", pack: null, modality: "Running", rx: deload ? "35 min easy Zone 2 flush (Auto-Deload)" : "6x600m @ 5–8 sec faster than goal 2-mile pace (2 min walk/jog rest)", fuel: "45g fast carbs 60m prior" },
+          { day: "WED", title: "Zone 2 Aerobic Base + Forearm Plank", mins: 45, zone: "HR Zone 2", pack: null, modality: "Running", rx: "4 mi conversational aerobic run + 4x1:45 strict AFT forearm planks", fuel: "Balanced chow + electrolytes" },
+          { day: "FRI", title: "Sprint-Drag-Carry (SDC) Anaerobic Power", mins: 45, zone: "HR Zone 4", pack: null, modality: "HIIT", rx: "90 lb sled drags (4x50m), lateral shuffles, 40 lb kettlebell carries, HRP finisher", fuel: "Electrolytes + fast post-PT carbs" },
+          { day: "SAT", title: "Aerobic Over-Distance / Soldier Ruck", mins: 60, zone: "HR Zone 2", pack: 35, modality: "Rucking", weekendLong: true, rx: "5–6 mi easy run OR 35 lb tactical ruck to widen aerobic base", fuel: "Recovery meal + 8h sleep focus" }
+        ];
+      }
+      if (branch === "navy" || branch === "coastGuard") {
+        const tag = branch === "navy" ? "Navy PRT" : "Coast Guard PFT";
+        const pushCue = branch === "navy" ? "2-min paced push-up sets (4x45s)" : "1-min crisp cadence push-ups (5x55% max)";
+        return [
+          { day: "MON", title: `${tag} Push-Up Density & Plank`, mins: 45, zone: "RPE 7–8", pack: null, modality: "Strength", rx: `${pushCue}, incline DB press 3x10, strict forearm plank accumulation (4x60–90s)`, fuel: "1.0g/lb protein + hydration" },
+          { day: "TUE", title: "1.5-Mile Speed / 2K Row Threshold", mins: 45, zone: "HR Zone 4", pack: null, modality: "Running", rx: deload ? "35 min easy Zone 2 jog or row (Auto-Deload)" : "6x400m @ goal 1.5-mi pace (75s rest) OR 5x500m Concept2 row @ 2K split", fuel: "45g fast carbs pre-session" },
+          { day: "WED", title: "Aerobic Base & Swim / Row Cross-Train", mins: 45, zone: "HR Zone 2", pack: null, modality: "Swimming", rx: "35 min easy run, 500-yd swim technique, or Concept2 row + core stability", fuel: "Balanced lean meal + electrolytes" },
+          { day: "FRI", title: `${tag} Tempo + Timed Practice`, mins: 45, zone: "HR Zone 3–4", pack: null, modality: "Running", rx: "15m tempo run/row @ goal pace + 1 strict timed push-up set + 1 max plank hold", fuel: "Post-PT whey + complex carbs" },
+          { day: "SAT", title: "Long Aerobic Endurance Builder", mins: 55, zone: "HR Zone 2", pack: null, modality: "Running", weekendLong: true, rx: "45–55 min relaxed Zone 2 run, swim, or row to lower 1.5-mi cardiac drift", fuel: "Balanced recovery meal" }
+        ];
+      }
+      if (branch === "airForce" || branch === "spaceForce") {
+        const tag = branch === "airForce" ? "Air Force PFRA" : "Space Force HPA";
+        return [
+          { day: "MON", title: `${tag} 1-Min Push-Ups & Strength`, mins: 45, zone: "RPE 7–8", pack: null, modality: "Strength", rx: "5x sub-failure 1-min push-up sets (55% max), close-grip press 3x10, strict plank 4x75s", fuel: "1.0g/lb lean protein; protect WHtR ≤ 0.49" },
+          { day: "TUE", title: "2-Mile Run / 20m HAMR Intervals", mins: 45, zone: "HR Zone 4", pack: null, modality: "Running", rx: deload ? "35 min Zone 2 easy flush (Auto-Deload)" : "6x800m @ goal 2-mile pace (2m jog) OR 20m HAMR shuttle turn cadence drills", fuel: "45g pre-run carbs 60m prior" },
+          { day: "WED", title: "Zone 2 Aerobic Base + Core Endurance", mins: 45, zone: "HR Zone 2", pack: null, modality: "Running", rx: "4 mi conversational pace + forearm plank / cross-leg reverse crunch progression", fuel: "High-fiber, lean protein dinner" },
+          { day: "FRI", title: "2-Mile Tempo + Component Rehearsal", mins: 45, zone: "HR Zone 3–4", pack: null, modality: "Running", rx: "15m tempo run @ goal 2-mile pace + 1-min push-up benchmark + max strict plank", fuel: "Electrolytes + post-PT protein" },
+          { day: "SAT", title: "Long Aerobic Base Run", mins: 55, zone: "HR Zone 2", pack: null, modality: "Running", weekendLong: true, rx: "45–55 min relaxed Zone 2 run to build 2-mile aerobic engine", fuel: "Balanced chow meal + sleep recovery" }
+        ];
+      }
+      // USMC default
+      return [
+        { day: "MON", title: "Armstrong / Fighter Pull-Up Ladder", mins: 50, zone: "RPE 8", pack: null, modality: "Strength", rx: "5-set pull-up pyramid, weighted chin-ups 3x5, max-tension USMC plank 3x2:30", fuel: "Hit 1.0g/lb protein to protect pull-up strength" },
+        { day: "TUE", title: "3-Mile PFT Speed Intervals", mins: 45, zone: "HR Zone 4–5", pack: null, modality: "Running", rx: deload ? "35 min Zone 2 easy flush (Auto-Deload)" : "6x800m @ 5 sec/mi faster than goal 3-mile pace (2 min rest)", fuel: "45g fast carbs 60m prior" },
+        { day: "WED", title: "Threshold Tempo Run + Core", mins: 45, zone: "HR Zone 4", pack: null, modality: "Running", rx: "1 mi warmup, 2 mi @ PFT race pace, 1 mi cooldown + hollow-body holds", fuel: "Post-run protein + complex carbs" },
+        { day: "FRI", title: "CFT Maneuver Under Fire & Ammo Cans", mins: 45, zone: "HR Zone 4", pack: null, modality: "HIIT", rx: "30 lb ammo can press 4x35, shuttle sprints, 40 yd buddy-drag sleds", fuel: "Electrolytes + post-PT carbs" },
+        { day: "SAT", title: "Aerobic Over-Distance Run", mins: 55, zone: "HR Zone 2", pack: null, modality: "Running", weekendLong: true, rx: "6 mi steady aerobic run to drive down 3-mile cardiac drift", fuel: "Balanced chow meal + 8h sleep focus" }
+      ];
+    }
+
     const GOALS = {
+      pftPeak: {
+        name: () => `${getBranchMeta().testName} Peak Readiness`,
+        weeks: 8,
+        nutritionFocus: "High-protein strength-to-weight power (1.0g/lb protein, targeted carbs around speed/strength sessions).",
+        calAdj: 100, proteinPerLb: 1.0, fatShare: 0.25, sodiumBase: 2600,
+        sessions: (deload) => getBranchPeakSessions(state.profile.serviceBranch, deload)
+      },
       heavyHike15: {
-        name: "15-Mile Heavy Pack Hike (65 lb)",
+        name: () => "15-Mile Heavy Pack Hike / Ruck (65 lb)",
         weeks: 10,
         nutritionFocus: "Sustained glycogen loading & sodium/electrolyte replacement (60g carbs/hr during rucks >90m).",
         calAdj: 350, proteinPerLb: 1.0, fatShare: 0.24, sodiumBase: 3400,
@@ -280,41 +377,29 @@
           { day: "MON", title: "Posterior Chain & Core Armor", mins: 55, zone: "RPE 7–8", pack: null, modality: "Strength", rx: "Trap-Bar Deadlift 4x5, Bulgarian Split Squat 3x8/leg, Farmer Carries 4x50m, Plank 3x90s", fuel: "+40g post-lift protein & 60g carbs" },
           { day: "TUE", title: "Zone 2 Aerobic Base Run", mins: 45, zone: "HR Zone 2", pack: null, modality: "Running", rx: "5 mi conversational pace; build aerobic floor while sparing joints", fuel: "Standard macros + 16 oz electrolytes" },
           { day: "WED", title: "Mid-Week Fast Ruck", mins: 65, zone: "HR Zone 2–3", pack: deload ? 35 : 45, modality: "Rucking", rx: deload ? "4 mi @ 35 lb easy cadence (Auto-Deload)" : "6 mi @ 45 lb targeting 14:30/mi cadence — zero shuffle-running", fuel: "Pre-ruck 50g carbs + 750mg sodium" },
-          { day: "FRI", title: "Pull-Up Volume & Ankle Prep", mins: 40, zone: "Low CNS", pack: null, modality: "Strength", rx: "5x12 strict pull-ups, tibialis raises 3x20, soleus durability", fuel: "Omega-3s & high hydration" },
-          { day: "SAT", title: "Long Progressive Heavy Pack Hike", mins: deload ? 120 : 185, zone: "HR Zone 2–3", pack: deload ? 50 : 60, modality: "Rucking", weekendLong: true, rx: deload ? "8 mi @ 50 lb (Deload Volume)" : "12 mi @ 60 lb ILBE/FILBE; sock change & foot inspection at mile 6", fuel: "60g carbs/hr + 600mg sodium/hr; immediate post-hike meal" }
-        ]
-      },
-      pftPeak: {
-        name: "USMC PFT 285+ / 300 Peak",
-        weeks: 8,
-        nutritionFocus: "High-protein strength-to-weight power (1.0g/lb protein, targeted carbs around track intervals).",
-        calAdj: 100, proteinPerLb: 1.0, fatShare: 0.25, sodiumBase: 2600,
-        sessions: (deload) => [
-          { day: "MON", title: "Armstrong / Fighter Pull-Up Ladder", mins: 50, zone: "RPE 8", pack: null, rx: "5-set pull-up pyramid, weighted chin-ups 3x5, max-tension USMC plank 3x2:30", fuel: "Hit 1.0g/lb protein to protect pull-up strength" },
-          { day: "TUE", title: "3-Mile PFT Speed Intervals", mins: 45, zone: "HR Zone 4–5", pack: null, rx: deload ? "35 min Zone 2 easy flush (Auto-Deload)" : "6x800m @ 5 sec/mi faster than goal 3-mile pace (2 min rest)", fuel: "45g fast carbs 60m prior" },
-          { day: "THU", title: "Threshold Tempo Run + Core", mins: 45, zone: "HR Zone 4", pack: null, rx: "1 mi warmup, 2 mi @ PFT race pace, 1 mi cooldown + hollow-body holds", fuel: "Post-run protein + complex carbs" },
-          { day: "SAT", title: "Aerobic Over-Distance Run", mins: 55, zone: "HR Zone 2", pack: null, rx: "6 mi steady aerobic run to drive down 3-mile cardiac drift", fuel: "Balanced chow meal + 8h sleep focus" }
+          { day: "FRI", title: "Upper Body Volume & Ankle Prep", mins: 40, zone: "Low CNS", pack: null, modality: "Strength", rx: "Service test upper-body volume sets, tibialis raises 3x20, soleus durability", fuel: "Omega-3s & high hydration" },
+          { day: "SAT", title: "Long Progressive Heavy Pack Hike", mins: deload ? 120 : 185, zone: "HR Zone 2–3", pack: deload ? 50 : 60, modality: "Rucking", weekendLong: true, rx: deload ? "8 mi @ 50 lb (Deload Volume)" : "12 mi @ 60 lb pack; sock change & foot inspection at mile 6", fuel: "60g carbs/hr + 600mg sodium/hr; immediate post-hike meal" }
         ]
       },
       cftPeak: {
-        name: "USMC CFT 300 Combat Readiness",
+        name: () => "Combat / Anaerobic Readiness (CFT / SDC)",
         weeks: 8,
-        nutritionFocus: "Anaerobic glycogen stores + explosive upper-body endurance for 880 yd MTC, Ammo Cans & MUF.",
+        nutritionFocus: "Anaerobic glycogen stores + explosive upper-body endurance for sprints, carries, and loaded lifts.",
         calAdj: 150, proteinPerLb: 1.0, fatShare: 0.25, sodiumBase: 2800,
         sessions: (deload) => [
-          { day: "MON", title: "Ammo Can Press & Overhead Endurance", mins: 45, zone: "RPE 8", pack: null, rx: "30 lb ammo can press 4x40, push-press 4x6, face pulls 3x15", fuel: "Creatine monohydrate (OPSS NSF certified) + high protein" },
-          { day: "TUE", title: "880-Yard Movement to Contact Repeats", mins: 40, zone: "HR Zone 5", pack: null, rx: deload ? "30 min Zone 2 aerobic recovery" : "5x400m @ faster than 880-yd goal pace (2:30 rest)", fuel: "50g pre-session carbs" },
-          { day: "THU", title: "Maneuver Under Fire (MUF) Conditioning", mins: 50, zone: "HR Zone 4", pack: null, rx: "Shuttle sprints, low-crawl transitions, 40 yd buddy-drag sleds, 30 lb can carries", fuel: "Electrolytes + fast post-PT carbs" },
-          { day: "SAT", title: "Hybrid PFT/CFT Maintenance", mins: 50, zone: "HR Zone 2–3", pack: null, rx: "Pull-up 4x12 + 4 mi aerobic run + mobility", fuel: "Full recovery hydration" }
+          { day: "MON", title: "Overhead Press & Loaded Carry Power", mins: 45, zone: "RPE 8", pack: null, modality: "Strength", rx: "30 lb ammo can press 4x40 (or DB push-press 4x12), hex-bar pulls 4x5, face pulls 3x15", fuel: "Creatine monohydrate (OPSS NSF certified) + high protein" },
+          { day: "TUE", title: "Anaerobic 400m / 880-Yard Repeats", mins: 40, zone: "HR Zone 5", pack: null, modality: "Running", rx: deload ? "30 min Zone 2 aerobic recovery" : "5x400m @ faster than test sprint pace (2:30 rest)", fuel: "50g pre-session carbs" },
+          { day: "WED", title: "Combat Conditioning (MUF / SDC Circuit)", mins: 50, zone: "HR Zone 4", pack: null, modality: "HIIT", rx: "Shuttle sprints, 90 lb sled drags (4x40 yd), low-crawl transitions, kettlebell/can carries", fuel: "Electrolytes + fast post-PT carbs" },
+          { day: "FRI", title: "Hybrid Service Test Maintenance", mins: 50, zone: "HR Zone 2–3", pack: null, modality: "Strength", rx: "Service upper-body sets + 3.5 mi aerobic run + strict forearm plank", fuel: "Full recovery hydration" }
         ]
       },
       marathon: {
-        name: "Marathon (26.2 mi) + PFT Retention",
+        name: () => "Marathon (26.2 mi) + Test Retention",
         weeks: 16,
-        nutritionFocus: "High-carbohydrate periodization (6–8 g/kg on long run days) while keeping pull-up strength sharp.",
+        nutritionFocus: "High-carbohydrate periodization (6–8 g/kg on long run days) while keeping service test strength sharp.",
         calAdj: 420, proteinPerLb: 0.92, fatShare: 0.22, sodiumBase: 3200,
         sessions: (deload) => [
-          { day: "MON", title: "Pull-Ups & Single-Leg Durability", mins: 45, zone: "RPE 7", pack: null, modality: "Strength", rx: "Strict Pull-Ups 4x12, Single-Leg RDL 3x8, Eccentric Calf Raises 3x15, Plank 3x2:00", fuel: "High protein tissue repair" },
+          { day: "MON", title: "Service Upper Body & Single-Leg Durability", mins: 45, zone: "RPE 7", pack: null, modality: "Strength", rx: "Pull-up / push-up maintenance 4 sets, Single-Leg RDL 3x8, Eccentric Calf Raises 3x15, Plank 3x2:00", fuel: "High protein tissue repair" },
           { day: "TUE", title: "Lactate Threshold Cruise Miles", mins: 55, zone: "HR Zone 4", pack: null, modality: "Running", rx: deload ? "40 min easy Zone 2 jog (Auto-Deload)" : "2 mi warm-up, 4x1 mi @ 10K–HM pace (90s jog), 1.5 mi cooldown", fuel: "+50g pre-run carbs" },
           { day: "WED", title: "Marathon Pace Aerobic Volume", mins: 65, zone: "HR Zone 3", pack: null, modality: "Running", rx: "8 mi with final 4 mi locked at goal marathon pace", fuel: "Practice race gel at min 35" },
           { day: "FRI", title: "Easy Shakeout + Strides", mins: 35, zone: "HR Zone 2", pack: null, modality: "Running", rx: "3.5 mi easy + 4x100m strides", fuel: "+120g carbs Friday dinner" },
@@ -322,12 +407,12 @@
         ]
       },
       ultra50K: {
-        name: "50K Ultramarathon (31.1 mi)",
+        name: () => "50K Ultramarathon (31.1 mi)",
         weeks: 18,
         nutritionFocus: "Ultra-trail glycogen & gut training: 70–90g carbs/hr + 800–1000mg sodium/hr on back-to-back long runs.",
         calAdj: 550, proteinPerLb: 0.92, fatShare: 0.22, sodiumBase: 4200,
         sessions: (deload) => [
-          { day: "MON", title: "Trail Durability & Pull-Up Maintenance", mins: 50, zone: "RPE 7", pack: null, modality: "Strength", rx: "Weighted Pull-Ups 4x6, Step-Ups 3x10/leg, Single-Leg RDL 3x8, Eccentric Calf Raises 3x15, Plank 3x2:15", fuel: "1.0g/lb protein + collagen/vitamin C for tendon resilience" },
+          { day: "MON", title: "Trail Durability & Service Strength", mins: 50, zone: "RPE 7", pack: null, modality: "Strength", rx: "Upper-body service maintenance 4 sets, Step-Ups 3x10/leg, Single-Leg RDL 3x8, Eccentric Calf Raises 3x15, Plank 3x2:15", fuel: "1.0g/lb protein + collagen/vitamin C for tendon resilience" },
           { day: "TUE", title: "Uphill Tempo & Trail Threshold", mins: 55, zone: "HR Zone 3–4", pack: null, modality: "Running", rx: deload ? "40 min Zone 2 easy trail flush (Auto-Deload)" : "15m warmup, 4x8m steady uphill threshold (3m jog), 10m cooldown", fuel: "50g pre-run carbs + 500mg sodium" },
           { day: "WED", title: "Mid-Week Aerobic Volume Run", mins: 60, zone: "HR Zone 2", pack: null, modality: "Running", rx: "6–7 mi relaxed aerobic trail/road run; nasal-breathing cadence check", fuel: "Standard macros + electrolyte bottle" },
           { day: "FRI", title: "Back-to-Back Fatigue Prep Run", mins: 50, zone: "HR Zone 2", pack: null, modality: "Running", rx: deload ? "35 min easy jog" : "5–6 mi easy miles on pre-loaded legs to prime Saturday ultra run", fuel: "Carb-load dinner (+120g carbs) + 1000mg sodium" },
@@ -335,69 +420,78 @@
         ]
       },
       ironman: {
-        name: "Ironman / 70.3 Triathlon",
+        name: () => "Ironman / 70.3 Triathlon",
         weeks: 20,
         nutritionFocus: "Ultra-endurance fueling surplus on brick days; gut-trained 75–90g carbs/hr + sodium.",
         calAdj: 650, proteinPerLb: 0.95, fatShare: 0.22, sodiumBase: 4000,
         sessions: (deload) => [
-          { day: "MON", title: "CSS Endurance Swim + Pull-Ups", mins: 60, zone: "HR Zone 2", pack: null, modality: "Swimming", rx: "2,400m steady swim intervals + 4x12 USMC pull-ups", fuel: "Immediate post-swim carbs + whey" },
+          { day: "MON", title: "CSS Endurance Swim + Service Upper Body", mins: 60, zone: "HR Zone 2", pack: null, modality: "Swimming", rx: "2,400m steady swim intervals + 4 sets pull-up/push-up volume", fuel: "Immediate post-swim carbs + whey" },
           { day: "TUE", title: "Sweet-Spot Aero Cycling", mins: 70, zone: "88–93% FTP", pack: null, modality: "Cycling", rx: deload ? "50 min Zone 1–2 recovery spin" : "3x15 min Sweet-Spot @ 88% FTP (5 min easy)", fuel: "75g carbs/hr on bike" },
-          { day: "WED", title: "Tempo Run + USMC Plank", mins: 55, zone: "HR Zone 3", pack: null, modality: "Running", rx: "7 mi steady aerobic run + 3x2:30 planks", fuel: "1000mg sodium electrolyte reload" },
+          { day: "WED", title: "Tempo Run + Forearm Plank", mins: 55, zone: "HR Zone 3", pack: null, modality: "Running", rx: "7 mi steady aerobic run + 3x2:30 strict forearm planks", fuel: "1000mg sodium electrolyte reload" },
           { day: "FRI", title: "Threshold Pool Swim", mins: 45, zone: "HR Zone 3", pack: null, modality: "Swimming", rx: "10x200m CSS pace w/ 20s rest", fuel: "Pre-swim 40g carbs" },
           { day: "SAT", title: "Long Ride + Off-Bike Brick Run", mins: deload ? 120 : 210, zone: "HR Zone 2", pack: null, modality: "Cycling", weekendLong: true, rx: deload ? "2 hr Zone 2 ride (Deload)" : "3 hr endurance ride + 30 min off-the-bike transition run", fuel: "80g carbs/hr + 800mg sodium/hr" }
         ]
       },
       bcpRecomp: {
-        name: "BCP Lean Cut & Tape Margin",
+        name: () => "Body Comp / WHtR Lean Recomp",
         weeks: 8,
-        nutritionFocus: "Controlled 400 kcal deficit with 1.1g/lb high protein to shed waist inches while boosting pull-ups.",
+        nutritionFocus: "Controlled 400 kcal deficit with 1.1g/lb high protein to shed waist inches (WHtR) while protecting strength.",
         calAdj: -400, proteinPerLb: 1.1, fatShare: 0.26, sodiumBase: 2400,
         sessions: (deload) => [
-          { day: "MON", title: "Upper Strength & Pull-Up Progression", mins: 50, zone: "RPE 8", pack: null, modality: "Strength", rx: "Pull-Ups 5xMax-1, Incline DB Press 4x8, Bent-Over Rows 4x10, Plank 3x2:15", fuel: "High protein, lower fat dinner" },
-          { day: "TUE", title: "Zone 2 Fat-Oxidation Run", mins: 45, zone: "HR Zone 2", pack: null, modality: "Running", rx: "45 min conversational aerobic run (spares glycogen & recovery)", fuel: "Hydrate + lean protein meal" },
+          { day: "MON", title: "Upper Strength & Service Progression", mins: 50, zone: "RPE 8", pack: null, modality: "Strength", rx: "Pull-Ups / Push-Ups 5 submax sets, Incline DB Press 4x8, Bent-Over Rows 4x10, Plank 3x2:15", fuel: "High protein, lower fat dinner" },
+          { day: "TUE", title: "Zone 2 Fat-Oxidation Run / Row", mins: 45, zone: "HR Zone 2", pack: null, modality: "Running", rx: "45 min conversational aerobic run or row (spares glycogen & recovery)", fuel: "Hydrate + lean protein meal" },
           { day: "WED", title: "Lower Strength & Core Conditioning", mins: 45, zone: "RPE 7–8", pack: null, modality: "Strength", rx: "Front Squat 4x6, Romanian Deadlift 3x8, Sled Push 6x30m", fuel: "Time 50% of daily carbs around workout" },
-          { day: "FRI", title: "Metabolic Conditioning Circuit", mins: 40, zone: "HR Zone 3–4", pack: null, modality: "HIIT", rx: "Row/Bike intervals + 30 lb ammo-can presses + plank holds", fuel: "Lean recovery shake" },
+          { day: "FRI", title: "Metabolic Conditioning Circuit", mins: 40, zone: "HR Zone 3–4", pack: null, modality: "HIIT", rx: "Row/Bike intervals + overhead presses + forearm plank holds", fuel: "Lean recovery shake" },
           { day: "SAT", title: "Incline Walk / Light Ruck", mins: 60, zone: "HR Zone 2", pack: 25, modality: "Rucking", weekendLong: true, rx: "60 min brisk incline walk or 25 lb ruck — high calorie burn, low fatigue", fuel: "Strict macro tracking; zero liquid calories" }
         ]
       },
       custom: {
-        name: "Custom / Manual Fitness Goal",
+        name: () => "Custom / Manual Fitness Goal",
         weeks: 12,
         nutritionFocus: "Fueling dynamically matched to your custom goal focus, daily time cap, and live wearable strain.",
         calAdj: 180, proteinPerLb: 1.0, fatShare: 0.24, sodiumBase: 3000,
         sessions: (deload) => {
           const title = (state.constraints.customGoalTitle || "Custom Mission Goal").trim();
           const focus = state.constraints.customFocus;
+          const bMeta = getBranchMeta();
           return [
-            { day: "MON", title: `${title}: Primary Strength & PFT`, mins: 55, zone: "RPE 7–8", pack: null, modality: "Strength", rx: `Compound supersets + 5 sets USMC pull-ups & 3x2:00 plank tailored to ${focus}`, fuel: "1.0g/lb protein across 4 meals" },
+            { day: "MON", title: `${title}: Primary Strength & ${bMeta.short}`, mins: 55, zone: "RPE 7–8", pack: null, modality: "Strength", rx: `Compound supersets + ${bMeta.testName} strength & plank work tailored to ${focus}`, fuel: "1.0g/lb protein across 4 meals" },
             { day: "TUE", title: "Threshold Conditioning Intervals", mins: 50, zone: "HR Zone 4", pack: null, modality: "Running", rx: deload ? "35 min easy Zone 2 flush (Auto-Deload)" : "Goal-specific threshold intervals (4x6m @ Zone 4, 2m easy recovery)", fuel: "45g fast carbs 60m prior" },
             { day: "WED", title: "Aerobic Base & Core Durability", mins: 50, zone: "HR Zone 2", pack: null, modality: "Running", rx: "Steady conversational aerobic output + anti-rotation core work", fuel: "Balanced macros + electrolytes" },
-            { day: "FRI", title: "Tactical Power & Skill Circuit", mins: 45, zone: "HR Zone 3–4", pack: null, modality: "HIIT", rx: "Loaded carries, sprint mechanics, and 30 lb ammo-can endurance", fuel: "Post-PT whey + banana" },
+            { day: "FRI", title: "Tactical Power & Skill Circuit", mins: 45, zone: "HR Zone 3–4", pack: null, modality: "HIIT", rx: "Loaded carries, sprint mechanics, and functional conditioning", fuel: "Post-PT whey + banana" },
             { day: "SAT", title: `Long Specific Build (${title})`, mins: deload ? 60 : 105, zone: "HR Zone 2–3", pack: null, modality: "Endurance", weekendLong: true, rx: deload ? "60 min easy aerobic progression (Auto-Deload)" : `Progressive long endurance/strength session directly targeting ${title}`, fuel: "60g carbs/hr if session >75m" }
           ];
         }
       }
     };
 
+    function getGoalName(key) {
+      const g = GOALS[key];
+      if (!g) return "Mission Goal";
+      return typeof g.name === "function" ? g.name() : g.name;
+    }
+
     const MCTF_RESOURCES = [
-      { domain: "Physical", tag: "USMC HITT / MCTF", mins: 4, title: "Progressive Load Carriage: 15-Mile Heavy Pack Protocol", summary: "Prevent tibial stress fractures and lumbar overload by capping pack jumps at 10%/week and pacing at 15:00/mi without shuffle-running.", steps: ["Pack heaviest weight high & tight against upper thoracic spine.", "Shorten stride length; keep cadence crisp (~120–126 spm).", "Fuel 45–60g carbs + 600mg sodium every hour past 75 min.", "Pre-tape hot spots with Leukotape; swap dry merino socks at mile 8."] },
+      { domain: "Physical", tag: "Total Force Longevity", mins: 4, title: "Progressive Load Carriage & Joint Longevity Protocol", summary: "Prevent tibial stress fractures and lumbar overload by capping pack jumps at 10%/week and pacing at 15:00/mi without shuffle-running.", steps: ["Pack heaviest weight high & tight against upper thoracic spine.", "Shorten stride length; keep cadence crisp (~120–126 spm).", "Fuel 45–60g carbs + 600mg sodium every hour past 75 min.", "Pre-tape hot spots with Leukotape; swap dry merino socks at mile 8."] },
       { domain: "Physical", tag: "DoD OPSS", mins: 3, title: "Operation Supplement Safety (OPSS) Check", summary: "Protect your career and liver/kidney health by verifying every pre-workout and recovery supplement against DoD prohibited ingredients.", steps: ["Only buy NSF Certified for Sport or Informed-Sport sealed products.", "Avoid proprietary stimulant blends and unverified fat burners.", "Cross-check labels on OPSS.org prior to use."] },
-      { domain: "Mental", tag: "USMC OSCAR", mins: 2, title: "Tactical Box Breathing & Physiological Sigh", summary: "Rapidly shift from fight-or-flight arousal back to calm precision before ranges, boards, or trying to sleep after duty watch.", steps: ["Use the interactive 4-4-4-4 Box Breathing pacer below for 4+ cycles.", "Double nasal inhale + long slow mouth exhale drops heart rate in 30 seconds.", "Pair with dark/cool rack environment to maximize REM & HRV."] },
-      { domain: "Mental", tag: "24/7 Confidential", mins: 2, title: "Military Crisis Line (988 Press 1) & Military OneSource", summary: "Free, confidential 24/7 mental fitness coaching, non-medical counseling, and crisis support for active duty Marines and families.", steps: ["Dial 988 then Press 1 (or text 838255) for immediate confidential support.", "Military OneSource (1-800-342-9647): 12 free confidential coaching sessions.", "Walk-in support via unit OSCAR mentors and MFLCs."] },
-      { domain: "Social", tag: "MCTF Social Domain", mins: 3, title: "Fireteam Cohesion & Small-Unit Check-Ins", summary: "Peer accountability and authentic connection are top protective factors against burnout and operational fatigue.", steps: ["Hold one 5-minute human check-in per week with your fireteam beyond tasking.", "Shared hard PT sessions forge durable trust and morale.", "Schedule dedicated family call blocks ahead of FTX or deployment workups."] },
-      { domain: "Social", tag: "MCCS Programs", mins: 3, title: "Marine & Family Readiness / Single Marine Program", summary: "Leverage installation community resources for barracks connection, spouse readiness, and relocation transition.", steps: ["Connect with your Unit Readiness Coordinator (URC).", "Join Single Marine Program (SMP) outdoor events and volunteer outings."] },
-      { domain: "Spiritual", tag: "MCO 6100.14", mins: 3, title: "Core Values Anchoring & Moral Resilience", summary: "Spiritual fitness builds inner strength, ethical clarity, and purpose anchored in Honor, Courage, and Commitment — religious or non-religious.", steps: ["Write 3 lines before rack: 1 win, 1 lesson, 1 thing you're grateful for.", "Reconnect to your personal 'Why' before demanding training evolutions.", "Debrief tough ethical moments with a trusted mentor or Chaplain."] },
-      { domain: "Spiritual", tag: "USN Chaplain Corps", mins: 2, title: "100% Privileged Confidentiality with Unit Chaplain", summary: "Navy Chaplains provide absolute privileged counsel to Marines of all faiths or no faith — zero reporting, zero record.", steps: ["Walk into your battalion Chaplain office anytime for zero-record talk.", "Explore CREDO retreats for personal resilience and marriage renewal."] }
+      { domain: "Mental", tag: "Sleep & Down-Regulation", mins: 2, title: "Tactical Box Breathing & Physiological Sigh", summary: "Rapidly shift from fight-or-flight arousal back to calm precision before tests, watch shifts, or trying to sleep under high OPTEMPO.", steps: ["Use the interactive 4-4-4-4 Box Breathing pacer below for 4+ cycles.", "Double nasal inhale + long slow mouth exhale drops heart rate in 30 seconds.", "Pair with dark/cool sleep environment to maximize REM, Deep Sleep & HRV."] },
+      { domain: "Mental", tag: "24/7 Confidential", mins: 2, title: "Military Crisis Line (988 Press 1) & Military OneSource", summary: "Free, confidential 24/7 mental fitness coaching, non-medical counseling, and crisis support for all 6 U.S. service branches and families.", steps: ["Dial 988 then Press 1 (or text 838255) for immediate confidential support.", "Military OneSource (1-800-342-9647): 12 free confidential coaching sessions.", "Walk-in support via unit embedded behavioral health, OSCAR, or MFLCs."] },
+      { domain: "Social", tag: "Total Force Cohesion", mins: 3, title: "Small-Unit Cohesion & Peer Check-Ins", summary: "Peer accountability and authentic connection are top protective factors against burnout, sleep disruption, and operational fatigue.", steps: ["Hold one 5-minute human check-in per week with your team beyond tasking.", "Shared hard PT sessions forge durable trust and morale.", "Schedule dedicated family call blocks ahead of underway, TDY, or FTX evolutions."] },
+      { domain: "Social", tag: "Installation Support", mins: 3, title: "Family Readiness & Single Service Member Programs", summary: "Leverage installation community resources (MCCS, MWR, BOSS, Airman & Family Readiness, CG Work-Life) for connection and transition.", steps: ["Connect with your Command Readiness / Work-Life Coordinator.", "Join MWR / Single Service Member outdoor events and endurance clubs."] },
+      { domain: "Spiritual", tag: "Values & Purpose", mins: 3, title: "Core Values Anchoring & Moral Resilience", summary: "Spiritual fitness builds inner strength, ethical clarity, and longevity anchored in your service core values — religious or non-religious.", steps: ["Write 3 lines before sleep: 1 win, 1 lesson, 1 thing you're grateful for.", "Reconnect to your personal 'Why' before demanding training evolutions.", "Debrief tough ethical moments with a trusted mentor or Chaplain."] },
+      { domain: "Spiritual", tag: "Chaplain Corps", mins: 2, title: "100% Privileged Confidentiality with Unit Chaplain", summary: "Military Chaplains across all branches provide absolute privileged counsel to service members of all faiths or no faith — zero reporting, zero record.", steps: ["Walk into your unit Chaplain office anytime for zero-record talk.", "Explore resilience retreats (CREDO / Strong Bonds) for personal & family renewal."] }
     ];
 
     const state = {
       activeTab: "readiness",
       profile: {
-        callsign: "DEVIL DOG",
-        age: 25,
+        callsign: "SENTINEL-01",
+        serviceBranch: "usmc", // usmc | army | navy | airForce | spaceForce | coastGuard
+        age: 43,
         sex: "male",
         heightInches: 70,
         weightLbs: 184,
+        waistInches: 33.5,
         bodyFatPercent: 14.5,
         tempo: "garrison",
         stripGPS: true,
@@ -416,11 +510,18 @@
         chronicStrain: 12.1,
         activeCalories: 920
       },
-      pft: { pullUps: 20, plankSec: 225, runSec: 1170 },
-      cft: { mtcSec: 168, ammoLifts: 108, mufSec: 138 },
-      selectedGoal: "ultra50K",
+      pft: { pullUps: 18, plankSec: 215, runSec: 1200 },
+      cft: { mtcSec: 182, ammoLifts: 96, mufSec: 155 },
+      serviceTests: {
+        army: { deadlift: 290, hrp: 44, sdcSec: 118, plankSec: 180, run2MiSec: 940 },
+        navy: { pushUps: 58, plankSec: 165, run15MiSec: 650 },
+        airForce: { pushUps: 44, plankSec: 175, run2MiSec: 940 },
+        spaceForce: { pushUps: 44, plankSec: 175, run2MiSec: 940 },
+        coastGuard: { pushUps: 38, plankSec: 165, run15MiSec: 650 }
+      },
+      selectedGoal: "pftPeak",
       constraints: {
-        customGoalTitle: "Sub-20:00 3-Mile + 23 Pull-Ups",
+        customGoalTitle: "Sub-20:00 3-Mile + 20 Pull-Ups",
         customFocus: "Hybrid / Tactical",
         customWeeks: 12,
         maxSessionMinutes: 60,
@@ -430,7 +531,8 @@
         equipmentAccess: "fullGym",
         jointGuardrail: "none",
         targetPftScore: 285,
-        targetCftScore: 285
+        targetCftScore: 285,
+        targetServiceScores: { army: 450, navy: 90, airForce: 90, spaceForce: 90, coastGuard: 90 }
       },
       wearables: [
         { id: "apple", name: "Apple Health / Watch", transport: "On-Device HealthKit", connected: true, metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Just now" },
@@ -448,9 +550,9 @@
       mctfDomain: "Physical",
       modalityFilter: "all",
       workouts: [
-        { id: 101, daysAgo: 6, modality: "weightlifting", title: "Trap-Bar Deadlift & Pull-Up Ladder", mins: 55, kcal: 410, dist: 0, source: "WHOOP" },
-        { id: 102, daysAgo: 5, modality: "running", title: "3-Mile PFT Threshold Intervals", mins: 42, kcal: 520, dist: 5.0, source: "Garmin" },
-        { id: 103, daysAgo: 4, modality: "swimming", title: "Combat Side Stroke & Endurance Swim", mins: 45, kcal: 460, dist: 1.2, source: "Apple Watch" },
+        { id: 101, daysAgo: 6, modality: "weightlifting", title: "Trap-Bar Deadlift & Upper Body Ladder", mins: 55, kcal: 410, dist: 0, source: "WHOOP" },
+        { id: 102, daysAgo: 5, modality: "running", title: "Threshold Run Intervals", mins: 42, kcal: 520, dist: 5.0, source: "Garmin" },
+        { id: 103, daysAgo: 4, modality: "swimming", title: "CSS Endurance Swim", mins: 45, kcal: 460, dist: 1.2, source: "Apple Watch" },
         { id: 104, daysAgo: 3, modality: "rowing", title: "Concept2 5K Aerobic Row", mins: 30, kcal: 350, dist: 3.1, source: "WHOOP" },
         { id: 105, daysAgo: 2, modality: "rucking", title: "8-Mile Heavy Pack Ruck (55 lb)", mins: 118, kcal: 1140, dist: 8.0, source: "Garmin" },
         { id: 106, daysAgo: 1, modality: "yoga", title: "Hip & Thoracic Mobility Flow", mins: 35, kcal: 140, dist: 0, source: "Apple Watch" },
@@ -462,7 +564,7 @@
       breathTimer: null,
       breathTick: 0,
       scanner: {
-        mode: "plate", // "plate" | "label" | "barcode"
+        mode: "plate",
         photoPreviewUrl: null,
         exifStripped: false,
         mealHint: "",
@@ -511,13 +613,11 @@
 
     function buildIndividualizedWeek(deload) {
       const c = state.constraints;
-      const goal = GOALS[state.selectedGoal];
+      const goal = GOALS[state.selectedGoal] || GOALS.pftPeak;
       const cap = Math.max(25, Number(c.maxSessionMinutes) || 60);
       const restDays = clamp(Number(c.restDaysPerWeek) || 0, 0, 3);
-      const pft = scorePFT();
-      const cft = scoreCFT();
-      const pftGap = Math.max(0, (c.targetPftScore || 285) - pft.total);
-      const cftGap = Math.max(0, (c.targetCftScore || 285) - cft.total);
+      const branch = state.profile.serviceBranch || "usmc";
+      const bMeta = getBranchMeta();
 
       const raw = goal.sessions(deload).map(s => {
         const allowLong = Boolean(s.weekendLong && c.allowWeekendLongSession);
@@ -529,7 +629,7 @@
         if (c.equipmentAccess === "barracksMinimal") {
           rx += " (Barracks adapt: pull-up bar, weighted pack & bodyweight progressions.)";
         } else if (c.equipmentAccess === "fieldAustere") {
-          rx += " (Field/Austere adapt: ammo cans, ruck & bodyweight substitutions.)";
+          rx += " (Field/Austere adapt: bodyweight, sandbag/ammo-can & loaded ruck substitutions.)";
         }
         if (c.jointGuardrail === "lowerLimbProtect" && (s.modality === "Running" || s.title.toLowerCase().includes("run"))) {
           rx = "[Shin/Joint Guard] Swap 50% road impact for Rowing, Cycling, or Swimming at matched HR zone. " + rx;
@@ -539,22 +639,36 @@
         return { ...s, mins, rx };
       });
 
-      // Individualize directly against the user's chosen PFT & CFT goal score gaps
-      if (pftGap > 0 && raw.length > 0) {
-        const weakestPft = [
-          { name: "Pull-Ups", pts: pft.pullPts, cue: "Add 4xSubmax pull-up sets (+weighted negatives)" },
-          { name: "Plank", pts: pft.plankPts, cue: "Add 3xMax-tension plank holds toward 3:45" },
-          { name: "3-Mile Run", pts: pft.runPts, cue: "Finish with 4x400m at goal 3-mile race pace" }
-        ].sort((a, b) => a.pts - b.pts)[0];
-        raw[0].rx += ` • PFT Goal (+${pftGap} pts to ${c.targetPftScore}): Priority ${weakestPft.name} — ${weakestPft.cue}.`;
-      }
-      if (cftGap > 0 && raw.length > 1) {
-        const weakestCft = [
-          { name: "880 yd MTC", pts: cft.mtcPts, cue: "Add 4x200m fast-turnover strides" },
-          { name: "Ammo Can Lifts", pts: cft.ammoPts, cue: "Add 2x45s rapid 30 lb overhead press sets" },
-          { name: "Maneuver Under Fire", pts: cft.mufPts, cue: "Add 3x50m loaded shuttle/drag sprints" }
-        ].sort((a, b) => a.pts - b.pts)[0];
-        raw[1].rx += ` • CFT Goal (+${cftGap} pts to ${c.targetCftScore}): Priority ${weakestCft.name} — ${weakestCft.cue}.`;
+      // Individualize directly against the user's chosen Service Fitness Test goal gaps
+      if (branch === "usmc") {
+        const pft = scorePFT();
+        const cft = scoreCFT();
+        const pftGap = Math.max(0, (c.targetPftScore || 285) - pft.total);
+        const cftGap = Math.max(0, (c.targetCftScore || 285) - cft.total);
+        if (pftGap > 0 && raw.length > 0) {
+          const weakestPft = [
+            { name: "Pull-Ups", pts: pft.pullPts, cue: `Add 4xSubmax pull-up sets toward ${pft.std.pullMax}-rep cap` },
+            { name: "Plank", pts: pft.plankPts, cue: "Add 3xMax-tension plank holds toward 3:45" },
+            { name: "3-Mile Run", pts: pft.runPts, cue: `Finish with 4x400m at goal 3-mile race pace` }
+          ].sort((a, b) => a.pts - b.pts)[0];
+          raw[0].rx += ` • USMC PFT Goal (+${pftGap} pts to ${c.targetPftScore}): Priority ${weakestPft.name} — ${weakestPft.cue}.`;
+        }
+        if (cftGap > 0 && raw.length > 1) {
+          const weakestCft = [
+            { name: "880 yd MTC", pts: cft.mtcPts, cue: "Add 4x200m fast-turnover strides" },
+            { name: "Ammo Can Lifts", pts: cft.ammoPts, cue: `Add 2x45s rapid 30 lb overhead sets toward ${cft.std.ammoMax}-rep cap` },
+            { name: "Maneuver Under Fire", pts: cft.mufPts, cue: "Add 3x50m loaded shuttle/drag sprints" }
+          ].sort((a, b) => a.pts - b.pts)[0];
+          raw[1].rx += ` • USMC CFT Goal (+${cftGap} pts to ${c.targetCftScore}): Priority ${weakestCft.name} — ${weakestCft.cue}.`;
+        }
+      } else {
+        const svc = scoreActiveServiceTest();
+        const target = getServiceGoalScore(branch);
+        const gap = Math.max(0, target - svc.total);
+        if (gap > 0 && raw.length > 0 && svc.events.length > 0) {
+          const weakest = svc.events.slice().sort((a, b) => (a.pts / a.maxPts) - (b.pts / b.maxPts))[0];
+          raw[0].rx += ` • ${bMeta.testName} Goal (+${gap} pts to ${target}): Priority ${weakest.name} — ${weakest.cue}.`;
+        }
       }
 
       const daySlots = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
@@ -607,7 +721,7 @@
       rowing:        { label: "Rowing",              color: "#d97c43", kcalPerMin: 11.2, hasDist: true },
       cycling:       { label: "Cycling",             color: "#5e83c7", kcalPerMin: 9.5,  hasDist: true },
       yoga:          { label: "Yoga / Mobility",     color: "#52b788", kcalPerMin: 4.0,  hasDist: false },
-      hiit:          { label: "HIIT / CFT",          color: "#e09f3e", kcalPerMin: 11.0, hasDist: false }
+      hiit:          { label: "HIIT / Combat PT",    color: "#e09f3e", kcalPerMin: 11.0, hasDist: false }
     };
 
     function computeRolling7DayActivity() {
@@ -616,14 +730,12 @@
       const totalKcal = inWindow.reduce((s, w) => s + w.kcal, 0);
       const activeDays = new Set(inWindow.map(w => w.daysAgo)).size;
 
-      // Daily buckets ordered D-6 .. Today (index 0 = 6d ago, index 6 = today)
       const daily = [6, 5, 4, 3, 2, 1, 0].map(daysAgo => {
         const items = inWindow.filter(w => w.daysAgo === daysAgo);
         const mins = items.reduce((s, w) => s + w.mins, 0);
         return { daysAgo, label: daysAgo === 0 ? "TODAY" : `D-${daysAgo}`, mins, items };
       });
 
-      // Breakdown per modality
       const byModMap = {};
       for (const w of inWindow) {
         if (!byModMap[w.modality]) {
@@ -646,7 +758,8 @@
       return { inWindow, totalMins, totalSessions: inWindow.length, totalKcal, activeDays, daily, breakdowns };
     }
 
-    // ===== OFFICIAL MCO 6100.13A (w/ ADMIN CH-5) 8-BRACKET PFT & CFT LIMITS =====
+    // ===== OFFICIAL 6-BRANCH AGE & GENDER FITNESS STANDARDS =====
+    // 1. USMC MCO 6100.13A (w/ Admin CH-5) — 8 Age Brackets
     const MCO_STANDARDS = {
       male: [
         { maxAge: 20, label: "17–20", pullMax: 20, pullMin: 4, pullMinPts: 40, plankMax: 225, plankMin: 70, runMax: 1080, runMin: 1660, mtcMax: 160, mtcMin: 225, ammoMax: 106, ammoMin: 62, mufMax: 127, mufMin: 197 },
@@ -670,23 +783,194 @@
       ]
     };
 
+    // 2. Army AFT (Army Directive 2025-06, June 1, 2025) — 10 Age Brackets
+    const ARMY_AFT_STANDARDS = {
+      male: [
+        { maxAge: 21, label: "17–21", dlMax: 340, dlMin: 150, hrpMax: 58, hrpMin: 15, sdcMax: 89,  sdcMin: 148, plankMax: 220, plankMin: 90, runMax: 802, runMin: 1197 },
+        { maxAge: 26, label: "22–26", dlMax: 350, dlMin: 150, hrpMax: 61, hrpMin: 14, sdcMax: 90,  sdcMin: 151, plankMax: 215, plankMin: 85, runMax: 805, runMin: 1185 },
+        { maxAge: 31, label: "27–31", dlMax: 350, dlMin: 150, hrpMax: 62, hrpMin: 14, sdcMax: 90,  sdcMin: 152, plankMax: 210, plankMin: 80, runMax: 805, runMin: 1185 },
+        { maxAge: 36, label: "32–36", dlMax: 350, dlMin: 140, hrpMax: 60, hrpMin: 13, sdcMax: 93,  sdcMin: 156, plankMax: 205, plankMin: 75, runMax: 822, runMin: 1244 },
+        { maxAge: 41, label: "37–41", dlMax: 350, dlMin: 140, hrpMax: 59, hrpMin: 12, sdcMax: 96,  sdcMin: 161, plankMax: 200, plankMin: 70, runMax: 822, runMin: 1244 },
+        { maxAge: 46, label: "42–46", dlMax: 350, dlMin: 140, hrpMax: 57, hrpMin: 11, sdcMax: 100, sdcMin: 165, plankMax: 200, plankMin: 70, runMax: 845, runMin: 1324 },
+        { maxAge: 51, label: "47–51", dlMax: 340, dlMin: 140, hrpMax: 55, hrpMin: 11, sdcMax: 105, sdcMin: 173, plankMax: 200, plankMin: 70, runMax: 870, runMin: 1324 },
+        { maxAge: 56, label: "52–56", dlMax: 330, dlMin: 140, hrpMax: 51, hrpMin: 10, sdcMax: 112, sdcMin: 180, plankMax: 200, plankMin: 70, runMax: 909, runMin: 1370 },
+        { maxAge: 61, label: "57–61", dlMax: 250, dlMin: 140, hrpMax: 46, hrpMin: 10, sdcMax: 118, sdcMin: 192, plankMax: 200, plankMin: 70, runMax: 928, runMin: 1416 },
+        { maxAge: 99, label: "62+",   dlMax: 230, dlMin: 140, hrpMax: 43, hrpMin: 10, sdcMax: 129, sdcMin: 196, plankMax: 200, plankMin: 70, runMax: 928, runMin: 1416 }
+      ],
+      female: [
+        { maxAge: 21, label: "17–21", dlMax: 220, dlMin: 120, hrpMax: 53, hrpMin: 11, sdcMax: 115, sdcMin: 195, plankMax: 220, plankMin: 90, runMax: 960,  runMin: 1375 },
+        { maxAge: 26, label: "22–26", dlMax: 230, dlMin: 120, hrpMax: 50, hrpMin: 11, sdcMax: 115, sdcMin: 195, plankMax: 215, plankMin: 85, runMax: 930,  runMin: 1365 },
+        { maxAge: 31, label: "27–31", dlMax: 240, dlMin: 120, hrpMax: 48, hrpMin: 11, sdcMax: 115, sdcMin: 195, plankMax: 210, plankMin: 80, runMax: 930,  runMin: 1365 },
+        { maxAge: 36, label: "32–36", dlMax: 230, dlMin: 120, hrpMax: 47, hrpMin: 11, sdcMax: 119, sdcMin: 202, plankMax: 205, plankMin: 75, runMax: 948,  runMin: 1370 },
+        { maxAge: 41, label: "37–41", dlMax: 220, dlMin: 120, hrpMax: 43, hrpMin: 10, sdcMax: 122, sdcMin: 207, plankMax: 200, plankMin: 70, runMax: 951,  runMin: 1379 },
+        { maxAge: 46, label: "42–46", dlMax: 210, dlMin: 120, hrpMax: 40, hrpMin: 10, sdcMax: 129, sdcMin: 222, plankMax: 200, plankMin: 70, runMax: 960,  runMin: 1395 },
+        { maxAge: 51, label: "47–51", dlMax: 200, dlMin: 120, hrpMax: 38, hrpMin: 10, sdcMax: 131, sdcMin: 231, plankMax: 200, plankMin: 70, runMax: 990,  runMin: 1410 },
+        { maxAge: 56, label: "52–56", dlMax: 190, dlMin: 120, hrpMax: 36, hrpMin: 10, sdcMax: 138, sdcMin: 243, plankMax: 200, plankMin: 70, runMax: 1019, runMin: 1440 },
+        { maxAge: 61, label: "57–61", dlMax: 170, dlMin: 120, hrpMax: 24, hrpMin: 10, sdcMax: 146, sdcMin: 288, plankMax: 200, plankMin: 70, runMax: 1038, runMin: 1488 },
+        { maxAge: 99, label: "62+",   dlMax: 170, dlMin: 120, hrpMax: 24, hrpMin: 10, sdcMax: 146, sdcMin: 288, plankMax: 200, plankMin: 70, runMax: 1038, runMin: 1500 }
+      ]
+    };
+
+    // 3 & 6. Navy PRT (Guide-5A Dec 2025) & Coast Guard PFT (COMDTINST 6100.1 Jul 2026) — 11 Age Brackets
+    const NAVY_CG_STANDARDS = {
+      male: [
+        { maxAge: 19, label: "17–19", navyPuMax: 92, navyPuMin: 42, cgPuMax: 67, cgPuMin: 30, plankMax: 204, plankMin: 71, runMax: 495, runMin: 765 },
+        { maxAge: 24, label: "20–24", navyPuMax: 87, navyPuMin: 37, cgPuMax: 67, cgPuMin: 30, plankMax: 200, plankMin: 70, runMax: 510, runMin: 810 },
+        { maxAge: 29, label: "25–29", navyPuMax: 84, navyPuMin: 34, cgPuMax: 62, cgPuMin: 27, plankMax: 196, plankMin: 69, runMax: 535, runMin: 840 },
+        { maxAge: 34, label: "30–34", navyPuMax: 80, navyPuMin: 31, cgPuMax: 57, cgPuMin: 24, plankMax: 192, plankMin: 67, runMax: 560, runMin: 870 },
+        { maxAge: 39, label: "35–39", navyPuMax: 76, navyPuMin: 27, cgPuMax: 51, cgPuMin: 21, plankMax: 188, plankMin: 66, runMax: 565, runMin: 900 },
+        { maxAge: 44, label: "40–44", navyPuMax: 72, navyPuMin: 24, cgPuMax: 44, cgPuMin: 18, plankMax: 184, plankMin: 65, runMax: 570, runMin: 930 },
+        { maxAge: 49, label: "45–49", navyPuMax: 68, navyPuMin: 21, cgPuMax: 44, cgPuMin: 15, plankMax: 181, plankMin: 63, runMax: 573, runMin: 968 },
+        { maxAge: 54, label: "50–54", navyPuMax: 64, navyPuMin: 19, cgPuMax: 36, cgPuMin: 12, plankMax: 177, plankMin: 62, runMax: 575, runMin: 1005 },
+        { maxAge: 59, label: "55–59", navyPuMax: 60, navyPuMin: 10, cgPuMax: 33, cgPuMin: 12, plankMax: 174, plankMin: 61, runMax: 642, runMin: 1029 },
+        { maxAge: 64, label: "60–64", navyPuMax: 57, navyPuMin: 8,  cgPuMax: 30, cgPuMin: 11, plankMax: 170, plankMin: 60, runMax: 681, runMin: 1132 },
+        { maxAge: 99, label: "65+",   navyPuMax: 48, navyPuMin: 4,  cgPuMax: 30, cgPuMin: 11, plankMax: 167, plankMin: 58, runMax: 701, runMin: 1235 }
+      ],
+      female: [
+        { maxAge: 19, label: "17–19", navyPuMax: 51, navyPuMin: 19, cgPuMax: 47, cgPuMin: 15, plankMax: 194, plankMin: 61, runMax: 569, runMin: 900 },
+        { maxAge: 24, label: "20–24", navyPuMax: 48, navyPuMin: 16, cgPuMax: 47, cgPuMin: 15, plankMax: 190, plankMin: 60, runMax: 587, runMin: 930 },
+        { maxAge: 29, label: "25–29", navyPuMax: 46, navyPuMin: 13, cgPuMax: 47, cgPuMin: 14, plankMax: 186, plankMin: 59, runMax: 617, runMin: 968 },
+        { maxAge: 34, label: "30–34", navyPuMax: 44, navyPuMin: 11, cgPuMax: 46, cgPuMin: 11, plankMax: 182, plankMin: 58, runMax: 646, runMin: 1005 },
+        { maxAge: 39, label: "35–39", navyPuMax: 43, navyPuMin: 9,  cgPuMax: 42, cgPuMin: 10, plankMax: 179, plankMin: 56, runMax: 651, runMin: 1020 },
+        { maxAge: 44, label: "40–44", navyPuMax: 41, navyPuMin: 7,  cgPuMax: 38, cgPuMin: 8,  plankMax: 175, plankMin: 55, runMax: 656, runMin: 1035 },
+        { maxAge: 49, label: "45–49", navyPuMax: 40, navyPuMin: 5,  cgPuMax: 37, cgPuMin: 7,  plankMax: 172, plankMin: 54, runMax: 658, runMin: 1043 },
+        { maxAge: 54, label: "50–54", navyPuMax: 38, navyPuMin: 2,  cgPuMax: 35, cgPuMin: 6,  plankMax: 168, plankMin: 53, runMax: 660, runMin: 1050 },
+        { maxAge: 59, label: "55–59", navyPuMax: 30, navyPuMin: 2,  cgPuMax: 28, cgPuMin: 5,  plankMax: 165, plankMin: 52, runMax: 743, runMin: 1114 },
+        { maxAge: 64, label: "60–64", navyPuMax: 26, navyPuMin: 2,  cgPuMax: 21, cgPuMin: 4,  plankMax: 162, plankMin: 51, runMax: 814, runMin: 1183 },
+        { maxAge: 99, label: "65+",   navyPuMax: 22, navyPuMin: 1,  cgPuMax: 21, cgPuMin: 4,  plankMax: 158, plankMin: 50, runMax: 885, runMin: 1252 }
+      ]
+    };
+
+    // 4 & 5. Air Force PFRA (AFMAN 36-2905 Mar 2026) & Space Force HPA (SPFMAN 36-2905 Jan 2026) — 9 Age Brackets
+    const DAF_STANDARDS = {
+      male: [
+        { maxAge: 24, label: "Under 25", puMax: 67, puMin: 30, plankMax: 220, plankMin: 95, runMax: 805,  runMin: 1185 },
+        { maxAge: 29, label: "25–29",    puMax: 63, puMin: 28, plankMax: 215, plankMin: 90, runMax: 815,  runMin: 1195 },
+        { maxAge: 34, label: "30–34",    puMax: 60, puMin: 26, plankMax: 210, plankMin: 85, runMax: 822,  runMin: 1244 },
+        { maxAge: 39, label: "35–39",    puMax: 56, puMin: 23, plankMax: 205, plankMin: 80, runMax: 836,  runMin: 1276 },
+        { maxAge: 44, label: "40–44",    puMax: 52, puMin: 21, plankMax: 200, plankMin: 75, runMax: 845,  runMin: 1324 },
+        { maxAge: 49, label: "45–49",    puMax: 49, puMin: 19, plankMax: 195, plankMin: 70, runMax: 870,  runMin: 1347 },
+        { maxAge: 54, label: "50–54",    puMax: 45, puMin: 17, plankMax: 190, plankMin: 65, runMax: 909,  runMin: 1370 },
+        { maxAge: 59, label: "55–59",    puMax: 42, puMin: 14, plankMax: 185, plankMin: 60, runMax: 928,  runMin: 1416 },
+        { maxAge: 99, label: "60+",      puMax: 38, puMin: 12, plankMax: 180, plankMin: 55, runMax: 1018, runMin: 1440 }
+      ],
+      female: [
+        { maxAge: 24, label: "Under 25", puMax: 50, puMin: 15, plankMax: 215, plankMin: 90, runMax: 930,  runMin: 1523 },
+        { maxAge: 29, label: "25–29",    puMax: 47, puMin: 14, plankMax: 210, plankMin: 85, runMax: 955,  runMin: 1540 },
+        { maxAge: 34, label: "30–34",    puMax: 44, puMin: 12, plankMax: 205, plankMin: 80, runMax: 970,  runMin: 1575 },
+        { maxAge: 39, label: "35–39",    puMax: 42, puMin: 11, plankMax: 200, plankMin: 75, runMax: 972,  runMin: 1590 },
+        { maxAge: 44, label: "40–44",    puMax: 39, puMin: 10, plankMax: 195, plankMin: 70, runMax: 1005, runMin: 1612 },
+        { maxAge: 49, label: "45–49",    puMax: 36, puMin: 8,  plankMax: 190, plankMin: 65, runMax: 1015, runMin: 1635 },
+        { maxAge: 54, label: "50–54",    puMax: 34, puMin: 7,  plankMax: 185, plankMin: 60, runMax: 1030, runMin: 1685 },
+        { maxAge: 59, label: "55–59",    puMax: 31, puMin: 5,  plankMax: 180, plankMin: 55, runMax: 1063, runMin: 1720 },
+        { maxAge: 99, label: "60+",      puMax: 28, puMin: 3,  plankMax: 175, plankMin: 50, runMax: 1100, runMin: 1780 }
+      ]
+    };
+
     function getMCOStandards(age = state.profile.age, sex = state.profile.sex) {
       const rows = sex === "female" ? MCO_STANDARDS.female : MCO_STANDARDS.male;
       return rows.find(r => age <= r.maxAge) || rows[rows.length - 1];
     }
+    function getArmyStandards(age = state.profile.age, sex = state.profile.sex) {
+      const rows = sex === "female" ? ARMY_AFT_STANDARDS.female : ARMY_AFT_STANDARDS.male;
+      return rows.find(r => age <= r.maxAge) || rows[rows.length - 1];
+    }
+    function getNavyCGStandards(age = state.profile.age, sex = state.profile.sex) {
+      const rows = sex === "female" ? NAVY_CG_STANDARDS.female : NAVY_CG_STANDARDS.male;
+      return rows.find(r => age <= r.maxAge) || rows[rows.length - 1];
+    }
+    function getDAFStandards(age = state.profile.age, sex = state.profile.sex) {
+      const rows = sex === "female" ? DAF_STANDARDS.female : DAF_STANDARDS.male;
+      return rows.find(r => age <= r.maxAge) || rows[rows.length - 1];
+    }
+    function getActiveBracketLabel() {
+      const b = state.profile.serviceBranch || "usmc";
+      if (b === "army") return getArmyStandards().label;
+      if (b === "navy" || b === "coastGuard") return getNavyCGStandards().label;
+      if (b === "airForce" || b === "spaceForce") return getDAFStandards().label;
+      return getMCOStandards().label;
+    }
+    function getServiceGoalScore(branch) {
+      const meta = SERVICE_BRANCHES[branch] || SERVICE_BRANCHES.usmc;
+      if (!state.constraints.targetServiceScores) {
+        state.constraints.targetServiceScores = { army: 450, navy: 90, airForce: 90, spaceForce: 90, coastGuard: 90 };
+      }
+      return clamp(Number(state.constraints.targetServiceScores[branch] ?? meta.defaultGoal), meta.minPass, meta.maxScore);
+    }
 
-    function clampFitnessInputsToMCO() {
-      const s = getMCOStandards();
-      state.pft.pullUps = clamp(state.pft.pullUps, 0, s.pullMax);
-      state.pft.plankSec = clamp(state.pft.plankSec, s.plankMin, s.plankMax);
-      state.pft.runSec = clamp(state.pft.runSec, s.runMax, s.runMin);
-      state.cft.mtcSec = clamp(state.cft.mtcSec, s.mtcMax, s.mtcMin);
-      state.cft.ammoLifts = clamp(state.cft.ammoLifts, 0, s.ammoMax);
-      state.cft.mufSec = clamp(state.cft.mufSec, s.mufMax, s.mufMin);
+    function clampAllFitnessInputs() {
+      // Ensure serviceTests object exists (safe for restored localStorage)
+      if (!state.serviceTests) {
+        state.serviceTests = {
+          army: { deadlift: 290, hrp: 44, sdcSec: 118, plankSec: 180, run2MiSec: 940 },
+          navy: { pushUps: 58, plankSec: 165, run15MiSec: 650 },
+          airForce: { pushUps: 44, plankSec: 175, run2MiSec: 940 },
+          spaceForce: { pushUps: 44, plankSec: 175, run2MiSec: 940 },
+          coastGuard: { pushUps: 38, plankSec: 165, run15MiSec: 650 }
+        };
+      }
+      // USMC
+      const m = getMCOStandards();
+      state.pft.pullUps = clamp(state.pft.pullUps, 0, m.pullMax);
+      state.pft.plankSec = clamp(state.pft.plankSec, m.plankMin, m.plankMax);
+      state.pft.runSec = clamp(state.pft.runSec, m.runMax, m.runMin);
+      state.cft.mtcSec = clamp(state.cft.mtcSec, m.mtcMax, m.mtcMin);
+      state.cft.ammoLifts = clamp(state.cft.ammoLifts, 0, m.ammoMax);
+      state.cft.mufSec = clamp(state.cft.mufSec, m.mufMax, m.mufMin);
+      // Army AFT
+      const a = getArmyStandards();
+      state.serviceTests.army.deadlift = clamp(state.serviceTests.army.deadlift, a.dlMin, a.dlMax);
+      state.serviceTests.army.hrp = clamp(state.serviceTests.army.hrp, 0, a.hrpMax);
+      state.serviceTests.army.sdcSec = clamp(state.serviceTests.army.sdcSec, a.sdcMax, a.sdcMin);
+      state.serviceTests.army.plankSec = clamp(state.serviceTests.army.plankSec, a.plankMin, a.plankMax);
+      state.serviceTests.army.run2MiSec = clamp(state.serviceTests.army.run2MiSec, a.runMax, a.runMin);
+      // Navy PRT & Coast Guard PFT
+      const nc = getNavyCGStandards();
+      state.serviceTests.navy.pushUps = clamp(state.serviceTests.navy.pushUps, 0, nc.navyPuMax);
+      state.serviceTests.navy.plankSec = clamp(state.serviceTests.navy.plankSec, nc.plankMin, nc.plankMax);
+      state.serviceTests.navy.run15MiSec = clamp(state.serviceTests.navy.run15MiSec, nc.runMax, nc.runMin);
+      state.serviceTests.coastGuard.pushUps = clamp(state.serviceTests.coastGuard.pushUps, 0, nc.cgPuMax);
+      state.serviceTests.coastGuard.plankSec = clamp(state.serviceTests.coastGuard.plankSec, nc.plankMin, nc.plankMax);
+      state.serviceTests.coastGuard.run15MiSec = clamp(state.serviceTests.coastGuard.run15MiSec, nc.runMax, nc.runMin);
+      // Air Force PFRA & Space Force HPA
+      const d = getDAFStandards();
+      for (const key of ["airForce", "spaceForce"]) {
+        state.serviceTests[key].pushUps = clamp(state.serviceTests[key].pushUps, 0, d.puMax);
+        state.serviceTests[key].plankSec = clamp(state.serviceTests[key].plankSec, d.plankMin, d.plankMax);
+        state.serviceTests[key].run2MiSec = clamp(state.serviceTests[key].run2MiSec, d.runMax, d.runMin);
+      }
     }
 
     // ===== CORE CALCULATIONS =====
     function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+    function linearHigh(val, minV, maxV, minP, maxP) {
+      if (val >= maxV) return maxP;
+      if (val < minV) return 0;
+      const ratio = (val - minV) / Math.max(1, maxV - minV);
+      return Math.round((minP + ratio * (maxP - minP)) * 2) / 2;
+    }
+    function linearLow(val, fastV, slowV, minP, maxP) {
+      if (val <= fastV) return maxP;
+      if (val > slowV) return 0;
+      const ratio = (slowV - val) / Math.max(1, slowV - fastV);
+      return Math.round((minP + ratio * (maxP - minP)) * 2) / 2;
+    }
+    function getWHtR() {
+      const h = Math.max(48, Number(state.profile.heightInches) || 70);
+      const w = Math.max(22, Number(state.profile.waistInches) || 33.5);
+      return Math.floor((w / h) * 100) / 100;
+    }
+    function scoreWHtRPoints(ratio) {
+      if (ratio <= 0.49) return 20;
+      if (ratio <= 0.54) return Math.max(15, 20 - Math.round((ratio - 0.49) * 100));
+      if (ratio === 0.55) return 12.5;
+      if (ratio === 0.56) return 10;
+      if (ratio === 0.57) return 7.5;
+      if (ratio === 0.58) return 5;
+      if (ratio === 0.59) return 2.5;
+      return 0;
+    }
 
     function scorePFT() {
       const s = getMCOStandards();
@@ -725,27 +1009,156 @@
       return { mtcPts, ammoPts, mufPts, total, cls, std: s };
     }
 
+    function scoreActiveServiceTest() {
+      const branch = state.profile.serviceBranch || "usmc";
+      if (branch === "army") {
+        const s = getArmyStandards();
+        const v = state.serviceTests.army;
+        const dlPts = Math.round(linearHigh(v.deadlift, s.dlMin, s.dlMax, 60, 100));
+        const hrpPts = Math.round(linearHigh(v.hrp, s.hrpMin, s.hrpMax, 60, 100));
+        const sdcPts = Math.round(linearLow(v.sdcSec, s.sdcMax, s.sdcMin, 60, 100));
+        const plkPts = Math.round(linearHigh(v.plankSec, s.plankMin, s.plankMax, 60, 100));
+        const runPts = Math.round(linearLow(v.run2MiSec, s.runMax, s.runMin, 60, 100));
+        const total = dlPts + hrpPts + sdcPts + plkPts + runPts;
+        const pass = [dlPts, hrpPts, sdcPts, plkPts, runPts].every(x => x >= 60);
+        const cls = !pass ? "Below Standard" : total >= 450 ? "Gold / High Perf" : total >= 350 ? "Combat Pass" : "General Pass";
+        return {
+          branch, total, maxScore: 500, cls, pass, bracket: s.label, std: s,
+          events: [
+            { key: "deadlift", name: "3RM Deadlift", val: v.deadlift, min: s.dlMin, max: s.dlMax, step: 10, unit: "lb", pts: dlPts, maxPts: 100, capText: `max ${s.dlMax} lb`, cue: "Trap-bar 5x3 @ 85% 3RM" },
+            { key: "hrp", name: "Hand-Release Push-Ups", val: v.hrp, min: 0, max: s.hrpMax, step: 1, unit: "reps", pts: hrpPts, maxPts: 100, capText: `max ${s.hrpMax}`, cue: "5xSubmax HRP density sets" },
+            { key: "sdcSec", name: "Sprint-Drag-Carry", val: v.sdcSec, min: s.sdcMax, max: s.sdcMin, step: 1, unit: "time", pts: sdcPts, maxPts: 100, capText: `100pt ${fmtTime(s.sdcMax)}`, cue: "90 lb sled drag + lateral shuffle repeats" },
+            { key: "plankSec", name: "Forearm Plank", val: v.plankSec, min: s.plankMin, max: s.plankMax, step: 5, unit: "time", pts: plkPts, maxPts: 100, capText: `max ${fmtTime(s.plankMax)}`, cue: "4x1:45 strict AFT forearm planks" },
+            { key: "run2MiSec", name: "2-Mile Run", val: v.run2MiSec, min: s.runMax, max: s.runMin, step: 5, unit: "time", pts: runPts, maxPts: 100, capText: `100pt ${fmtTime(s.runMax)}`, cue: "6x600m intervals @ goal 2-mi pace" }
+          ]
+        };
+      }
+      if (branch === "navy") {
+        const s = getNavyCGStandards();
+        const v = state.serviceTests.navy;
+        const puPts = Math.round(linearHigh(v.pushUps, s.navyPuMin, s.navyPuMax, 45, 100));
+        const plkPts = Math.round(linearHigh(v.plankSec, s.plankMin, s.plankMax, 45, 100));
+        const runPts = Math.round(linearLow(v.run15MiSec, s.runMax, s.runMin, 45, 100));
+        const total = Math.round((puPts + plkPts + runPts) / 3);
+        const pass = [puPts, plkPts, runPts].every(x => x >= 45);
+        const cls = !pass ? "Fail" : total >= 90 ? "Outstanding" : total >= 75 ? "Excellent" : total >= 60 ? "Good" : total >= 50 ? "Satisfactory" : "Probationary";
+        return {
+          branch, total, maxScore: 100, cls, pass, bracket: s.label, std: s,
+          events: [
+            { key: "pushUps", name: "Push-Ups (2 min)", val: v.pushUps, min: 0, max: s.navyPuMax, step: 1, unit: "reps", pts: puPts, maxPts: 100, capText: `max ${s.navyPuMax}`, cue: "4x45s paced push-up sets" },
+            { key: "plankSec", name: "Forearm Plank", val: v.plankSec, min: s.plankMin, max: s.plankMax, step: 5, unit: "time", pts: plkPts, maxPts: 100, capText: `max ${fmtTime(s.plankMax)}`, cue: "4x60–90s strict forearm planks" },
+            { key: "run15MiSec", name: "1.5-Mile Run", val: v.run15MiSec, min: s.runMax, max: s.runMin, step: 5, unit: "time", pts: runPts, maxPts: 100, capText: `100pt ${fmtTime(s.runMax)}`, cue: "6x400m repeats @ goal 1.5-mi pace" }
+          ]
+        };
+      }
+      if (branch === "coastGuard") {
+        const s = getNavyCGStandards();
+        const v = state.serviceTests.coastGuard;
+        const puPts = Math.round(linearHigh(v.pushUps, s.cgPuMin, s.cgPuMax, 45, 100));
+        const plkPts = Math.round(linearHigh(v.plankSec, s.plankMin, s.plankMax, 45, 100));
+        const runPts = Math.round(linearLow(v.run15MiSec, s.runMax, s.runMin, 45, 100));
+        const total = Math.round((puPts + plkPts + runPts) / 3);
+        const pass = [puPts, plkPts, runPts].every(x => x >= 45);
+        const cls = !pass ? "Fail (Mark 1–3)" : total >= 90 ? "Superior (Mark 7)" : total >= 75 ? "Excellent (Mark 6)" : total >= 60 ? "Above Avg (Mark 5)" : "Average (Mark 4)";
+        return {
+          branch, total, maxScore: 100, cls, pass, bracket: s.label, std: s,
+          events: [
+            { key: "pushUps", name: "Push-Ups (1 min)", val: v.pushUps, min: 0, max: s.cgPuMax, step: 1, unit: "reps", pts: puPts, maxPts: 100, capText: `max ${s.cgPuMax}`, cue: "5x sub-failure 1-min cadence push-ups" },
+            { key: "plankSec", name: "Forearm Plank", val: v.plankSec, min: s.plankMin, max: s.plankMax, step: 5, unit: "time", pts: plkPts, maxPts: 100, capText: `max ${fmtTime(s.plankMax)}`, cue: "4x60–90s strict forearm planks" },
+            { key: "run15MiSec", name: "1.5-Mile Run", val: v.run15MiSec, min: s.runMax, max: s.runMin, step: 5, unit: "time", pts: runPts, maxPts: 100, capText: `100pt ${fmtTime(s.runMax)}`, cue: "6x400m @ goal 1.5-mi pace (or 2K row/500yd swim)" }
+          ]
+        };
+      }
+      if (branch === "airForce") {
+        const s = getDAFStandards();
+        const v = state.serviceTests.airForce;
+        const puPts = linearHigh(v.pushUps, s.puMin, s.puMax, 2.5, 15);
+        const plkPts = linearHigh(v.plankSec, s.plankMin, s.plankMax, 2.5, 15);
+        const runPts = linearLow(v.run2MiSec, s.runMax, s.runMin, 35, 50);
+        const whtr = getWHtR();
+        const whtrPts = scoreWHtRPoints(whtr);
+        const total = Math.round((puPts + plkPts + runPts + whtrPts) * 10) / 10;
+        const pass = puPts >= 2.5 && plkPts >= 2.5 && runPts >= 35 && total >= 75;
+        const cls = !pass ? "Unsatisfactory" : total >= 90 ? "Excellent" : "Satisfactory";
+        return {
+          branch, total, maxScore: 100, cls, pass, bracket: s.label, std: s, whtr, whtrPts,
+          events: [
+            { key: "pushUps", name: "Push-Ups (1 min)", val: v.pushUps, min: 0, max: s.puMax, step: 1, unit: "reps", pts: puPts, maxPts: 15, capText: `max ${s.puMax}`, cue: "5x55% max 1-min push-up sets" },
+            { key: "plankSec", name: "Forearm Plank", val: v.plankSec, min: s.plankMin, max: s.plankMax, step: 5, unit: "time", pts: plkPts, maxPts: 15, capText: `max ${fmtTime(s.plankMax)}`, cue: "4x75s strict forearm planks" },
+            { key: "run2MiSec", name: "2-Mile Run", val: v.run2MiSec, min: s.runMax, max: s.runMin, step: 5, unit: "time", pts: runPts, maxPts: 50, capText: `50pt ${fmtTime(s.runMax)}`, cue: "6x800m @ goal 2-mi pace" }
+          ]
+        };
+      }
+      // Space Force HPA
+      const s = getDAFStandards();
+      const v = state.serviceTests.spaceForce;
+      const puPts = linearHigh(v.pushUps, s.puMin, s.puMax, 3, 20);
+      const plkPts = linearHigh(v.plankSec, s.plankMin, s.plankMax, 3, 20);
+      const runPts = linearLow(v.run2MiSec, s.runMax, s.runMin, 42, 60);
+      const total = Math.round((puPts + plkPts + runPts) * 10) / 10;
+      const pass = puPts >= 3 && plkPts >= 3 && runPts >= 42 && total >= 75;
+      const cls = !pass ? "Health Concern" : total >= 90 ? "Fit to Fight" : "Health Maintenance";
+      return {
+        branch, total, maxScore: 100, cls, pass, bracket: s.label, std: s, whtr: getWHtR(),
+        events: [
+          { key: "pushUps", name: "Push-Ups (1 min)", val: v.pushUps, min: 0, max: s.puMax, step: 1, unit: "reps", pts: puPts, maxPts: 20, capText: `max ${s.puMax}`, cue: "5x55% max 1-min push-up sets" },
+          { key: "plankSec", name: "Forearm Plank", val: v.plankSec, min: s.plankMin, max: s.plankMax, step: 5, unit: "time", pts: plkPts, maxPts: 20, capText: `max ${fmtTime(s.plankMax)}`, cue: "4x75s strict forearm planks" },
+          { key: "run2MiSec", name: "2-Mile Run", val: v.run2MiSec, min: s.runMax, max: s.runMin, step: 5, unit: "time", pts: runPts, maxPts: 60, capText: `60pt ${fmtTime(s.runMax)}`, cue: "6x800m @ goal 2-mi pace" }
+        ]
+      };
+    }
+
     function computeBCP() {
       const p = state.profile;
-      const pft = scorePFT();
-      const cft = scoreCFT();
+      const branch = p.serviceBranch || "usmc";
       const h = clamp(Math.round(p.heightInches), 58, 80);
-      const maxWt = p.sex === "male" ? MALE_MAX_WT[h] : FEMALE_MAX_WT[h];
-      let baseBF = p.sex === "male" ? 18 : 26;
-      if (p.age >= 26 && p.age <= 35) baseBF += 1;
-      else if (p.age >= 36 && p.age <= 45) baseBF += 2;
-      else if (p.age >= 46) baseBF += 3;
-      const bonus = (pft.total >= 250 && cft.total >= 250) ? 1 : 0;
-      const maxBF = baseBF + bonus;
+      const maxWt = branch === "coastGuard"
+        ? Math.round((27.5 * h * h) / 703)
+        : (p.sex === "male" ? MALE_MAX_WT[h] : FEMALE_MAX_WT[h]);
+      const whtr = getWHtR();
+
+      let maxBF = p.sex === "male" ? 26 : 36;
+      if (branch === "usmc") {
+        const pft = scorePFT();
+        const cft = scoreCFT();
+        let baseBF = p.sex === "male" ? 18 : 26;
+        if (p.age >= 26 && p.age <= 35) baseBF += 1;
+        else if (p.age >= 36 && p.age <= 45) baseBF += 2;
+        else if (p.age >= 46) baseBF += 3;
+        maxBF = baseBF + ((pft.total >= 250 && cft.total >= 250) ? 1 : 0);
+      } else if (branch === "army") {
+        if (p.sex === "male") maxBF = p.age <= 20 ? 20 : p.age <= 27 ? 22 : p.age <= 39 ? 24 : 26;
+        else maxBF = p.age <= 20 ? 30 : p.age <= 27 ? 32 : p.age <= 39 ? 34 : 36;
+      } else if (branch === "coastGuard") {
+        if (p.sex === "male") maxBF = p.age < 30 ? 22 : p.age < 40 ? 24 : 26;
+        else maxBF = p.age < 30 ? 32 : p.age < 40 ? 34 : 36;
+      }
 
       let status = "Tape / BF Check Required";
       let badgeClass = "bg-[#3d1c20] text-[#f07683] border-[#6e2d35]";
-      if (pft.total >= 285 && cft.total >= 285) {
-        status = "Exempt (285+ PFT & CFT)";
-        badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
-      } else if (p.weightLbs <= maxWt || p.bodyFatPercent <= maxBF) {
-        status = "Within BCP Standards";
-        badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+      if (branch === "usmc") {
+        const pft = scorePFT();
+        const cft = scoreCFT();
+        if (pft.total >= 285 && cft.total >= 285) {
+          status = "Exempt (285+ PFT & CFT)";
+          badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+        } else if (p.weightLbs <= maxWt || p.bodyFatPercent <= maxBF) {
+          status = "Within BCP Standards";
+          badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+        }
+      } else if (branch === "airForce" || branch === "spaceForce" || branch === "navy") {
+        if (whtr < 0.55) {
+          status = `Within Standard (WHtR ${whtr.toFixed(2)})`;
+          badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+        } else if (p.bodyFatPercent <= maxBF) {
+          status = `BF Pass (${p.bodyFatPercent.toFixed(1)}% ≤ ${maxBF}%)`;
+          badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+        }
+      } else {
+        if (p.weightLbs <= maxWt || p.bodyFatPercent <= maxBF) {
+          status = "Within Body Comp Standards";
+          badgeClass = "bg-[#1d3124] text-[#6ce09e] border-[#31583e]";
+        }
       }
 
       const wtKg = p.weightLbs * 0.45359237;
@@ -754,7 +1167,7 @@
       const tempoMult = p.tempo === "highOptempo" ? 1.9 : p.tempo === "fieldOps" ? 1.75 : 1.55;
       const baselineTDEE = Math.round(bmr * tempoMult);
 
-      return { maxWt, margin: maxWt - p.weightLbs, maxBF, status, badgeClass, bmr, baselineTDEE };
+      return { maxWt, margin: maxWt - p.weightLbs, maxBF, whtr, status, badgeClass, bmr, baselineTDEE };
     }
 
     function computeReadiness() {
@@ -771,7 +1184,7 @@
       else if (acwr < 0.8) { acwrScore = 78; acwrLabel = "Taper / Fresh Zone (<0.8)"; }
 
       const score = Math.round(clamp(hrvScore * 0.35 + rhrScore * 0.2 + sleepScore * 0.25 + acwrScore * 0.2, 10, 99));
-      let band = "PEAK OUTPUT", color = "#4caf7d", directive = "Green Light: Parasympathetic recovery high. Cleared for PFT/CFT PRs, track speed, or heavy load carriage.";
+      let band = "PEAK OUTPUT", color = "#4caf7d", directive = `Green Light: Parasympathetic recovery high. Cleared for ${getBranchMeta().testName} PRs, track speed, or heavy load carriage.`;
       if (score < 55) {
         band = "AUTO-DELOAD"; color = "#e05260";
         directive = "High Fatigue / Sleep Debt Detected: Auto-scaling training load by 30%. Swap speed work for Zone 2 mobility, hydration, and Box Breathing.";
@@ -1042,11 +1455,19 @@
           <!-- Active Mission Summary -->
           <div class="tac-surface rounded-2xl p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Active Mission &amp; Standards</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Active Mission • ${getBranchMeta().short}</span>
               <span class="text-xs px-2 py-0.5 rounded-full border ${bcp.badgeClass}">${bcp.status}</span>
             </div>
-            <div class="text-sm font-bold text-[#f2f4f2]">${state.selectedGoal === 'custom' ? state.constraints.customGoalTitle : GOALS[state.selectedGoal].name}</div>
-            <div class="text-xs font-mono text-[#9ca69f]">PFT ${pft.total} → ${state.constraints.targetPftScore} • CFT ${cft.total} → ${state.constraints.targetCftScore}</div>
+            <div class="text-sm font-bold text-[#f2f4f2]">${state.selectedGoal === 'custom' ? state.constraints.customGoalTitle : getGoalName(state.selectedGoal)}</div>
+            ${(() => {
+              const br = state.profile.serviceBranch || "usmc";
+              if (br === "usmc") {
+                return `<div class="text-xs font-mono text-[#9ca69f]">USMC PFT ${pft.total} → ${state.constraints.targetPftScore} • CFT ${cft.total} → ${state.constraints.targetCftScore} (${pft.std.label})</div>`;
+              }
+              const svc = scoreActiveServiceTest();
+              const goalScore = getServiceGoalScore(br);
+              return `<div class="text-xs font-mono text-[#9ca69f]">${getBranchMeta().testName}: ${svc.total}/${svc.maxScore} (${svc.cls}) → Goal ${goalScore} (${svc.bracket})</div>`;
+            })()}
           </div>
         </div>
       `;
@@ -1092,10 +1513,10 @@
             ${bar("Carbohydrates", sums.c, t.carbs, "#c9a227")}
             ${bar("Healthy Fats", sums.f, t.fat, "#6b7f47")}
 
-            <p class="text-xs text-[#9ca69f] pt-1">Auto-calibrated for ${state.profile.weightLbs} lb, ${GOALS[state.selectedGoal].name}, and ${state.biometrics.activeCalories} wearable active kcal.</p>
+            <p class="text-xs text-[#9ca69f] pt-1">Auto-calibrated for ${state.profile.weightLbs} lb (${getBranchMeta().short}), ${getGoalName(state.selectedGoal)}, and ${state.biometrics.activeCalories} wearable active kcal.</p>
           </div>
 
-          <!-- ATHENA Camera Meal Scanner (Plate Photo + Offline Label OCR + Live Barcode) -->
+          <!-- SENTINEL Camera Meal Scanner (Plate Photo + Offline Label OCR + Live Barcode) -->
           ${(() => {
             const sc = state.scanner;
             const est = sc.estimate;
@@ -1275,26 +1696,42 @@
     function renderPlansTab() {
       const r = computeReadiness();
       const deload = r.score < 55;
-      const goal = GOALS[state.selectedGoal];
+      const goal = GOALS[state.selectedGoal] || GOALS.pftPeak;
       const c = state.constraints;
+      const branch = state.profile.serviceBranch || "usmc";
+      const bMeta = getBranchMeta();
       const pft = scorePFT();
       const cft = scoreCFT();
+      const svc = branch === "usmc" ? null : scoreActiveServiceTest();
       const sessions = buildIndividualizedWeek(deload);
       const totalWeeks = state.selectedGoal === "custom" ? c.customWeeks : goal.weeks;
 
       return `
         <div class="space-y-4">
+          <!-- 6-Branch Military Service Quick Switcher -->
+          <div class="tac-surface rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Service Branch &amp; Fitness Standards</span>
+              <span class="text-[11px] font-mono text-[#9ec16a]">${bMeta.orderRef}</span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              ${Object.values(SERVICE_BRANCHES).map(b => `
+                <button onclick="setServiceBranch('${b.id}')" class="py-1.5 px-1.5 rounded-lg text-[11px] font-mono font-bold transition ${branch === b.id ? 'bg-tac-scarlet text-white border border-[#d6b244]/60 shadow' : 'bg-[#1a201d] text-[#9ca69f] hover:text-white border border-[#2a332e]'}">${b.short}</button>
+              `).join("")}
+            </div>
+          </div>
+
           <!-- Goal Selector + Manual Custom Goal -->
           <div class="tac-surface rounded-2xl p-4 space-y-3">
             <label class="block text-xs font-bold uppercase tracking-wider text-[#d6b244]">Mission &amp; Endurance Goal</label>
             <select id="goalSelect" onchange="changeGoal(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-[#101312] border border-[#343f39] text-sm text-[#f2f4f2] font-semibold">
-              ${Object.entries(GOALS).map(([k, g]) => `<option value="${k}" ${k === state.selectedGoal ? 'selected' : ''}>${g.name} (${k === 'custom' ? c.customWeeks : g.weeks} wks)</option>`).join("")}
+              ${Object.entries(GOALS).map(([k, g]) => `<option value="${k}" ${k === state.selectedGoal ? 'selected' : ''}>${getGoalName(k)} (${k === 'custom' ? c.customWeeks : g.weeks} wks)</option>`).join("")}
             </select>
 
             ${state.selectedGoal === "custom" ? `
               <div class="p-3 rounded-xl bg-[#181f1b] border border-[#324236] space-y-2.5">
                 <div class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">Manual Fitness Goal Input</div>
-                <input id="customGoalInput" type="text" value="${c.customGoalTitle.replace(/"/g, '&quot;')}" placeholder="e.g. First 50K Trail Ultra, Sub-19 3-Mile, 25 Pull-Ups" onchange="updateConstraint('customGoalTitle', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]"/>
+                <input id="customGoalInput" type="text" value="${c.customGoalTitle.replace(/"/g, '&quot;')}" placeholder="e.g. First 50K Trail Ultra, Sub-19 3-Mile, Max AFT" onchange="updateConstraint('customGoalTitle', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]"/>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-[11px] text-[#9ca69f] mb-1">Primary Focus Bias</label>
@@ -1314,7 +1751,7 @@
             <div class="text-xs font-semibold px-3 py-2 rounded-xl" style="background:${r.color}1a;color:${r.color};border:1px solid ${r.color}44">
               ${deload
                 ? `AUTO-DELOAD ACTIVE (Readiness ${r.score}): Volume scaled 30% • Cap ${c.maxSessionMinutes}m • ${c.restDaysPerWeek} Rest • ${c.includeFullMobilityDay ? '1 Full Mobility Day' : 'No Mobility Day'}`
-                : `Individualized (Readiness ${r.score}): Cap ${c.maxSessionMinutes}m${c.allowWeekendLongSession ? ' (Sat long allowed)' : ' strict'} • ${c.restDaysPerWeek} Rest Day${c.restDaysPerWeek === 1 ? '' : 's'} • ${c.includeFullMobilityDay ? '1 Full Mobility Day' : 'No Mobility Day'}`}
+                : `SENTINEL ${bMeta.short} Plan (Readiness ${r.score}): Cap ${c.maxSessionMinutes}m${c.allowWeekendLongSession ? ' (Sat long allowed)' : ' strict'} • ${c.restDaysPerWeek} Rest Day${c.restDaysPerWeek === 1 ? '' : 's'} • ${c.includeFullMobilityDay ? '1 Full Mobility Day' : 'No Mobility Day'}`}
             </div>
           </div>
 
@@ -1360,7 +1797,7 @@
                 <label class="block text-[11px] text-[#9ca69f] mb-1">Equipment / Environment</label>
                 <select onchange="updateConstraint('equipmentAccess', this.value)" class="w-full px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
                   <option value="fullGym" ${c.equipmentAccess === 'fullGym' ? 'selected' : ''}>Full Gym + Track</option>
-                  <option value="barracksMinimal" ${c.equipmentAccess === 'barracksMinimal' ? 'selected' : ''}>Barracks (Pull-Up Bar + Pack)</option>
+                  <option value="barracksMinimal" ${c.equipmentAccess === 'barracksMinimal' ? 'selected' : ''}>Barracks / Ship (Minimal Gear)</option>
                   <option value="fieldAustere" ${c.equipmentAccess === 'fieldAustere' ? 'selected' : ''}>Field / Austere (Bodyweight + Ruck)</option>
                 </select>
               </div>
@@ -1375,101 +1812,161 @@
             </div>
           </div>
 
-          <!-- Interactive USMC PFT & CFT Current + Individualized Goal Engine -->
-          <div class="tac-surface rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC PFT &amp; CFT Current vs. Goal Scores</span>
-                <div class="text-[11px] font-mono text-[#9ec16a]">MCO 6100.13A • ${state.profile.sex.toUpperCase()} AGE ${state.profile.age} (${pft.std.label} BRACKET)</div>
-              </div>
-              ${(pft.total >= 285 && cft.total >= 285) ? `<span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#1d3124] text-[#6ce09e] border border-[#31583e]">285+ BCP EXEMPT</span>` : ''}
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- PFT Current & Target Goal -->
-              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2.5">
-                <div class="flex justify-between items-center">
-                  <span class="text-xs font-bold text-[#f2f4f2]">PFT SCORE</span>
-                  <span class="font-mono text-xs font-bold text-[#d6b244]">${pft.total} / ${c.targetPftScore} Goal</span>
+          <!-- Service-Specific Fitness Benchmark Engine (Age & Sex Auto-Capped) -->
+          ${branch === "usmc" ? `
+            <div class="tac-surface rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC PFT &amp; CFT Current vs. Goal Scores</span>
+                  <div class="text-[11px] font-mono text-[#9ec16a]">MCO 6100.13A • ${state.profile.sex.toUpperCase()} AGE ${state.profile.age} (${pft.std.label} BRACKET)</div>
                 </div>
-
-                <!-- Individualized Target PFT Picker -->
-                <div class="p-2 rounded-lg bg-[#121614] border border-[#28312c] space-y-1.5">
-                  <div class="flex justify-between items-center text-[11px]">
-                    <span class="text-[#9ca69f] font-semibold">MY PFT GOAL</span>
-                    <span class="font-mono font-bold ${pft.total >= c.targetPftScore ? 'text-[#4caf7d]' : 'text-[#d6b244]'}">${c.targetPftScore}/300 (${pft.total >= c.targetPftScore ? 'MET ✓' : `+${c.targetPftScore - pft.total} pts`})</span>
-                  </div>
-                  <input type="range" min="150" max="300" step="1" value="${c.targetPftScore}" oninput="updateConstraint('targetPftScore', Number(this.value))" class="w-full"/>
-                  <div class="grid grid-cols-4 gap-1">
-                    ${[235, 265, 285, 300].map(v => `
-                      <button onclick="updateConstraint('targetPftScore', ${v})" class="py-0.5 rounded text-[11px] font-mono transition ${c.targetPftScore === v ? 'bg-[#c9a227] text-[#0e100f] font-bold' : 'bg-[#1c221f] text-[#9ca69f] hover:text-white'}">${v}</button>
-                    `).join("")}
-                  </div>
-                </div>
-
-                <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
-                  <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.round((pft.total / Math.max(1, c.targetPftScore)) * 100))}%;background:${pft.total >= c.targetPftScore ? '#4caf7d' : '#c9a227'}"></div>
-                </div>
-
-                <div class="text-xs">
-                  <div class="flex justify-between"><span>Pull-Ups <span class="text-[#7c8780]">(max ${pft.std.pullMax})</span></span><span class="font-mono">${state.pft.pullUps}/${pft.std.pullMax} (${pft.pullPts} pts)</span></div>
-                  <input type="range" min="0" max="${pft.std.pullMax}" step="1" value="${state.pft.pullUps}" oninput="updatePFT('pullUps', this.value)" class="w-full"/>
-                </div>
-                <div class="text-xs">
-                  <div class="flex justify-between"><span>Plank <span class="text-[#7c8780]">(max ${fmtTime(pft.std.plankMax)})</span></span><span class="font-mono">${fmtTime(state.pft.plankSec)} (${pft.plankPts} pts)</span></div>
-                  <input type="range" min="${pft.std.plankMin}" max="${pft.std.plankMax}" step="5" value="${state.pft.plankSec}" oninput="updatePFT('plankSec', this.value)" class="w-full"/>
-                </div>
-                <div class="text-xs">
-                  <div class="flex justify-between"><span>3-Mile Run <span class="text-[#7c8780]">(100pt ${fmtTime(pft.std.runMax)})</span></span><span class="font-mono">${fmtTime(state.pft.runSec)} (${pft.runPts} pts)</span></div>
-                  <input type="range" min="${pft.std.runMax}" max="${pft.std.runMin}" step="10" value="${state.pft.runSec}" oninput="updatePFT('runSec', this.value)" class="w-full"/>
-                </div>
+                ${(pft.total >= 285 && cft.total >= 285) ? `<span class="text-xs font-mono px-2 py-0.5 rounded-full bg-[#1d3124] text-[#6ce09e] border border-[#31583e]">285+ BCP EXEMPT</span>` : ''}
               </div>
 
-              <!-- CFT Current & Target Goal -->
-              <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2.5">
-                <div class="flex justify-between items-center">
-                  <span class="text-xs font-bold text-[#f2f4f2]">CFT SCORE</span>
-                  <span class="font-mono text-xs font-bold text-[#87a35a]">${cft.total} / ${c.targetCftScore} Goal</span>
-                </div>
-
-                <!-- Individualized Target CFT Picker -->
-                <div class="p-2 rounded-lg bg-[#121614] border border-[#28312c] space-y-1.5">
-                  <div class="flex justify-between items-center text-[11px]">
-                    <span class="text-[#9ca69f] font-semibold">MY CFT GOAL</span>
-                    <span class="font-mono font-bold ${cft.total >= c.targetCftScore ? 'text-[#4caf7d]' : 'text-[#87a35a]'}">${c.targetCftScore}/300 (${cft.total >= c.targetCftScore ? 'MET ✓' : `+${c.targetCftScore - cft.total} pts`})</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2.5">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-[#f2f4f2]">PFT SCORE</span>
+                    <span class="font-mono text-xs font-bold text-[#d6b244]">${pft.total} / ${c.targetPftScore} Goal</span>
                   </div>
-                  <input type="range" min="150" max="300" step="1" value="${c.targetCftScore}" oninput="updateConstraint('targetCftScore', Number(this.value))" class="w-full"/>
-                  <div class="grid grid-cols-4 gap-1">
-                    ${[235, 265, 285, 300].map(v => `
-                      <button onclick="updateConstraint('targetCftScore', ${v})" class="py-0.5 rounded text-[11px] font-mono transition ${c.targetCftScore === v ? 'bg-[#6b7f47] text-white font-bold' : 'bg-[#1c221f] text-[#9ca69f] hover:text-white'}">${v}</button>
-                    `).join("")}
+                  <div class="p-2 rounded-lg bg-[#121614] border border-[#28312c] space-y-1.5">
+                    <div class="flex justify-between items-center text-[11px]">
+                      <span class="text-[#9ca69f] font-semibold">MY PFT GOAL</span>
+                      <span class="font-mono font-bold ${pft.total >= c.targetPftScore ? 'text-[#4caf7d]' : 'text-[#d6b244]'}">${c.targetPftScore}/300 (${pft.total >= c.targetPftScore ? 'MET ✓' : `+${c.targetPftScore - pft.total} pts`})</span>
+                    </div>
+                    <input type="range" min="150" max="300" step="1" value="${c.targetPftScore}" oninput="updateConstraint('targetPftScore', Number(this.value))" class="w-full"/>
+                    <div class="grid grid-cols-4 gap-1">
+                      ${[235, 265, 285, 300].map(v => `
+                        <button onclick="updateConstraint('targetPftScore', ${v})" class="py-0.5 rounded text-[11px] font-mono transition ${c.targetPftScore === v ? 'bg-[#c9a227] text-[#0e100f] font-bold' : 'bg-[#1c221f] text-[#9ca69f] hover:text-white'}">${v}</button>
+                      `).join("")}
+                    </div>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.round((pft.total / Math.max(1, c.targetPftScore)) * 100))}%;background:${pft.total >= c.targetPftScore ? '#4caf7d' : '#c9a227'}"></div>
+                  </div>
+                  <div class="text-xs">
+                    <div class="flex justify-between"><span>Pull-Ups <span class="text-[#7c8780]">(max ${pft.std.pullMax})</span></span><span class="font-mono">${state.pft.pullUps}/${pft.std.pullMax} (${pft.pullPts} pts)</span></div>
+                    <input type="range" min="0" max="${pft.std.pullMax}" step="1" value="${state.pft.pullUps}" oninput="updatePFT('pullUps', this.value)" class="w-full"/>
+                  </div>
+                  <div class="text-xs">
+                    <div class="flex justify-between"><span>Plank <span class="text-[#7c8780]">(max ${fmtTime(pft.std.plankMax)})</span></span><span class="font-mono">${fmtTime(state.pft.plankSec)} (${pft.plankPts} pts)</span></div>
+                    <input type="range" min="${pft.std.plankMin}" max="${pft.std.plankMax}" step="5" value="${state.pft.plankSec}" oninput="updatePFT('plankSec', this.value)" class="w-full"/>
+                  </div>
+                  <div class="text-xs">
+                    <div class="flex justify-between"><span>3-Mile Run <span class="text-[#7c8780]">(100pt ${fmtTime(pft.std.runMax)})</span></span><span class="font-mono">${fmtTime(state.pft.runSec)} (${pft.runPts} pts)</span></div>
+                    <input type="range" min="${pft.std.runMax}" max="${pft.std.runMin}" step="10" value="${state.pft.runSec}" oninput="updatePFT('runSec', this.value)" class="w-full"/>
                   </div>
                 </div>
 
-                <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
-                  <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.round((cft.total / Math.max(1, c.targetCftScore)) * 100))}%;background:${cft.total >= c.targetCftScore ? '#4caf7d' : '#7ea14e'}"></div>
-                </div>
-
-                <div class="text-xs">
-                  <div class="flex justify-between"><span>880 yd MTC <span class="text-[#7c8780]">(100pt ${fmtTime(cft.std.mtcMax)})</span></span><span class="font-mono">${fmtTime(state.cft.mtcSec)} (${cft.mtcPts} pts)</span></div>
-                  <input type="range" min="${cft.std.mtcMax}" max="${cft.std.mtcMin}" step="1" value="${state.cft.mtcSec}" oninput="updateCFT('mtcSec', this.value)" class="w-full"/>
-                </div>
-                <div class="text-xs">
-                  <div class="flex justify-between"><span>Ammo Cans <span class="text-[#7c8780]">(max ${cft.std.ammoMax})</span></span><span class="font-mono">${state.cft.ammoLifts}/${cft.std.ammoMax} (${cft.ammoPts} pts)</span></div>
-                  <input type="range" min="0" max="${cft.std.ammoMax}" step="1" value="${state.cft.ammoLifts}" oninput="updateCFT('ammoLifts', this.value)" class="w-full"/>
-                </div>
-                <div class="text-xs">
-                  <div class="flex justify-between"><span>MUF <span class="text-[#7c8780]">(100pt ${fmtTime(cft.std.mufMax)})</span></span><span class="font-mono">${fmtTime(state.cft.mufSec)} (${cft.mufPts} pts)</span></div>
-                  <input type="range" min="${cft.std.mufMax}" max="${cft.std.mufMin}" step="1" value="${state.cft.mufSec}" oninput="updateCFT('mufSec', this.value)" class="w-full"/>
+                <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-2.5">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-[#f2f4f2]">CFT SCORE</span>
+                    <span class="font-mono text-xs font-bold text-[#87a35a]">${cft.total} / ${c.targetCftScore} Goal</span>
+                  </div>
+                  <div class="p-2 rounded-lg bg-[#121614] border border-[#28312c] space-y-1.5">
+                    <div class="flex justify-between items-center text-[11px]">
+                      <span class="text-[#9ca69f] font-semibold">MY CFT GOAL</span>
+                      <span class="font-mono font-bold ${cft.total >= c.targetCftScore ? 'text-[#4caf7d]' : 'text-[#87a35a]'}">${c.targetCftScore}/300 (${cft.total >= c.targetCftScore ? 'MET ✓' : `+${c.targetCftScore - cft.total} pts`})</span>
+                    </div>
+                    <input type="range" min="150" max="300" step="1" value="${c.targetCftScore}" oninput="updateConstraint('targetCftScore', Number(this.value))" class="w-full"/>
+                    <div class="grid grid-cols-4 gap-1">
+                      ${[235, 265, 285, 300].map(v => `
+                        <button onclick="updateConstraint('targetCftScore', ${v})" class="py-0.5 rounded text-[11px] font-mono transition ${c.targetCftScore === v ? 'bg-[#6b7f47] text-white font-bold' : 'bg-[#1c221f] text-[#9ca69f] hover:text-white'}">${v}</button>
+                      `).join("")}
+                    </div>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.round((cft.total / Math.max(1, c.targetCftScore)) * 100))}%;background:${cft.total >= c.targetCftScore ? '#4caf7d' : '#7ea14e'}"></div>
+                  </div>
+                  <div class="text-xs">
+                    <div class="flex justify-between"><span>880 yd MTC <span class="text-[#7c8780]">(100pt ${fmtTime(cft.std.mtcMax)})</span></span><span class="font-mono">${fmtTime(state.cft.mtcSec)} (${cft.mtcPts} pts)</span></div>
+                    <input type="range" min="${cft.std.mtcMax}" max="${cft.std.mtcMin}" step="1" value="${state.cft.mtcSec}" oninput="updateCFT('mtcSec', this.value)" class="w-full"/>
+                  </div>
+                  <div class="text-xs">
+                    <div class="flex justify-between"><span>Ammo Cans <span class="text-[#7c8780]">(max ${cft.std.ammoMax})</span></span><span class="font-mono">${state.cft.ammoLifts}/${cft.std.ammoMax} (${cft.ammoPts} pts)</span></div>
+                    <input type="range" min="0" max="${cft.std.ammoMax}" step="1" value="${state.cft.ammoLifts}" oninput="updateCFT('ammoLifts', this.value)" class="w-full"/>
+                  </div>
+                  <div class="text-xs">
+                    <div class="flex justify-between"><span>MUF <span class="text-[#7c8780]">(100pt ${fmtTime(cft.std.mufMax)})</span></span><span class="font-mono">${fmtTime(state.cft.mufSec)} (${cft.mufPts} pts)</span></div>
+                    <input type="range" min="${cft.std.mufMax}" max="${cft.std.mufMin}" step="1" value="${state.cft.mufSec}" oninput="updateCFT('mufSec', this.value)" class="w-full"/>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          ` : (() => {
+            const goalTarget = getServiceGoalScore(branch);
+            const pctGoal = Math.min(100, Math.round((svc.total / Math.max(1, goalTarget)) * 100));
+            const gapPts = Math.max(0, Math.round((goalTarget - svc.total) * 10) / 10);
+            return `
+              <div class="tac-surface rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">${bMeta.testName} Current vs. Goal</span>
+                    <div class="text-[11px] font-mono text-[#9ec16a]">${bMeta.orderRef} • ${state.profile.sex.toUpperCase()} AGE ${state.profile.age} (${svc.bracket} BRACKET)</div>
+                  </div>
+                  <span class="text-xs font-mono px-2.5 py-0.5 rounded-full border ${svc.pass ? 'bg-[#1d3124] text-[#6ce09e] border-[#31583e]' : 'bg-[#3d1c20] text-[#f07683] border-[#6e2d35]'}">${svc.cls.toUpperCase()}</span>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#1a201d] border border-[#2a332e] space-y-3">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-[#f2f4f2]">${bMeta.short} COMPOSITE SCORE</span>
+                    <span class="font-mono text-sm font-bold text-[#d6b244]">${svc.total} / ${svc.maxScore}</span>
+                  </div>
+
+                  <!-- Individualized Service Goal Target -->
+                  <div class="p-2.5 rounded-lg bg-[#121614] border border-[#28312c] space-y-1.5">
+                    <div class="flex justify-between items-center text-[11px]">
+                      <span class="text-[#9ca69f] font-semibold">MY ${bMeta.short} GOAL SCORE</span>
+                      <span class="font-mono font-bold ${svc.total >= goalTarget ? 'text-[#4caf7d]' : 'text-[#d6b244]'}">${goalTarget}/${svc.maxScore} (${svc.total >= goalTarget ? 'MET ✓' : `+${gapPts} pts`})</span>
+                    </div>
+                    <input type="range" min="${bMeta.minPass}" max="${bMeta.maxScore}" step="${branch === 'army' ? 5 : 1}" value="${goalTarget}" oninput="updateServiceGoalScore(Number(this.value))" class="w-full"/>
+                    <div class="grid grid-cols-4 gap-1">
+                      ${bMeta.goalPresets.map(v => `
+                        <button onclick="updateServiceGoalScore(${v})" class="py-0.5 rounded text-[11px] font-mono transition ${goalTarget === v ? 'bg-[#c9a227] text-[#0e100f] font-bold' : 'bg-[#1c221f] text-[#9ca69f] hover:text-white'}">${v}</button>
+                      `).join("")}
+                    </div>
+                  </div>
+
+                  <div class="h-1.5 rounded-full bg-[#242b27] overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${pctGoal}%;background:${svc.total >= goalTarget ? '#4caf7d' : '#c9a227'}"></div>
+                  </div>
+
+                  <!-- Age- and Sex-Capped Event Sliders -->
+                  <div class="space-y-2.5">
+                    ${svc.events.map(ev => {
+                      const valDisplay = ev.unit === "time" ? fmtTime(ev.val) : (ev.unit === "lb" ? `${ev.val} lb` : `${ev.val}/${ev.max}`);
+                      return `
+                        <div class="text-xs">
+                          <div class="flex justify-between">
+                            <span>${ev.name} <span class="text-[#7c8780]">(${ev.capText})</span></span>
+                            <span class="font-mono">${valDisplay} (${ev.pts}/${ev.maxPts} pts)</span>
+                          </div>
+                          <input type="range" min="${ev.min}" max="${ev.max}" step="${ev.step}" value="${ev.val}" oninput="updateServiceTest('${ev.key}', Number(this.value))" class="w-full"/>
+                        </div>
+                      `;
+                    }).join("")}
+
+                    ${branch === "airForce" ? `
+                      <div class="p-2 rounded-lg bg-[#121614] border border-[#2a332e] flex items-center justify-between text-xs">
+                        <span>Waist-to-Height Ratio (Profile: ${state.profile.waistInches}" / ${state.profile.heightInches}")</span>
+                        <span class="font-mono font-bold text-[#9ec16a]">WHtR ${svc.whtr.toFixed(2)} (${svc.whtrPts}/20 pts)</span>
+                      </div>
+                    ` : branch === "spaceForce" ? `
+                      <div class="p-2 rounded-lg bg-[#121614] border border-[#2a332e] flex items-center justify-between text-xs">
+                        <span>Space Force WHtR (Tracked separately; &lt; 0.55 pass)</span>
+                        <span class="font-mono font-bold ${svc.whtr < 0.55 ? 'text-[#6ce09e]' : 'text-[#f07683]'}">WHtR ${svc.whtr.toFixed(2)}</span>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          })()}
 
           <!-- Full 7-Day Individualized Schedule (MON - SUN) -->
           <div class="tac-surface rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Week ${Math.min(4, totalWeeks)}/${totalWeeks} Individualized 7-Day Split</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Week ${Math.min(4, totalWeeks)}/${totalWeeks} ${bMeta.short} 7-Day Split</span>
               <span class="text-xs font-mono text-[#9ca69f]">${sessions.reduce((a, s) => a + s.mins, 0)}m total</span>
             </div>
             <div class="space-y-2.5">
@@ -1591,22 +2088,36 @@
 
     function renderProfileTab() {
       const p = state.profile;
+      const bMeta = getBranchMeta();
       const bcp = computeBCP();
       const ft = Math.floor(p.heightInches / 12);
       const inch = p.heightInches % 12;
 
       return `
         <div class="space-y-4">
-          <!-- Anthropometrics Input -->
+          <!-- Service Branch & Anthropometrics Input -->
           <div class="tac-surface rounded-2xl p-4 space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Marine Anthropometrics (OPSEC-Safe)</div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Service Branch &amp; Anthropometrics (OPSEC-Safe)</div>
+
+            <div>
+              <label class="block text-xs text-[#9ca69f] mb-1.5">Military Service Branch (Tailors Fitness Tests &amp; Standards)</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                ${Object.values(SERVICE_BRANCHES).map(b => `
+                  <button onclick="setServiceBranch('${b.id}')" class="py-2 px-2 rounded-xl text-xs font-semibold transition text-left flex items-center justify-between ${p.serviceBranch === b.id ? 'bg-tac-scarlet text-white border border-[#d6b244]/70 shadow' : 'bg-[#101312] text-[#b5bfb9] hover:text-white border border-[#2d3631]'}">
+                    <span class="truncate">${b.name.replace("U.S. ", "")}</span>
+                    <span class="text-[10px] font-mono opacity-80 ml-1">${b.short}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
               <div>
                 <label class="block text-xs text-[#9ca69f] mb-1">Callsign / Alias</label>
                 <input type="text" value="${p.callsign}" oninput="updateProfile('callsign', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]"/>
               </div>
               <div>
-                <label class="block text-xs text-[#9ca69f] mb-1">Biological Sex (USMC Tables)</label>
+                <label class="block text-xs text-[#9ca69f] mb-1">Biological Sex (${bMeta.short} Tables)</label>
                 <select onchange="updateProfile('sex', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
                   <option value="male" ${p.sex === 'male' ? 'selected' : ''}>Male</option>
                   <option value="female" ${p.sex === 'female' ? 'selected' : ''}>Female</option>
@@ -1616,7 +2127,7 @@
 
             <div class="space-y-2.5 pt-1">
               <div class="text-xs">
-                <div class="flex justify-between mb-1"><span>Age <span class="text-[#9ec16a] font-mono">(MCO ${getMCOStandards().label})</span></span><span class="font-mono font-bold">${p.age} years</span></div>
+                <div class="flex justify-between mb-1"><span>Age <span class="text-[#9ec16a] font-mono">(${bMeta.short} ${getActiveBracketLabel()})</span></span><span class="font-mono font-bold">${p.age} years</span></div>
                 <input type="range" min="17" max="65" value="${p.age}" oninput="updateProfile('age', Number(this.value))" class="w-full"/>
               </div>
               <div class="text-xs">
@@ -1628,34 +2139,38 @@
                 <input type="range" min="100" max="275" value="${p.weightLbs}" oninput="updateProfile('weightLbs', Number(this.value))" class="w-full"/>
               </div>
               <div class="text-xs">
+                <div class="flex justify-between mb-1"><span>Waist Circumference <span class="text-[#9ec16a] font-mono">(WHtR ${bcp.whtr.toFixed(2)})</span></span><span class="font-mono font-bold">${(p.waistInches || 33.5).toFixed(1)} in</span></div>
+                <input type="range" min="24" max="50" step="0.5" value="${p.waistInches || 33.5}" oninput="updateProfile('waistInches', Number(this.value))" class="w-full"/>
+              </div>
+              <div class="text-xs">
                 <div class="flex justify-between mb-1"><span>Estimated / Taped Body Fat %</span><span class="font-mono font-bold">${p.bodyFatPercent.toFixed(1)}%</span></div>
-                <input type="range" min="6" max="32" step="0.5" value="${p.bodyFatPercent}" oninput="updateProfile('bodyFatPercent', Number(this.value))" class="w-full"/>
+                <input type="range" min="6" max="36" step="0.5" value="${p.bodyFatPercent}" oninput="updateProfile('bodyFatPercent', Number(this.value))" class="w-full"/>
               </div>
               <div>
                 <label class="block text-xs text-[#9ca69f] mb-1">Operational Tempo</label>
                 <select onchange="updateProfile('tempo', this.value)" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
                   <option value="garrison" ${p.tempo === 'garrison' ? 'selected' : ''}>Garrison</option>
-                  <option value="fieldOps" ${p.tempo === 'fieldOps' ? 'selected' : ''}>Field / FTX</option>
+                  <option value="fieldOps" ${p.tempo === 'fieldOps' ? 'selected' : ''}>Field / FTX / Underway</option>
                   <option value="highOptempo" ${p.tempo === 'highOptempo' ? 'selected' : ''}>High OPTEMPO / Deployment</option>
                 </select>
               </div>
             </div>
           </div>
 
-          <!-- USMC BCP Live Readout -->
+          <!-- Service Body Composition Live Readout -->
           <div class="tac-surface rounded-2xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">USMC BCP Standard (MCO 6110.3A)</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">${bMeta.bodyCompPolicy}</span>
               <span class="text-xs px-2.5 py-0.5 rounded-full border ${bcp.badgeClass}">${bcp.status}</span>
             </div>
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <div class="p-2.5 rounded-lg bg-[#1a201d]">
-                <div class="text-[#87928b]">Max Weight for ${p.heightInches}"</div>
+                <div class="text-[#87928b]">Screening Max Wt (${p.heightInches}")</div>
                 <div class="text-base font-bold font-mono mt-0.5">${bcp.maxWt} lbs</div>
               </div>
               <div class="p-2.5 rounded-lg bg-[#1a201d]">
-                <div class="text-[#87928b]">Weight Margin</div>
-                <div class="text-base font-bold font-mono mt-0.5 ${bcp.margin >= 0 ? 'text-[#4caf7d]' : 'text-[#e09f3e]'}">${bcp.margin >= 0 ? '+' : ''}${bcp.margin} lbs</div>
+                <div class="text-[#87928b]">Waist-to-Height Ratio</div>
+                <div class="text-base font-bold font-mono mt-0.5 ${bcp.whtr < 0.55 ? 'text-[#4caf7d]' : 'text-[#e09f3e]'}">${bcp.whtr.toFixed(2)} ${bcp.whtr <= 0.49 ? '(Optimal)' : ''}</div>
               </div>
               <div class="p-2.5 rounded-lg bg-[#1a201d]">
                 <div class="text-[#87928b]">Max Allowable BF%</div>
@@ -1685,18 +2200,31 @@
               </label>
             `).join("")}
           </div>
+
+          <!-- Clear Advisory & Non-Medical Notice Card -->
+          <div class="tac-surface rounded-2xl p-4 border-[#c9a227]/40 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Advisory Only — Not Medical Advice</span>
+              <button onclick="openDisclaimerModal()" class="text-[11px] font-semibold text-[#d6b244] hover:underline">Full Notice</button>
+            </div>
+            <p class="text-xs text-[#aeb8b1] leading-relaxed">SENTINEL is an independent, unofficial readiness and longevity advisory tool. It does not provide medical advice, diagnosis, or treatment, and is not endorsed by the DoD, DHS, or any military service branch.</p>
+          </div>
         </div>
       `;
     }
 
     function render() {
-      clampFitnessInputsToMCO();
-      saveState();
+      clampAllFitnessInputs();
       const content = document.getElementById("screenContent");
       const r = computeReadiness();
+      const bMeta = getBranchMeta();
 
       // Update chrome badges
-      document.getElementById("statusCallsign").textContent = (state.profile.callsign || "MARINE").toUpperCase();
+      document.getElementById("statusCallsign").textContent = (state.profile.callsign || "SENTINEL-01").toUpperCase();
+      const sb = document.getElementById("statusBranch");
+      if (sb) sb.textContent = bMeta.short;
+      const hb = document.getElementById("headerBranchBadge");
+      if (hb) hb.textContent = `${bMeta.short} • ${bMeta.testName}`;
       const connectedCount = state.wearables.filter(w => w.connected).length;
       document.getElementById("statusWearablesCount").textContent = `${connectedCount} SENSOR${connectedCount === 1 ? '' : 'S'}`;
       document.getElementById("headerOpsecBadge").innerHTML = state.profile.stripGPS
@@ -1788,9 +2316,31 @@
     window.clearMeals = () => { state.meals = []; render(); };
     window.changeGoal = (g) => { state.selectedGoal = g; render(); };
     window.updateConstraint = (k, v) => { state.constraints[k] = v; render(); };
-    window.updatePFT = (k, v) => { state.pft[k] = Number(v); clampFitnessInputsToMCO(); render(); };
-    window.updateCFT = (k, v) => { state.cft[k] = Number(v); clampFitnessInputsToMCO(); render(); };
-    window.updateProfile = (k, v) => { state.profile[k] = v; clampFitnessInputsToMCO(); render(); };
+    window.setServiceBranch = (branch) => {
+      if (!SERVICE_BRANCHES[branch]) return;
+      state.profile.serviceBranch = branch;
+      clampAllFitnessInputs();
+      render();
+    };
+    window.updateServiceTest = (key, val) => {
+      const br = state.profile.serviceBranch || "army";
+      if (state.serviceTests && state.serviceTests[br]) {
+        state.serviceTests[br][key] = Number(val);
+        clampAllFitnessInputs();
+        render();
+      }
+    };
+    window.updateServiceGoalScore = (val) => {
+      const br = state.profile.serviceBranch || "army";
+      if (!state.constraints.targetServiceScores) {
+        state.constraints.targetServiceScores = { army: 450, navy: 90, airForce: 90, spaceForce: 90, coastGuard: 90 };
+      }
+      state.constraints.targetServiceScores[br] = Number(val);
+      render();
+    };
+    window.updatePFT = (k, v) => { state.pft[k] = Number(v); clampAllFitnessInputs(); render(); };
+    window.updateCFT = (k, v) => { state.cft[k] = Number(v); clampAllFitnessInputs(); render(); };
+    window.updateProfile = (k, v) => { state.profile[k] = v; clampAllFitnessInputs(); render(); };
     window.setMctfDomain = (d) => { state.mctfDomain = d; render(); };
     window.setModalityFilter = (m) => { state.modalityFilter = m; render(); };
     window.addWorkoutSession = () => {
@@ -1818,7 +2368,6 @@
         source
       });
 
-      // If logged for Today, reflect burn in live active calories so Macro targets update too
       if (daysAgo === 0) {
         state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + kcal, 250, 2400);
         syncSimulatorInputs();
@@ -1849,7 +2398,6 @@
       render();
     };
 
-    // Re-renders any captured camera photo onto an offscreen canvas to strip 100% of EXIF/GPS metadata on-device
     window.handleMealPhotoUpload = (event) => {
       const file = event?.target?.files?.[0];
       if (!file) return;
@@ -1877,15 +2425,15 @@
     function estimatePlateByHint(hint) {
       const h = (hint || "").toLowerCase();
       if (h.includes("steak") || h.includes("beef")) {
-        return { title: hint || "Steak & Sweet Potato Plate", kcal: 710, p: 56, c: 58, f: 26, sodium: 780, source: "ATHENA Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["8 oz sirloin steak", "1 med sweet potato", "1.5 cups greens"] };
+        return { title: hint || "Steak & Sweet Potato Plate", kcal: 710, p: 56, c: 58, f: 26, sodium: 780, source: "SENTINEL Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["8 oz sirloin steak", "1 med sweet potato", "1.5 cups greens"] };
       }
       if (h.includes("breakfast") || h.includes("egg") || h.includes("oat")) {
-        return { title: hint || "DFAC Breakfast Plate", kcal: 640, p: 38, c: 58, f: 26, sodium: 840, source: "ATHENA Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["3 eggs", "1 cup oatmeal", "2 turkey sausage links"] };
+        return { title: hint || "DFAC Breakfast Plate", kcal: 640, p: 38, c: 58, f: 26, sodium: 840, source: "SENTINEL Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["3 eggs", "1 cup oatmeal", "2 turkey sausage links"] };
       }
       if (h.includes("bowl") || h.includes("burrito") || h.includes("chipotle")) {
-        return { title: hint || "High-Protein Burrito Bowl", kcal: 790, p: 58, c: 84, f: 22, sodium: 1280, source: "ATHENA Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["Double grilled chicken", "Rice & black beans", "Fajita veggies + salsa"] };
+        return { title: hint || "High-Protein Burrito Bowl", kcal: 790, p: 58, c: 84, f: 22, sodium: 1280, source: "SENTINEL Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["Double grilled chicken", "Rice & black beans", "Fajita veggies + salsa"] };
       }
-      return { title: hint || "DFAC Grilled Chicken, Rice & Broccoli", kcal: 630, p: 52, c: 70, f: 13, sodium: 740, source: "ATHENA Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["7 oz chicken breast", "1.5 cups steamed rice", "1 cup broccoli"] };
+      return { title: hint || "DFAC Grilled Chicken, Rice & Broccoli", kcal: 630, p: 52, c: 70, f: 13, sodium: 740, source: "SENTINEL Plate Photo (EXIF Stripped)", confidence: "Editable Estimate (±15%)", items: ["7 oz chicken breast", "1.5 cups steamed rice", "1 cup broccoli"] };
     }
 
     window.analyzePlatePreset = (label) => {
@@ -2058,60 +2606,73 @@
       if (m) m.classList.remove("hidden");
     };
     window.acceptDisclaimer = () => {
-      try { localStorage.setItem("athena_disclaimer_accepted_v1", "true"); } catch (e) {}
+      try { localStorage.setItem("sentinel_disclaimer_accepted_v1", "true"); } catch (e) {}
       const m = document.getElementById("disclaimerModal");
       if (m) m.classList.add("hidden");
     };
 
-    // ===== LOCALSTORAGE PERSISTENCE (ON-DEVICE iPHONE STORAGE) =====
-    const STORAGE_KEY = "athena_iphone_state_v1";
-    function loadSavedState() {
+
+    // ===== IPHONE PWA LOCALSTORAGE PERSISTENCE & FIRST-LAUNCH DISCLAIMER =====
+    const SENTINEL_STORAGE_KEY = "sentinel_iphone_state_v1";
+    (function hydrateSavedState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("corpsready_iphone_state_v1");
+        const raw = localStorage.getItem(SENTINEL_STORAGE_KEY)
+          || localStorage.getItem("athena_iphone_state_v1")
+          || localStorage.getItem("corpsready_iphone_state_v1");
         if (!raw) return;
         const saved = JSON.parse(raw);
         if (saved.profile) Object.assign(state.profile, saved.profile);
         if (saved.biometrics) Object.assign(state.biometrics, saved.biometrics);
         if (saved.pft) Object.assign(state.pft, saved.pft);
         if (saved.cft) Object.assign(state.cft, saved.cft);
-        if (saved.constraints) Object.assign(state.constraints, saved.constraints);
+        if (saved.serviceTests) {
+          for (const br of Object.keys(state.serviceTests)) {
+            if (saved.serviceTests[br]) Object.assign(state.serviceTests[br], saved.serviceTests[br]);
+          }
+        }
         if (saved.selectedGoal && GOALS[saved.selectedGoal]) state.selectedGoal = saved.selectedGoal;
+        if (saved.constraints) {
+          const savedTargets = saved.constraints.targetServiceScores;
+          Object.assign(state.constraints, saved.constraints);
+          if (savedTargets) Object.assign(state.constraints.targetServiceScores, savedTargets);
+        }
         if (Array.isArray(saved.meals)) state.meals = saved.meals;
+        if (typeof saved.hydrationOz === "number") state.hydrationOz = saved.hydrationOz;
         if (Array.isArray(saved.workouts)) state.workouts = saved.workouts;
         if (Array.isArray(saved.wearables)) state.wearables = saved.wearables;
-        if (typeof saved.hydrationOz === "number") state.hydrationOz = saved.hydrationOz;
       } catch (e) {}
-    }
-    function saveState() {
+    })();
+
+    const _baseRender = render;
+    render = function() {
+      _baseRender();
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        localStorage.setItem(SENTINEL_STORAGE_KEY, JSON.stringify({
           profile: state.profile,
           biometrics: state.biometrics,
           pft: state.pft,
           cft: state.cft,
-          constraints: state.constraints,
+          serviceTests: state.serviceTests,
           selectedGoal: state.selectedGoal,
+          constraints: state.constraints,
           meals: state.meals,
+          hydrationOz: state.hydrationOz,
           workouts: state.workouts,
-          wearables: state.wearables,
-          hydrationOz: state.hydrationOz
+          wearables: state.wearables
         }));
       } catch (e) {}
-    }
-    loadSavedState();
-    clampFitnessInputsToMCO();
+    };
 
-    // Require one-time Advisory & Not Medical Advice acknowledgement on first launch for all soft-launch testers
+    syncSimulatorInputs();
+    render();
     try {
-      if (localStorage.getItem("athena_disclaimer_accepted_v1") !== "true") {
+      if (localStorage.getItem("sentinel_disclaimer_accepted_v1") !== "true") {
         window.openDisclaimerModal();
       }
     } catch (e) {
       window.openDisclaimerModal();
     }
 
-    syncSimulatorInputs();
-    render();
   </script>
 </body>
 </html>

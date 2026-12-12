@@ -1,5 +1,5 @@
 /**
- * ATHENA Nutrition Vision & Label OCR Backend Module
+ * SENTINEL Nutrition Vision & Label OCR Backend Module
  * - parseNutritionLabelText: Deterministic parser for FDA / MRE / DFAC Nutrition Facts text.
  * - analyzePlatedMealPhoto: Enforces OPSEC EXIF stripping before optional Gemini Vision estimation
  *   (or deterministic sandbox estimation when GEMINI_API_KEY is unset).
@@ -114,7 +114,7 @@ export async function analyzePlatedMealPhoto(params: {
             carbsGrams: Math.max(0, Math.round(Number(parsed.carbsGrams) || 0)),
             fatGrams: Math.max(0, Math.round(Number(parsed.fatGrams) || 0)),
             sodiumMg: Math.max(0, Math.round(Number(parsed.sodiumMg) || 500)),
-            sourceMode: "ATHENA Vision AI (Gemini)",
+            sourceMode: "SENTINEL Vision AI (Gemini)",
             confidenceLabel: "AI Estimate (±15–20%)",
             exifStripped: true,
             detectedItems: Array.isArray(parsed.detectedItems) ? parsed.detectedItems.map(String) : ["Plated meal items"],
@@ -136,7 +136,7 @@ export async function analyzePlatedMealPhoto(params: {
       carbsGrams: 58,
       fatGrams: 26,
       sodiumMg: 780,
-      sourceMode: "ATHENA Vision Sandbox",
+      sourceMode: "SENTINEL Vision Sandbox",
       confidenceLabel: "Editable Estimate",
       exifStripped: true,
       detectedItems: ["8 oz sirloin steak", "1 med sweet potato", "1.5 cups roasted greens"],
@@ -150,7 +150,7 @@ export async function analyzePlatedMealPhoto(params: {
       carbsGrams: 58,
       fatGrams: 26,
       sodiumMg: 840,
-      sourceMode: "ATHENA Vision Sandbox",
+      sourceMode: "SENTINEL Vision Sandbox",
       confidenceLabel: "Editable Estimate",
       exifStripped: true,
       detectedItems: ["3 scrambled eggs", "1 cup oatmeal", "2 turkey sausage links"],
@@ -164,7 +164,7 @@ export async function analyzePlatedMealPhoto(params: {
       carbsGrams: 84,
       fatGrams: 22,
       sodiumMg: 1280,
-      sourceMode: "ATHENA Vision Sandbox",
+      sourceMode: "SENTINEL Vision Sandbox",
       confidenceLabel: "Editable Estimate",
       exifStripped: true,
       detectedItems: ["Double grilled chicken", "White rice + black beans", "Fajita veggies + salsa"],
@@ -178,7 +178,7 @@ export async function analyzePlatedMealPhoto(params: {
     carbsGrams: 70,
     fatGrams: 13,
     sodiumMg: 740,
-    sourceMode: "ATHENA Vision Sandbox",
+    sourceMode: "SENTINEL Vision Sandbox",
     confidenceLabel: "Editable Estimate",
     exifStripped: true,
     detectedItems: ["7 oz grilled chicken breast", "1.5 cups steamed rice", "1 cup broccoli"],

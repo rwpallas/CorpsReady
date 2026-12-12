@@ -16,6 +16,7 @@ public final class AppCoordinator: ObservableObject {
     @Published public var hydrationOuncesLogged: Int = 64
     @Published public var pftInput: PFTInput
     @Published public var cftInput: CFTInput
+    @Published public var multiServiceInput = MultiServiceTestInput()
     @Published public var isUnlocked: Bool = true
 
     public let healthKit = HealthKitManager()
@@ -65,9 +66,9 @@ public final class AppCoordinator: ObservableObject {
         let cal = Calendar.current
         let now = Date()
         self.workoutLog = [
-            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -6, to: now)!, modality: .weightlifting, title: "Trap-Bar Deadlift & Pull-Up Ladder", durationMinutes: 55, activeCalories: 410, source: .whoop),
-            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -5, to: now)!, modality: .running, title: "3-Mile PFT Threshold Intervals", durationMinutes: 42, activeCalories: 520, distanceMiles: 5.0, source: .garmin),
-            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -4, to: now)!, modality: .swimming, title: "Combat Side Stroke & Endurance Swim", durationMinutes: 45, activeCalories: 460, distanceMiles: 1.2, source: .appleHealth),
+            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -6, to: now)!, modality: .weightlifting, title: "Trap-Bar Deadlift & Upper Body Ladder", durationMinutes: 55, activeCalories: 410, source: .whoop),
+            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -5, to: now)!, modality: .running, title: "Threshold Run Intervals", durationMinutes: 42, activeCalories: 520, distanceMiles: 5.0, source: .garmin),
+            WorkoutLogEntry(date: cal.date(byAdding: .day, value: -4, to: now)!, modality: .swimming, title: "Endurance CSS Swim", durationMinutes: 45, activeCalories: 460, distanceMiles: 1.2, source: .appleHealth),
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -3, to: now)!, modality: .rowing, title: "Concept2 5K Aerobic Row", durationMinutes: 30, activeCalories: 350, distanceMiles: 3.1, source: .whoop),
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -2, to: now)!, modality: .rucking, title: "8-Mile Heavy Pack Ruck (55 lb)", durationMinutes: 118, activeCalories: 1140, distanceMiles: 8.0, source: .garmin),
             WorkoutLogEntry(date: cal.date(byAdding: .day, value: -1, to: now)!, modality: .yoga, title: "Hip & Thoracic Mobility Flow", durationMinutes: 35, activeCalories: 140, source: .appleHealth),
@@ -87,13 +88,26 @@ public final class AppCoordinator: ObservableObject {
         NutritionEngine.calculateTargets(profile: profile, goal: selectedGoal, biometrics: todaySnapshot, constraints: trainingConstraints)
     }
 
+    public var serviceFitnessScore: ServiceFitnessScoreBreakdown {
+        TrainingPlanGenerator.scoreServiceTest(
+            branch: profile.serviceBranch,
+            age: profile.age,
+            sex: profile.biologicalSex,
+            waistToHeightRatio: profile.waistToHeightRatio,
+            pftInput: pftInput,
+            multiInput: multiServiceInput
+        )
+    }
+
     public var trainingPlan: TailoredTrainingPlan {
         TrainingPlanGenerator.generateWeeklyPlan(
             goal: selectedGoal,
             readiness: readiness,
             constraints: trainingConstraints,
+            branch: profile.serviceBranch,
             currentPFT: pftScore,
-            currentCFT: cftScore
+            currentCFT: cftScore,
+            serviceScore: serviceFitnessScore
         )
     }
 
@@ -130,7 +144,7 @@ public final class AppCoordinator: ObservableObject {
         var error: NSError?
         if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
             isUnlocked = false
-            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock ATHENA biometric and tactical readiness data") { success, _ in
+            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock SENTINEL biometric and readiness data") { success, _ in
                 Task { @MainActor in
                     self.isUnlocked = success
                 }
@@ -143,7 +157,7 @@ public final class AppCoordinator: ObservableObject {
 @main
 public struct CorpsReadyApp: App {
     @StateObject private var coordinator = AppCoordinator()
-    @AppStorage("athena_disclaimer_accepted") private var disclaimerAccepted: Bool = false
+    @AppStorage("sentinel_disclaimer_accepted") private var disclaimerAccepted: Bool = false
 
     public init() {}
 
@@ -158,18 +172,18 @@ public struct CorpsReadyApp: App {
                                     .font(.title2)
                                     .foregroundStyle(TacticalTheme.gold)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("ATHENA — ADVISORY NOTICE")
+                                    Text("SENTINEL — ADVISORY NOTICE")
                                         .font(.headline.bold())
                                         .foregroundStyle(TacticalTheme.textPrimary)
-                                    Text("Adaptive Tactical Human Endurance and Nutritional Analytics")
+                                    Text("Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity")
                                         .font(.caption)
                                         .foregroundStyle(TacticalTheme.textSecondary)
                                 }
                             }
 
                             VStack(alignment: .leading, spacing: 10) {
-                                Text("• Not Official Medical Advice: ATHENA is an informational and advisory fitness, nutrition, and wellness tool only. It does not diagnose, treat, cure, or prevent any medical condition. Always consult a qualified physician, Military Medical Officer, or Corpsman before making major training or dietary changes—especially after injury or illness.")
-                                Text("• Independent & Unofficial Tool: ATHENA is an independent application and is NOT officially affiliated with, endorsed by, or sponsored by the United States Marine Corps (USMC) or the Department of Defense (DoD). Official PFT, CFT, and BCP scores of record always come from your command and MCTIMS.")
+                                Text("• Advisory Only — Not Official Medical Advice: SENTINEL is an informational and advisory fitness, sleep, nutrition, and longevity tool only. It does NOT provide medical advice and does not diagnose, treat, cure, or prevent any medical condition. Always consult a qualified physician, Military Medical Officer, Corpsman, or Medic before making major training or dietary changes—especially after injury or illness.")
+                                Text("• Independent & Unofficial Tool: SENTINEL is an independent application and is NOT affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), U.S. Marine Corps, U.S. Army, U.S. Navy, U.S. Air Force, U.S. Space Force, or U.S. Coast Guard. Official fitness and body composition scores of record always come from your command.")
                                 Text("• OPSEC Reminder: Do not enter classified, unit-identifying, or deployment-sensitive information, and avoid photographing sensitive workspaces or screens when using camera meal scanning.")
                                 Text("• Emergency / Crisis Support: If you are experiencing a medical emergency, call 911. For 24/7 confidential military crisis support, dial 988 then Press 1 (or text 838255).")
                             }
@@ -180,7 +194,7 @@ public struct CorpsReadyApp: App {
                             Button {
                                 disclaimerAccepted = true
                             } label: {
-                                Text("I Understand — Continue to ATHENA")
+                                Text("I Understand — Continue to SENTINEL")
                                     .font(.subheadline.bold())
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 6)
@@ -199,7 +213,7 @@ public struct CorpsReadyApp: App {
                         Image(systemName: "lock.shield.fill")
                             .font(.system(size: 52))
                             .foregroundStyle(TacticalTheme.gold)
-                        Text("ATHENA LOCKED")
+                        Text("SENTINEL LOCKED")
                             .font(.headline.weight(.bold))
                             .foregroundStyle(TacticalTheme.textPrimary)
                         Button("Authenticate with Face ID") {

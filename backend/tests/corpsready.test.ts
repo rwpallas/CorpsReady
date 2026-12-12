@@ -175,7 +175,7 @@ test("Individualized planner supports 50K Ultramarathon and enforces 60m time ca
     targetCftScore: 295,
   });
 
-  assert.equal(strictPlan.app, "ATHENA");
+  assert.equal(strictPlan.app, "SENTINEL");
   assert.equal(strictPlan.schedule.length, 7);
   assert.equal(strictPlan.restDaysCount, 1);
   assert.equal(strictPlan.hasFullMobilityDay, true);
@@ -216,6 +216,49 @@ test("MCO 6100.13A fitness standards enforce exact age- and sex-specific maximum
   assert.equal(male52.bracketLabel, "51+");
   assert.equal(male52.pullUpsMax, 18);
   assert.equal(male52.ammoMaxReps, 95);
+});
+
+test("All 6 military service branches enforce exact age- and gender-tailored fitness test caps", async () => {
+  const { getServiceFitnessStandards } = await import("../src/analytics/readiness.ts");
+
+  // Army AFT (Age 43 -> 42-46)
+  const armyM43 = getServiceFitnessStandards("army", 43, "male") as any;
+  assert.equal(armyM43.maxCompositeScore, 500);
+  assert.equal(armyM43.standards.bracketLabel, "42–46");
+  assert.equal(armyM43.standards.deadliftMaxLbs, 350);
+  assert.equal(armyM43.standards.hrpMaxReps, 57);
+  assert.equal(armyM43.standards.run2MiMaxSec, 845); // 14:05
+
+  const armyF43 = getServiceFitnessStandards("army", 43, "female") as any;
+  assert.equal(armyF43.standards.deadliftMaxLbs, 210);
+  assert.equal(armyF43.standards.hrpMaxReps, 40);
+
+  // Navy PRT (Age 43 -> 40-44)
+  const navyM43 = getServiceFitnessStandards("navy", 43, "male") as any;
+  assert.equal(navyM43.standards.bracketLabel, "40–44");
+  assert.equal(navyM43.standards.pushUpsMax, 72);
+  assert.equal(navyM43.standards.plankMaxSec, 184); // 3:04
+  assert.equal(navyM43.standards.run15MiMaxSec, 570); // 9:30
+
+  const navyF43 = getServiceFitnessStandards("navy", 43, "female") as any;
+  assert.equal(navyF43.standards.pushUpsMax, 41);
+
+  // Air Force PFRA & Space Force HPA (Age 43 -> 40-44)
+  const afM43 = getServiceFitnessStandards("airForce", 43, "male") as any;
+  assert.equal(afM43.standards.bracketLabel, "40–44");
+  assert.equal(afM43.standards.pushUpsMax, 52);
+  assert.equal(afM43.standards.plankMaxSec, 200); // 3:20
+  assert.equal(afM43.standards.run2MiMaxSec, 845); // 14:05
+
+  const sfF43 = getServiceFitnessStandards("spaceForce", 43, "female") as any;
+  assert.equal(sfF43.testName, "Space Force HPA");
+  assert.equal(sfF43.standards.pushUpsMax, 39);
+
+  // Coast Guard PFT (Age 43 -> 40-44, 1-min push-ups)
+  const cgM43 = getServiceFitnessStandards("coastGuard", 43, "male") as any;
+  assert.equal(cgM43.standards.bracketLabel, "40–44");
+  assert.equal(cgM43.standards.pushUpsMax, 44);
+  assert.equal(cgM43.standards.plankMaxSec, 184);
 });
 
 test("Nutrition label OCR parser extracts calories, protein, carbs, fat, and sodium from MRE & bar labels", async () => {

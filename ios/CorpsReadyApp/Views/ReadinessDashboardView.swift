@@ -179,7 +179,7 @@ public struct ReadinessDashboardView: View {
                     // Active Mission Snapshot
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("ACTIVE MISSION PROFILE")
+                            Text("ACTIVE MISSION PROFILE • \(coordinator.profile.serviceBranch.shortName)")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(TacticalTheme.gold)
                             Spacer()
@@ -190,16 +190,23 @@ public struct ReadinessDashboardView: View {
                         Text(coordinator.selectedGoal.rawValue)
                             .font(.headline)
                             .foregroundStyle(TacticalTheme.textPrimary)
-                        Text("PFT: \(coordinator.pftScore.totalScore) → \(coordinator.trainingConstraints.targetPFTScore)  •  CFT: \(coordinator.cftScore.totalScore) → \(coordinator.trainingConstraints.targetCFTScore)")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(TacticalTheme.textSecondary)
+                        if coordinator.profile.serviceBranch == .usmc {
+                            Text("PFT: \(coordinator.pftScore.totalScore) → \(coordinator.trainingConstraints.targetPFTScore)  •  CFT: \(coordinator.cftScore.totalScore) → \(coordinator.trainingConstraints.targetCFTScore)")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(TacticalTheme.textSecondary)
+                        } else {
+                            let svc = coordinator.serviceFitnessScore
+                            Text("\(svc.testName): \(svc.totalScore)/\(svc.maxScore) (\(svc.classification)) → Goal \(coordinator.trainingConstraints.targetServiceScore)")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(TacticalTheme.textSecondary)
+                        }
                     }
                     .tacticalCard()
                 }
                 .padding()
             }
             .background(TacticalTheme.background)
-            .navigationTitle("ATHENA")
+            .navigationTitle("SENTINEL")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

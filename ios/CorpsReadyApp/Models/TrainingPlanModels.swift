@@ -87,9 +87,11 @@ public struct TrainingConstraints: Codable {
     public var targetPFTScore: Int
     /// Individualized USMC CFT target goal score (150...300).
     public var targetCFTScore: Int
+    /// Individualized target score for selected non-USMC service test (Army AFT 300-500, Navy/USAF/USSF/USCG 45-100).
+    public var targetServiceScore: Int
 
     public init(
-        customGoalTitle: String = "Sub-20:00 3-Mile + 23 Pull-Ups",
+        customGoalTitle: String = "Sub-20:00 3-Mile + 20 Pull-Ups",
         customFocus: CustomGoalFocus = .hybrid,
         customWeeks: Int = 12,
         maxSessionMinutes: Int = 60,
@@ -99,7 +101,8 @@ public struct TrainingConstraints: Codable {
         equipmentAccess: EquipmentAccess = .fullGym,
         jointGuardrail: JointGuardrail = .none,
         targetPFTScore: Int = 285,
-        targetCFTScore: Int = 285
+        targetCFTScore: Int = 285,
+        targetServiceScore: Int = 90
     ) {
         self.customGoalTitle = customGoalTitle
         self.customFocus = customFocus
@@ -112,6 +115,7 @@ public struct TrainingConstraints: Codable {
         self.jointGuardrail = jointGuardrail
         self.targetPFTScore = targetPFTScore
         self.targetCFTScore = targetCFTScore
+        self.targetServiceScore = targetServiceScore
     }
 }
 
@@ -162,6 +166,81 @@ public struct CFTScoreBreakdown: Codable {
     public let mufPoints: Int
     public let totalScore: Int
     public let classification: String
+}
+
+/// Event performance inputs for Army AFT, Navy PRT, Air Force PFRA, Space Force HPA, and Coast Guard PFT.
+public struct MultiServiceTestInput: Codable {
+    // Army AFT (5 events)
+    public var aftDeadliftLbs: Int
+    public var aftPushUps: Int
+    public var aftSdcSeconds: Int
+    public var aftPlankSeconds: Int
+    public var aftTwoMileSeconds: Int
+    // Navy PRT (3 events)
+    public var navyPushUps2Min: Int
+    public var navyPlankSeconds: Int
+    public var navyRun15MiSeconds: Int
+    // Air Force PFRA & Space Force HPA (shared DAF events)
+    public var dafPushUps1Min: Int
+    public var dafPlankSeconds: Int
+    public var dafTwoMileSeconds: Int
+    // Coast Guard PFT (3 events)
+    public var uscgPushUps1Min: Int
+    public var uscgPlankSeconds: Int
+    public var uscgRun15MiSeconds: Int
+
+    public init(
+        aftDeadliftLbs: Int = 280,
+        aftPushUps: Int = 44,
+        aftSdcSeconds: Int = 112,
+        aftPlankSeconds: Int = 185,
+        aftTwoMileSeconds: Int = 920,
+        navyPushUps2Min: Int = 60,
+        navyPlankSeconds: Int = 165,
+        navyRun15MiSeconds: Int = 640,
+        dafPushUps1Min: Int = 45,
+        dafPlankSeconds: Int = 175,
+        dafTwoMileSeconds: Int = 920,
+        uscgPushUps1Min: Int = 40,
+        uscgPlankSeconds: Int = 165,
+        uscgRun15MiSeconds: Int = 640
+    ) {
+        self.aftDeadliftLbs = aftDeadliftLbs
+        self.aftPushUps = aftPushUps
+        self.aftSdcSeconds = aftSdcSeconds
+        self.aftPlankSeconds = aftPlankSeconds
+        self.aftTwoMileSeconds = aftTwoMileSeconds
+        self.navyPushUps2Min = navyPushUps2Min
+        self.navyPlankSeconds = navyPlankSeconds
+        self.navyRun15MiSeconds = navyRun15MiSeconds
+        self.dafPushUps1Min = dafPushUps1Min
+        self.dafPlankSeconds = dafPlankSeconds
+        self.dafTwoMileSeconds = dafTwoMileSeconds
+        self.uscgPushUps1Min = uscgPushUps1Min
+        self.uscgPlankSeconds = uscgPlankSeconds
+        self.uscgRun15MiSeconds = uscgRun15MiSeconds
+    }
+}
+
+public struct ServiceEventScore: Identifiable, Codable {
+    public var id: String { name }
+    public let name: String
+    public let points: Double
+    public let maxPoints: Double
+    public let passedMinimum: Bool
+    public let standardLabel: String
+}
+
+public struct ServiceFitnessScoreBreakdown: Codable {
+    public let branch: ServiceBranch
+    public let testName: String
+    public let orderReference: String
+    public let bracketLabel: String
+    public let totalScore: Int
+    public let maxScore: Int
+    public let classification: String
+    public let passedAllMinimums: Bool
+    public let events: [ServiceEventScore]
 }
 
 public struct PlannedSession: Identifiable, Codable {

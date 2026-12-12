@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>ATHENA</string>
+	<string>SENTINEL</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,23 +24,23 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.athena.oauth</string>
+			<string>com.sentinel.oauth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>athena</string>
+				<string>sentinel</string>
 			</array>
 		</dict>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>ATHENA (Adaptive Tactical Human Endurance and Nutritional Analytics) reads HRV, resting heart rate, sleep, VO2 max, workouts, and active energy locally on-device to compute readiness and adjust daily macro targets. GPS routes are never collected.</string>
+	<string>SENTINEL (Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity) reads HRV, resting heart rate, sleep, VO2 max, workouts, and active energy locally on-device to compute readiness and adjust daily macro targets. GPS routes are never collected.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>ATHENA writes logged macronutrients, hydration, and completed USMC workouts back to Apple Health.</string>
+	<string>SENTINEL writes logged macronutrients, hydration, and completed military readiness workouts back to Apple Health.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Protect your ATHENA biometric readiness and fitness records with Face ID.</string>
+	<string>Protect your SENTINEL biometric readiness and fitness records with Face ID.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>ATHENA uses the camera to scan barcodes, read Nutrition Facts labels offline on-device, and estimate plated meal macros (EXIF/GPS metadata is stripped before any upload).</string>
+	<string>SENTINEL uses the camera to scan barcodes, read Nutrition Facts labels offline on-device, and estimate plated meal macros (EXIF/GPS metadata is stripped before any upload).</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>ATHENA reads selected meal or nutrition label photos to extract macronutrients with EXIF location metadata removed.</string>
+	<string>SENTINEL reads selected meal or nutrition label photos to extract macronutrients with EXIF location metadata removed.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

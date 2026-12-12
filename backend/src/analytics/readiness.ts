@@ -173,6 +173,7 @@ export function aggregateRolling7DayActivity(
 }
 
 export interface PlanConstraintsInput {
+  serviceBranch?: ServiceBranch;
   goal: string;
   customGoalTitle?: string;
   maxSessionMinutes: number;
@@ -237,7 +238,8 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
   });
 
   return {
-    app: "ATHENA",
+    app: "SENTINEL",
+    serviceBranch: input.serviceBranch ?? "usmc",
     goal: input.goal,
     customGoalTitle: input.customGoalTitle ?? null,
     deloadApplied: deload,
@@ -248,6 +250,8 @@ export function synthesizeIndividualizedPlan(input: PlanConstraintsInput) {
     schedule,
   };
 }
+
+export type ServiceBranch = "usmc" | "army" | "navy" | "airForce" | "spaceForce" | "coastGuard";
 
 export interface USMCFitnessBracketStandards {
   bracketLabel: string;
@@ -291,6 +295,137 @@ const FEMALE_MCO_STANDARDS: Array<{ maxAge: number; std: USMCFitnessBracketStand
 export function getUSMCFitnessStandards(age: number, sex: Sex): USMCFitnessBracketStandards {
   const table = sex === "female" ? FEMALE_MCO_STANDARDS : MALE_MCO_STANDARDS;
   return (table.find((row) => age <= row.maxAge) ?? table[table.length - 1]).std;
+}
+
+const ARMY_AFT_MALE = [
+  { maxAge: 21, bracketLabel: "17–21", deadliftMaxLbs: 340, deadliftMinLbs: 150, hrpMaxReps: 58, hrpMinReps: 15, sdcMaxSec: 89,  sdcMinSec: 148, plankMaxSec: 220, plankMinSec: 90, run2MiMaxSec: 802, run2MiMinSec: 1197 },
+  { maxAge: 26, bracketLabel: "22–26", deadliftMaxLbs: 350, deadliftMinLbs: 150, hrpMaxReps: 61, hrpMinReps: 14, sdcMaxSec: 90,  sdcMinSec: 151, plankMaxSec: 215, plankMinSec: 85, run2MiMaxSec: 805, run2MiMinSec: 1185 },
+  { maxAge: 31, bracketLabel: "27–31", deadliftMaxLbs: 350, deadliftMinLbs: 150, hrpMaxReps: 62, hrpMinReps: 14, sdcMaxSec: 90,  sdcMinSec: 152, plankMaxSec: 210, plankMinSec: 80, run2MiMaxSec: 805, run2MiMinSec: 1185 },
+  { maxAge: 36, bracketLabel: "32–36", deadliftMaxLbs: 350, deadliftMinLbs: 140, hrpMaxReps: 60, hrpMinReps: 13, sdcMaxSec: 93,  sdcMinSec: 156, plankMaxSec: 205, plankMinSec: 75, run2MiMaxSec: 822, run2MiMinSec: 1244 },
+  { maxAge: 41, bracketLabel: "37–41", deadliftMaxLbs: 350, deadliftMinLbs: 140, hrpMaxReps: 59, hrpMinReps: 12, sdcMaxSec: 96,  sdcMinSec: 161, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 822, run2MiMinSec: 1244 },
+  { maxAge: 46, bracketLabel: "42–46", deadliftMaxLbs: 350, deadliftMinLbs: 140, hrpMaxReps: 57, hrpMinReps: 11, sdcMaxSec: 100, sdcMinSec: 165, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 845, run2MiMinSec: 1324 },
+  { maxAge: 51, bracketLabel: "47–51", deadliftMaxLbs: 340, deadliftMinLbs: 140, hrpMaxReps: 55, hrpMinReps: 11, sdcMaxSec: 105, sdcMinSec: 173, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 870, run2MiMinSec: 1324 },
+  { maxAge: 56, bracketLabel: "52–56", deadliftMaxLbs: 330, deadliftMinLbs: 140, hrpMaxReps: 51, hrpMinReps: 10, sdcMaxSec: 112, sdcMinSec: 180, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 909, run2MiMinSec: 1370 },
+  { maxAge: 61, bracketLabel: "57–61", deadliftMaxLbs: 250, deadliftMinLbs: 140, hrpMaxReps: 46, hrpMinReps: 10, sdcMaxSec: 118, sdcMinSec: 192, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 928, run2MiMinSec: 1416 },
+  { maxAge: 99, bracketLabel: "62+",   deadliftMaxLbs: 230, deadliftMinLbs: 140, hrpMaxReps: 43, hrpMinReps: 10, sdcMaxSec: 129, sdcMinSec: 196, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 928, run2MiMinSec: 1416 },
+];
+
+const ARMY_AFT_FEMALE = [
+  { maxAge: 21, bracketLabel: "17–21", deadliftMaxLbs: 220, deadliftMinLbs: 120, hrpMaxReps: 53, hrpMinReps: 11, sdcMaxSec: 115, sdcMinSec: 195, plankMaxSec: 220, plankMinSec: 90, run2MiMaxSec: 960,  run2MiMinSec: 1375 },
+  { maxAge: 26, bracketLabel: "22–26", deadliftMaxLbs: 230, deadliftMinLbs: 120, hrpMaxReps: 50, hrpMinReps: 11, sdcMaxSec: 115, sdcMinSec: 195, plankMaxSec: 215, plankMinSec: 85, run2MiMaxSec: 930,  run2MiMinSec: 1365 },
+  { maxAge: 31, bracketLabel: "27–31", deadliftMaxLbs: 240, deadliftMinLbs: 120, hrpMaxReps: 48, hrpMinReps: 11, sdcMaxSec: 115, sdcMinSec: 195, plankMaxSec: 210, plankMinSec: 80, run2MiMaxSec: 930,  run2MiMinSec: 1365 },
+  { maxAge: 36, bracketLabel: "32–36", deadliftMaxLbs: 230, deadliftMinLbs: 120, hrpMaxReps: 47, hrpMinReps: 11, sdcMaxSec: 119, sdcMinSec: 202, plankMaxSec: 205, plankMinSec: 75, run2MiMaxSec: 948,  run2MiMinSec: 1370 },
+  { maxAge: 41, bracketLabel: "37–41", deadliftMaxLbs: 220, deadliftMinLbs: 120, hrpMaxReps: 43, hrpMinReps: 10, sdcMaxSec: 122, sdcMinSec: 207, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 951,  run2MiMinSec: 1379 },
+  { maxAge: 46, bracketLabel: "42–46", deadliftMaxLbs: 210, deadliftMinLbs: 120, hrpMaxReps: 40, hrpMinReps: 10, sdcMaxSec: 129, sdcMinSec: 222, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 960,  run2MiMinSec: 1395 },
+  { maxAge: 51, bracketLabel: "47–51", deadliftMaxLbs: 200, deadliftMinLbs: 120, hrpMaxReps: 38, hrpMinReps: 10, sdcMaxSec: 131, sdcMinSec: 231, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 990,  run2MiMinSec: 1410 },
+  { maxAge: 56, bracketLabel: "52–56", deadliftMaxLbs: 190, deadliftMinLbs: 120, hrpMaxReps: 36, hrpMinReps: 10, sdcMaxSec: 138, sdcMinSec: 243, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 1019, run2MiMinSec: 1440 },
+  { maxAge: 61, bracketLabel: "57–61", deadliftMaxLbs: 170, deadliftMinLbs: 120, hrpMaxReps: 24, hrpMinReps: 10, sdcMaxSec: 146, sdcMinSec: 288, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 1038, run2MiMinSec: 1488 },
+  { maxAge: 99, bracketLabel: "62+",   deadliftMaxLbs: 170, deadliftMinLbs: 120, hrpMaxReps: 24, hrpMinReps: 10, sdcMaxSec: 146, sdcMinSec: 288, plankMaxSec: 200, plankMinSec: 70, run2MiMaxSec: 1038, run2MiMinSec: 1500 },
+];
+
+const NAVY_PRT_MALE = [
+  { maxAge: 19, bracketLabel: "17–19", pushUpsMax: 92, pushUpsMin: 42, uscgPushUpsMax: 67, uscgPushUpsMin: 30, plankMaxSec: 204, plankMinSec: 71, run15MiMaxSec: 495, run15MiMinSec: 765 },
+  { maxAge: 24, bracketLabel: "20–24", pushUpsMax: 87, pushUpsMin: 37, uscgPushUpsMax: 67, uscgPushUpsMin: 30, plankMaxSec: 200, plankMinSec: 70, run15MiMaxSec: 510, run15MiMinSec: 810 },
+  { maxAge: 29, bracketLabel: "25–29", pushUpsMax: 84, pushUpsMin: 34, uscgPushUpsMax: 62, uscgPushUpsMin: 27, plankMaxSec: 196, plankMinSec: 69, run15MiMaxSec: 535, run15MiMinSec: 840 },
+  { maxAge: 34, bracketLabel: "30–34", pushUpsMax: 80, pushUpsMin: 31, uscgPushUpsMax: 57, uscgPushUpsMin: 24, plankMaxSec: 192, plankMinSec: 67, run15MiMaxSec: 560, run15MiMinSec: 870 },
+  { maxAge: 39, bracketLabel: "35–39", pushUpsMax: 76, pushUpsMin: 27, uscgPushUpsMax: 51, uscgPushUpsMin: 21, plankMaxSec: 188, plankMinSec: 66, run15MiMaxSec: 565, run15MiMinSec: 900 },
+  { maxAge: 44, bracketLabel: "40–44", pushUpsMax: 72, pushUpsMin: 24, uscgPushUpsMax: 44, uscgPushUpsMin: 18, plankMaxSec: 184, plankMinSec: 65, run15MiMaxSec: 570, run15MiMinSec: 930 },
+  { maxAge: 49, bracketLabel: "45–49", pushUpsMax: 68, pushUpsMin: 21, uscgPushUpsMax: 44, uscgPushUpsMin: 15, plankMaxSec: 181, plankMinSec: 63, run15MiMaxSec: 573, run15MiMinSec: 968 },
+  { maxAge: 54, bracketLabel: "50–54", pushUpsMax: 64, pushUpsMin: 19, uscgPushUpsMax: 36, uscgPushUpsMin: 12, plankMaxSec: 177, plankMinSec: 62, run15MiMaxSec: 575, run15MiMinSec: 1005 },
+  { maxAge: 59, bracketLabel: "55–59", pushUpsMax: 60, pushUpsMin: 10, uscgPushUpsMax: 33, uscgPushUpsMin: 12, plankMaxSec: 174, plankMinSec: 61, run15MiMaxSec: 642, run15MiMinSec: 1029 },
+  { maxAge: 64, bracketLabel: "60–64", pushUpsMax: 57, pushUpsMin: 8,  uscgPushUpsMax: 30, uscgPushUpsMin: 11, plankMaxSec: 170, plankMinSec: 60, run15MiMaxSec: 681, run15MiMinSec: 1132 },
+  { maxAge: 99, bracketLabel: "65+",   pushUpsMax: 48, pushUpsMin: 4,  uscgPushUpsMax: 30, uscgPushUpsMin: 11, plankMaxSec: 167, plankMinSec: 58, run15MiMaxSec: 701, run15MiMinSec: 1235 },
+];
+
+const NAVY_PRT_FEMALE = [
+  { maxAge: 19, bracketLabel: "17–19", pushUpsMax: 51, pushUpsMin: 19, uscgPushUpsMax: 47, uscgPushUpsMin: 15, plankMaxSec: 194, plankMinSec: 61, run15MiMaxSec: 569, run15MiMinSec: 900 },
+  { maxAge: 24, bracketLabel: "20–24", pushUpsMax: 48, pushUpsMin: 16, uscgPushUpsMax: 47, uscgPushUpsMin: 15, plankMaxSec: 190, plankMinSec: 60, run15MiMaxSec: 587, run15MiMinSec: 930 },
+  { maxAge: 29, bracketLabel: "25–29", pushUpsMax: 46, pushUpsMin: 13, uscgPushUpsMax: 47, uscgPushUpsMin: 14, plankMaxSec: 186, plankMinSec: 59, run15MiMaxSec: 617, run15MiMinSec: 968 },
+  { maxAge: 34, bracketLabel: "30–34", pushUpsMax: 44, pushUpsMin: 11, uscgPushUpsMax: 46, uscgPushUpsMin: 11, plankMaxSec: 182, plankMinSec: 58, run15MiMaxSec: 646, run15MiMinSec: 1005 },
+  { maxAge: 39, bracketLabel: "35–39", pushUpsMax: 43, pushUpsMin: 9,  uscgPushUpsMax: 42, uscgPushUpsMin: 10, plankMaxSec: 179, plankMinSec: 56, run15MiMaxSec: 651, run15MiMinSec: 1020 },
+  { maxAge: 44, bracketLabel: "40–44", pushUpsMax: 41, pushUpsMin: 7,  uscgPushUpsMax: 38, uscgPushUpsMin: 8,  plankMaxSec: 175, plankMinSec: 55, run15MiMaxSec: 656, run15MiMinSec: 1035 },
+  { maxAge: 49, bracketLabel: "45–49", pushUpsMax: 40, pushUpsMin: 5,  uscgPushUpsMax: 37, uscgPushUpsMin: 7,  plankMaxSec: 172, plankMinSec: 54, run15MiMaxSec: 658, run15MiMinSec: 1043 },
+  { maxAge: 54, bracketLabel: "50–54", pushUpsMax: 38, pushUpsMin: 2,  uscgPushUpsMax: 35, uscgPushUpsMin: 6,  plankMaxSec: 168, plankMinSec: 53, run15MiMaxSec: 660, run15MiMinSec: 1050 },
+  { maxAge: 59, bracketLabel: "55–59", pushUpsMax: 30, pushUpsMin: 2,  uscgPushUpsMax: 28, uscgPushUpsMin: 5,  plankMaxSec: 165, plankMinSec: 52, run15MiMaxSec: 743, run15MiMinSec: 1114 },
+  { maxAge: 64, bracketLabel: "60–64", pushUpsMax: 26, pushUpsMin: 2,  uscgPushUpsMax: 21, uscgPushUpsMin: 4,  plankMaxSec: 162, plankMinSec: 51, run15MiMaxSec: 814, run15MiMinSec: 1183 },
+  { maxAge: 99, bracketLabel: "65+",   pushUpsMax: 22, pushUpsMin: 1,  uscgPushUpsMax: 21, uscgPushUpsMin: 4,  plankMaxSec: 158, plankMinSec: 50, run15MiMaxSec: 885, run15MiMinSec: 1252 },
+];
+
+const DAF_MALE = [
+  { maxAge: 24, bracketLabel: "Under 25", pushUpsMax: 67, pushUpsMin: 30, plankMaxSec: 220, plankMinSec: 95, run2MiMaxSec: 805,  run2MiMinSec: 1185 },
+  { maxAge: 29, bracketLabel: "25–29",    pushUpsMax: 63, pushUpsMin: 28, plankMaxSec: 215, plankMinSec: 90, run2MiMaxSec: 815,  run2MiMinSec: 1195 },
+  { maxAge: 34, bracketLabel: "30–34",    pushUpsMax: 60, pushUpsMin: 26, plankMaxSec: 210, plankMinSec: 85, run2MiMaxSec: 822,  run2MiMinSec: 1244 },
+  { maxAge: 39, bracketLabel: "35–39",    pushUpsMax: 56, pushUpsMin: 23, plankMaxSec: 205, plankMinSec: 80, run2MiMaxSec: 836,  run2MiMinSec: 1276 },
+  { maxAge: 44, bracketLabel: "40–44",    pushUpsMax: 52, pushUpsMin: 21, plankMaxSec: 200, plankMinSec: 75, run2MiMaxSec: 845,  run2MiMinSec: 1324 },
+  { maxAge: 49, bracketLabel: "45–49",    pushUpsMax: 49, pushUpsMin: 19, plankMaxSec: 195, plankMinSec: 70, run2MiMaxSec: 870,  run2MiMinSec: 1347 },
+  { maxAge: 54, bracketLabel: "50–54",    pushUpsMax: 45, pushUpsMin: 17, plankMaxSec: 190, plankMinSec: 65, run2MiMaxSec: 909,  run2MiMinSec: 1370 },
+  { maxAge: 59, bracketLabel: "55–59",    pushUpsMax: 42, pushUpsMin: 14, plankMaxSec: 185, plankMinSec: 60, run2MiMaxSec: 928,  run2MiMinSec: 1416 },
+  { maxAge: 99, bracketLabel: "60+",      pushUpsMax: 38, pushUpsMin: 12, plankMaxSec: 180, plankMinSec: 55, run2MiMaxSec: 1018, run2MiMinSec: 1440 },
+];
+
+const DAF_FEMALE = [
+  { maxAge: 24, bracketLabel: "Under 25", pushUpsMax: 50, pushUpsMin: 15, plankMaxSec: 215, plankMinSec: 90, run2MiMaxSec: 930,  run2MiMinSec: 1523 },
+  { maxAge: 29, bracketLabel: "25–29",    pushUpsMax: 47, pushUpsMin: 14, plankMaxSec: 210, plankMinSec: 85, run2MiMaxSec: 955,  run2MiMinSec: 1540 },
+  { maxAge: 34, bracketLabel: "30–34",    pushUpsMax: 44, pushUpsMin: 12, plankMaxSec: 205, plankMinSec: 80, run2MiMaxSec: 970,  run2MiMinSec: 1575 },
+  { maxAge: 39, bracketLabel: "35–39",    pushUpsMax: 42, pushUpsMin: 11, plankMaxSec: 200, plankMinSec: 75, run2MiMaxSec: 972,  run2MiMinSec: 1590 },
+  { maxAge: 44, bracketLabel: "40–44",    pushUpsMax: 39, pushUpsMin: 10, plankMaxSec: 195, plankMinSec: 70, run2MiMaxSec: 1005, run2MiMinSec: 1612 },
+  { maxAge: 49, bracketLabel: "45–49",    pushUpsMax: 36, pushUpsMin: 8,  plankMaxSec: 190, plankMinSec: 65, run2MiMaxSec: 1015, run2MiMinSec: 1635 },
+  { maxAge: 54, bracketLabel: "50–54",    pushUpsMax: 34, pushUpsMin: 7,  plankMaxSec: 185, plankMinSec: 60, run2MiMaxSec: 1030, run2MiMinSec: 1685 },
+  { maxAge: 59, bracketLabel: "55–59",    pushUpsMax: 31, pushUpsMin: 5,  plankMaxSec: 180, plankMinSec: 55, run2MiMaxSec: 1063, run2MiMinSec: 1720 },
+  { maxAge: 99, bracketLabel: "60+",      pushUpsMax: 28, pushUpsMin: 3,  plankMaxSec: 175, plankMinSec: 50, run2MiMaxSec: 1100, run2MiMinSec: 1780 },
+];
+
+export function getServiceFitnessStandards(branch: ServiceBranch, age: number, sex: Sex) {
+  if (branch === "usmc") {
+    return {
+      branch,
+      testName: "USMC PFT & CFT",
+      orderReference: "MCO 6100.13A w/ Admin CH-5",
+      maxCompositeScore: 300,
+      standards: getUSMCFitnessStandards(age, sex),
+    };
+  }
+  if (branch === "army") {
+    const tbl = sex === "female" ? ARMY_AFT_FEMALE : ARMY_AFT_MALE;
+    const row = tbl.find((r) => age <= r.maxAge) ?? tbl[tbl.length - 1];
+    return {
+      branch,
+      testName: "Army Fitness Test (AFT)",
+      orderReference: "Army Directive 2025-06 (Jun 2025)",
+      maxCompositeScore: 500,
+      standards: row,
+    };
+  }
+  if (branch === "navy" || branch === "coastGuard") {
+    const tbl = sex === "female" ? NAVY_PRT_FEMALE : NAVY_PRT_MALE;
+    const row = tbl.find((r) => age <= r.maxAge) ?? tbl[tbl.length - 1];
+    const isCG = branch === "coastGuard";
+    return {
+      branch,
+      testName: isCG ? "Coast Guard PFT" : "Navy PRT",
+      orderReference: isCG ? "COMDTINST 6100.1 (Jul 2026)" : "Navy PRT Guide-5A (Dec 2025)",
+      maxCompositeScore: 100,
+      standards: {
+        bracketLabel: row.bracketLabel,
+        pushUpsMax: isCG ? row.uscgPushUpsMax : row.pushUpsMax,
+        pushUpsMin: isCG ? row.uscgPushUpsMin : row.pushUpsMin,
+        plankMaxSec: row.plankMaxSec,
+        plankMinSec: row.plankMinSec,
+        run15MiMaxSec: row.run15MiMaxSec,
+        run15MiMinSec: row.run15MiMinSec,
+      },
+    };
+  }
+  const tbl = sex === "female" ? DAF_FEMALE : DAF_MALE;
+  const row = tbl.find((r) => age <= r.maxAge) ?? tbl[tbl.length - 1];
+  const isSF = branch === "spaceForce";
+  return {
+    branch,
+    testName: isSF ? "Space Force HPA" : "Air Force PFRA",
+    orderReference: isSF ? "SPFMAN 36-2905 (Jan 2026)" : "AFMAN 36-2905 (Mar 2026)",
+    maxCompositeScore: 100,
+    standards: row,
+  };
 }
 
 

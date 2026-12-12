@@ -6,7 +6,7 @@ import {
   normalizeWearablePayload,
   type ProviderSlug,
 } from "./providers/registry.ts";
-import { evaluateReadiness, evaluateUSMCBCP, aggregateRolling7DayActivity, synthesizeIndividualizedPlan } from "./analytics/readiness.ts";
+import { evaluateReadiness, evaluateUSMCBCP, aggregateRolling7DayActivity, synthesizeIndividualizedPlan, getServiceFitnessStandards, type ServiceBranch } from "./analytics/readiness.ts";
 import { parseNutritionLabelText, analyzePlatedMealPhoto } from "./nutrition/scanner.ts";
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -40,12 +40,22 @@ export function createServer() {
 
     if (req.method === "GET" && path === "/health") {
       return sendJson(res, 200, {
-        service: "athena-wearable-connector",
-        fullName: "ATHENA — Adaptive Tactical Human Endurance and Nutritional Analytics",
+        service: "sentinel-wearable-connector",
+        fullName: "SENTINEL — Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity",
         status: "ok",
+        advisoryOnly: true,
+        notMedicalAdvice: true,
         opsecPolicy: "gps_stripped_by_default",
+        servicesSupported: ["usmc", "army", "navy", "airForce", "spaceForce", "coastGuard"],
         providers: Object.keys(WEARABLE_PROVIDERS),
       });
+    }
+
+    if (req.method === "GET" && path === "/api/v1/standards") {
+      const branch = (url.searchParams.get("branch") ?? "usmc") as ServiceBranch;
+      const age = Number(url.searchParams.get("age") ?? 25);
+      const sex = url.searchParams.get("sex") === "female" ? "female" : "male";
+      return sendJson(res, 200, getServiceFitnessStandards(branch, age, sex));
     }
 
     // List supported COTS wearables and their OPSEC transport profiles

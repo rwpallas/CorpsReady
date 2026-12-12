@@ -1,83 +1,64 @@
-# ATHENA — Adaptive Tactical Human Endurance and Nutritional Analytics
+# SENTINEL — Sleep, Endurance, Nutrition, and Training Intelligence Network for Enhanced Longevity
 
-**ATHENA** is an offline-first, OPSEC-safe iOS 17+ / watchOS 10+ application, installable iPhone PWA, and lightweight OAuth2 wearable connector backend engineered specifically for U.S. Marines.
+**SENTINEL** is an offline-first, OPSEC-safe iOS 17+ / watchOS 10+ application, installable iPhone PWA, and lightweight OAuth2 wearable connector backend built for service members across all six U.S. military branches (**Marine Corps, Army, Navy, Air Force, Space Force, and Coast Guard**).
 
-## Core Capabilities
+> **Advisory & Legal Notice:** SENTINEL is an independent, unofficial informational and advisory tool only. It does **NOT** provide medical advice, diagnosis, or treatment, and is **NOT** affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), or any U.S. military service branch. Official fitness and body composition scores of record always come from your command.
 
-1. **Anthropometrics & USMC BCP Verification** (`MarineProfile.swift`, `ProfileBCPView.swift`)
-   - Age, height, weight, biological sex, optional body fat %, and operational tempo (Garrison, Field/FTX, High OPTEMPO).
-   - Built-in MCO 6110.3A height-weight tables, +1% BF allowance for 250+ PFT/CFT, and automatic **285+ PFT & CFT BCP exemption** logic.
-   - Mifflin-St Jeor BMR and tempo-adjusted baseline TDEE.
-2. **Hybrid COTS Wearable & Apple Ecosystem Sync** (`HealthKitManager.swift`, `WearableConnectorService.swift`, `backend/src/providers/registry.ts`)
-   - **On-Device Primary**: Apple HealthKit & Apple Watch companion app (`CorpsReadyWatchApp.swift`) work 100% offline.
-   - **Direct OAuth2 PKCE Connectors**: WHOOP, Garmin Connect, Oura Ring, Strava, and COROS.
-   - **OPSEC by Default**: `OPSECSanitizer` (both Swift & Node/TS) recursively strips GPS coordinates (`start_latlng`, `end_latlng`, `summary_polyline`, `map`, `gps`, `unit_uic`, `base_name`) prior to storage.
-3. **Dynamic Macronutrient & Field Nutrition Tracker** (`NutritionEngine.swift`, `NutritionTrackerView.swift`)
-   - Real-time calorie, protein, carbohydrate, fat, hydration (oz), and sodium (mg) budgets calibrated to anthropometrics, BCP margin, active mission goal, and live wearable strain.
-   - Quick-log Chow Hall / DFAC, MRE, and intra-ruck fueling presets + Apple Health nutrition write-back.
-4. **Tailored Training & Nutrition Plans** (`TrainingPlanGenerator.swift`, `TrainingPlansView.swift`)
-   - Interactive USMC **PFT** (Pull-ups, Plank, 3-Mile Run) & **CFT** (880 yd MTC, 30 lb Ammo Can Lifts, MUF) score calculators.
-   - Periodized plans for PFT 300, CFT 300, **15-Mile Heavy Pack Hike (65 lb)**, Marathon, Ironman/70.3, Recon/MARSOC Selection, and BCP Lean Cut.
-   - **Auto-Regulation**: Automatically scales training volume/intensity by 30% when real-time biometric readiness drops below 55.
-5. **Real-Time Biometric Readiness Analytics** (`ReadinessAnalyticsEngine.swift`, `ReadinessDashboardView.swift`)
-   - Unified 0–100 Readiness Score combining 14-day HRV baseline delta, Resting HR delta, Sleep duration & restorative %, and **Acute:Chronic Workload Ratio (ACWR)** injury guardrails.
-6. **Marine Corps Total Fitness (MCTF) 4-Domain Hub** (`WellnessResourceModels.swift`, `WellnessResourcesView.swift`)
-   - Offline-cached guides across **Physical, Mental, Social, and Spiritual** domains (MCO 6100.14), including OPSS supplement verification, 988 Press 1 / Military OneSource, Navy Chaplain Corps 100% privileged confidentiality, and a tactical 4-4-4-4 Box Breathing tool.
+## Key Capabilities
 
----
+1. **6-Branch Service Selector & Official Age/Gender-Capped Fitness Standards**
+   - **U.S. Marine Corps (`usmc`)**: PFT & CFT (`MCO 6100.13A w/ Admin CH-5`, 8 age brackets, 300/300) + USMC BCP (`MCO 6110.3A`).
+   - **U.S. Army (`army`)**: Army Fitness Test (`AFT • Army Directive 2025-06`, 10 age brackets, 500 pts across 3RM Deadlift, Hand-Release Push-Ups, Sprint-Drag-Carry, Forearm Plank, 2-Mile Run) + `AR 600-9`.
+   - **U.S. Navy (`navy`)**: Navy PRT (`Guide-5A`, 11 age brackets, 2-Min Push-Ups, Forearm Plank, 1.5-Mile Run) + Navy BCA (WHtR).
+   - **U.S. Air Force (`airForce`)**: Air Force PFRA (`AFMAN 36-2905`, 9 age brackets, 2-Mile Run 50 pts + WHtR 20 pts + 1-Min Push-Ups 15 pts + Forearm Plank 15 pts = 100 pts).
+   - **U.S. Space Force (`spaceForce`)**: Space Force HPA (`SPFMAN 36-2905`, 9 age brackets, 2-Mile Run 60 pts + 1-Min Push-Ups 20 pts + Forearm Plank 20 pts = 100 pts; WHtR < 0.55 tracked separately).
+   - **U.S. Coast Guard (`coastGuard`)**: Coast Guard PFT (`COMDTINST 6100.1`, 11 age brackets, 1-Min Push-Ups, Forearm Plank, 1.5-Mile Run, Eval Mark 4–7) + `COMDTINST 1020.8I`.
+   - Every event slider/stepper automatically caps and clamps to the user's exact age- and sex-bracket maximums so targets are never artificially inflated.
+2. **Real-Time Biometric Readiness & Rolling 7-Day Activity Analytics**
+   - Computes composite Readiness (0–99), HRV delta vs. 14-day baseline, ACWR overreaching protection, and auto-deload recommendations.
+   - Aggregates a rolling 7-day physical activity window broken down across 8 modalities (Running, Rucking, Weightlifting, Swimming, Rowing, Cycling, Yoga/Mobility, HIIT).
+3. **Hybrid COTS Wearable Integration (OPSEC-Safe)**
+   - On-device **Apple HealthKit** + Apple Watch companion (`CorpsReadyWatchApp.swift`) work 100% offline.
+   - OAuth2 PKCE backend connector for **WHOOP, Garmin, Oura, Strava, and COROS** with recursive GPS/polyline stripping.
+4. **Dynamic Macronutrients & 3-Mode Camera Meal Scanner**
+   - Auto-adjusts daily calories, protein, carbs, fat, hydration, and sodium from anthropometrics, mission goal, and wearable active burn.
+   - **Plate Photo** (EXIF/GPS stripped on-device via canvas/UIImage re-encode), **Offline Nutrition Label OCR** (Apple Vision / regex parser), and **UPC Barcode Lookup** (offline military/commissary cache + Open Food Facts).
+5. **Individualized Training Plans & Endurance Goals**
+   - Service Fitness Test Peak, 15-Mile Heavy Pack Hike, Marathon, 50K Ultramarathon, Ironman / 70.3, Body Comp / WHtR Recomp, and Custom Manual Goals.
+   - Individualized constraints: daily time cap, rest days/week, full mobility day, weekend long-session toggle, equipment access, joint guardrails, and individualized target fitness test scores.
+6. **4-Domain Total Force Wellness & Tactical Box Breathing**
+   - Curated offline guides across Physical, Mental, Social, and Spiritual domains + interactive 4-4-4-4 Box Breathing pacer + 988 Press 1 crisis resources.
 
-## Project Layout
+## Live iPhone Web App (GitHub Pages)
+
+Open on iPhone Safari and tap **Share → Add to Home Screen**:
+`https://rwpallas.github.io/CorpsReady/`
+
+## Repository Layout
 
 ```text
 CorpsReady/
+├── docs/                            # Live iPhone PWA (GitHub Pages)
 ├── ios/
-│   ├── project.yml                  # XcodeGen specification (iOS 17 + watchOS 10)
-│   ├── CorpsReadyApp/               # SwiftUI iOS App (Models, Services, Views, Theme)
-│   └── CorpsReadyWatch/             # watchOS Offline Ruck & Readiness Companion
-└── backend/
-    ├── package.json                 # Node 22 native TypeScript (zero heavy deps)
-    ├── .env.example                 # Wearable OAuth2 client ID/secret template
-    ├── src/
-    │   ├── server.ts                # OAuth2 PKCE + OPSEC normalization HTTP API
-    │   ├── opsec/sanitizer.ts       # Recursive GPS & location metadata stripper
-    │   ├── providers/registry.ts    # WHOOP, Garmin, Oura, Strava, COROS adapters
-    │   └── analytics/readiness.ts   # Shared USMC BCP & Readiness verification engine
-    └── tests/corpsready.test.ts     # Automated test suite
+│   ├── project.yml                  # XcodeGen spec (SENTINEL + SENTINELWatch)
+│   ├── CorpsReadyApp/               # SwiftUI iOS 17+ App
+│   └── CorpsReadyWatch/             # watchOS 10+ Offline Companion
+└── backend/                         # Node 22 TypeScript OAuth2 Wearable & Analytics API
+    └── tests/corpsready.test.ts     # Automated test suite (11 tests)
 ```
 
----
+## Running Locally
 
-## Opening the iOS + watchOS Project in Xcode (macOS)
-
-1. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen) on your Mac:
-   ```bash
-   brew install xcodegen
-   ```
-2. Generate and open `CorpsReady.xcodeproj`:
-   ```bash
-   cd CorpsReady/ios
-   xcodegen generate
-   open CorpsReady.xcodeproj
-   ```
-3. In Xcode, select your Apple Developer Team under **Signing & Capabilities** for both `CorpsReady` and `CorpsReadyWatch`, then run on an iOS 17+ Simulator or physical iPhone + Apple Watch.
-
----
-
-## Running the OAuth2 Wearable Connector Backend
-
-Requires Node.js `>= 22.6.0`:
-
+### Backend & Tests
 ```bash
-cd CorpsReady/backend
-cp .env.example .env
-npm test       # Runs OPSEC, OAuth2 PKCE, USMC BCP, and Readiness unit tests
-npm start      # Starts connector API on http://localhost:8787
+cd backend
+npm test
+npm start
 ```
 
-### Registering Production COTS Wearable OAuth Apps
-When moving from sandbox mode to live wearable APIs, register redirect URIs (`https://<your-domain>/api/v1/oauth/<provider>/callback`) at:
-- **WHOOP**: `developer.whoop.com`
-- **Garmin Health API**: `developer.garmin.com` (requires business/program approval)
-- **Oura Cloud V2**: `cloud.ouraring.com/oauth/applications`
-- **Strava V3**: `www.strava.com/settings/api`
-- **COROS Open API**: Contact COROS API partner program
+### iOS / watchOS (macOS + Xcode 15.4+)
+```bash
+cd ios
+xcodegen generate
+open SENTINEL.xcodeproj
+```
