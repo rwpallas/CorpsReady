@@ -4,10 +4,14 @@ import {
   WEARABLE_PROVIDERS,
   buildOAuthAuthorizeRequest,
   normalizeWearablePayload,
+  exchangeOAuthCode,
+  fetchLiveProviderTelemetry,
+  parseWearableExportFile,
   type ProviderSlug,
 } from "./providers/registry.ts";
 import { evaluateReadiness, evaluateUSMCBCP, aggregateRolling7DayActivity, synthesizeIndividualizedPlan, getServiceFitnessStandards, type ServiceBranch } from "./analytics/readiness.ts";
 import { parseNutritionLabelText, analyzePlatedMealPhoto } from "./nutrition/scanner.ts";
+import { dispatchAutomatedExport, type ExportScheduleConfig, type MacroExportPayload } from "./nutrition/exporter.ts";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL ?? `http://localhost:${PORT}`;
@@ -16,6 +20,9 @@ function sendJson(res: http.ServerResponse, status: number, body: unknown) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "X-OPSEC-GPS-Policy": "stripped",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-OPSEC-Strip-GPS",
   });
   res.end(JSON.stringify(body, null, 2));
 }
@@ -37,6 +44,15 @@ export function createServer() {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", PUBLIC_BASE_URL);
     const path = url.pathname;
+
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-OPSEC-Strip-GPS",
+      });
+      return res.end();
+    }
 
     if (req.method === "GET" && path === "/health") {
       return sendJson(res, 200, {
@@ -75,6 +91,50 @@ export function createServer() {
       return sendJson(res, 200, buildOAuthAuthorizeRequest(slug, PUBLIC_BASE_URL));
     }
 
+    // Step 2 of OAuth2 PKCE flow: exchange authorization code for access token
+    const cbMatch = path.match(/^\/api\/v1\/oauth\/([a-z]+)\/callback$/);
+    if (req.method === "GET" && cbMatch) {
+      const slug = cbMatch[1] as ProviderSlug;
+      if (!(slug in WEARABLE_PROVIDERS)) {
+        return sendJson(res, 404, { error: `Unknown wearable provider: ${slug}` });
+      }
+      const code = url.searchParams.get("code") ?? "";
+      const codeVerifier = url.searchParams.get("code_verifier") ?? undefined;
+      try {
+        const tokenRes = await exchangeOAuthCode({ slug, code, codeVerifier, baseUrl: PUBLIC_BASE_URL });
+        return sendJson(res, 200, tokenRes);
+      } catch (err: any) {
+        return sendJson(res, 502, { error: err?.message ?? "OAuth token exchange error" });
+      }
+    }
+
+    // Live API fetch from Oura v2, Strava v3, or WHOOP v1 using user token (GPS stripped)
+    const liveMatch = path.match(/^\/api\/v1\/wearables\/([a-z]+)\/live-fetch$/);
+    if (req.method === "POST" && liveMatch) {
+      const slug = liveMatch[1] as ProviderSlug;
+      if (!(slug in WEARABLE_PROVIDERS)) {
+        return sendJson(res, 404, { error: `Unknown wearable provider: ${slug}` });
+      }
+      const body = await readJsonBody(req) as any;
+      try {
+        const telemetry = await fetchLiveProviderTelemetry(slug, String(body.accessToken ?? ""));
+        return sendJson(res, 200, telemetry);
+      } catch (err: any) {
+        return sendJson(res, 400, { error: err?.message ?? "Live provider sync failed" });
+      }
+    }
+
+    // Parse uploaded Garmin/WHOOP/Strava/Apple Health CSV, JSON, TCX, or GPX export (GPS stripped)
+    if (req.method === "POST" && path === "/api/v1/wearables/import-file") {
+      const body = await readJsonBody(req) as any;
+      try {
+        const parsed = parseWearableExportFile(String(body.content ?? ""), String(body.filename ?? "export.csv"));
+        return sendJson(res, 200, parsed);
+      } catch (err: any) {
+        return sendJson(res, 400, { error: err?.message ?? "Could not parse wearable export file" });
+      }
+    }
+
     // Sync & normalize wearable payload while guaranteeing GPS/location stripping
     const syncMatch = path.match(/^\/api\/v1\/wearables\/([a-z]+)\/sync$/);
     if (req.method === "POST" && syncMatch) {
@@ -87,7 +147,27 @@ export function createServer() {
       return sendJson(res, 200, normalized);
     }
 
-    // Evaluate USMC BCP + Real-Time Biometric Readiness
+    // Automated Macro & Readiness Export (CSV / JSON / HTTPS Webhook)
+    if (req.method === "POST" && path === "/api/v1/exports/macros") {
+      const body = await readJsonBody(req) as any;
+      const config: ExportScheduleConfig = {
+        enabled: body.config?.enabled !== false,
+        frequency: body.config?.frequency ?? "daily",
+        format: body.config?.format === "json" ? "json" : "csv",
+        scheduledHourLocal: Number(body.config?.scheduledHourLocal ?? 21),
+        webhookUrl: body.config?.webhookUrl ? String(body.config.webhookUrl) : undefined,
+        lastExportedAtISO: body.config?.lastExportedAtISO ?? null,
+      };
+      const payload = body.payload as MacroExportPayload;
+      try {
+        const result = await dispatchAutomatedExport(config, payload);
+        return sendJson(res, 200, result);
+      } catch (err: any) {
+        return sendJson(res, 400, { error: err?.message ?? "Export dispatch failed" });
+      }
+    }
+
+    // Evaluate Readiness
     if (req.method === "POST" && path === "/api/v1/analytics/readiness") {
       const body = await readJsonBody(req) as any;
       const readiness = evaluateReadiness({
@@ -130,6 +210,7 @@ export function createServer() {
         res,
         200,
         synthesizeIndividualizedPlan({
+          serviceBranch: body.serviceBranch ?? "usmc",
           goal: String(body.goal ?? "ultra50K"),
           customGoalTitle: body.customGoalTitle ? String(body.customGoalTitle) : undefined,
           maxSessionMinutes: Number(body.maxSessionMinutes ?? 60),
@@ -175,6 +256,6 @@ export function createServer() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const server = createServer();
   server.listen(PORT, () => {
-    console.log(`CorpsReady OAuth2 Wearable Connector listening on ${PUBLIC_BASE_URL}`);
+    console.log(`SENTINEL OAuth2 Wearable & Export Connector listening on ${PUBLIC_BASE_URL}`);
   });
 }

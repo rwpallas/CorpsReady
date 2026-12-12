@@ -22,6 +22,7 @@ public final class AppCoordinator: ObservableObject {
     public let healthKit = HealthKitManager()
     public let wearables = WearableConnectorService()
     public let watchSync = WatchSyncManager()
+    public let macroExporter = MacroExportService()
 
     public init() {
         let defaultProfile = MarineProfile()
@@ -127,7 +128,42 @@ public final class AppCoordinator: ObservableObject {
 
     public func addMeal(_ meal: MealEntry) {
         mealsToday.append(meal)
-        Task { await healthKit.logMealToHealthKit(meal) }
+        Task {
+            await healthKit.logMealToHealthKit(meal)
+            if macroExporter.schedule.enabled && macroExporter.schedule.frequency == .onMeal {
+                await macroExporter.dispatchWebhook(
+                    profile: profile,
+                    meals: mealsToday,
+                    targets: macroTargets,
+                    hydrationOunces: hydrationOuncesLogged,
+                    readiness: readiness,
+                    offlineOnly: profile.offlineOnlyMode
+                )
+            }
+        }
+    }
+
+    public func applyWearableImport(_ result: ParsedWearableImportResult) {
+        if let snap = result.snapshot {
+            todaySnapshot = snap
+        }
+        if !result.workouts.isEmpty {
+            workoutLog.append(contentsOf: result.workouts)
+        }
+    }
+
+    public func dispatchScheduledExportIfNeeded() {
+        guard macroExporter.isExportDue() else { return }
+        Task {
+            await macroExporter.dispatchWebhook(
+                profile: profile,
+                meals: mealsToday,
+                targets: macroTargets,
+                hydrationOunces: hydrationOuncesLogged,
+                readiness: readiness,
+                offlineOnly: profile.offlineOnlyMode
+            )
+        }
     }
 
     public func logWorkout(_ workout: WorkoutLogEntry) {

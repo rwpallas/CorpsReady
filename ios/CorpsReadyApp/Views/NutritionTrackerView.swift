@@ -133,11 +133,101 @@ public struct NutritionTrackerView: View {
                         .tint(TacticalTheme.scarlet)
                     }
                     .tacticalCard()
+
+                    // Automated Macro & Readiness Export Scheduler
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Label("AUTOMATED MACRO EXPORT", systemImage: "arrow.up.doc.on.clipboard")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(TacticalTheme.gold)
+                            Spacer()
+                            Toggle("", isOn: $coordinator.macroExporter.schedule.enabled)
+                                .labelsHidden()
+                                .tint(TacticalTheme.olive)
+                        }
+
+                        Picker("Frequency", selection: $coordinator.macroExporter.schedule.frequency) {
+                            ForEach(MacroExportFrequency.allCases) { freq in
+                                Text(freq.label).tag(freq)
+                            }
+                        }
+                        .pickerStyle(.menu)
+
+                        Picker("Format", selection: $coordinator.macroExporter.schedule.format) {
+                            ForEach(MacroExportFormat.allCases) { fmt in
+                                Text(fmt.label).tag(fmt)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
+                        if coordinator.macroExporter.schedule.frequency == .daily
+                            || coordinator.macroExporter.schedule.frequency == .weekly
+                            || coordinator.macroExporter.schedule.frequency == .rolling7d {
+                            Stepper(
+                                String(format: "Scheduled Hour: %02d:00 LCL", coordinator.macroExporter.schedule.scheduledHourLocal),
+                                value: $coordinator.macroExporter.schedule.scheduledHourLocal,
+                                in: 0...23
+                            )
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(TacticalTheme.textPrimary)
+                        }
+
+                        TextField("Optional HTTPS Webhook (Zapier / Make / Sheets)", text: $coordinator.macroExporter.schedule.webhookURL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .keyboardType(.URL)
+                            .textFieldStyle(.roundedBorder)
+
+                        Text(coordinator.macroExporter.nextExportDescription())
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(TacticalTheme.olive)
+
+                        Text(coordinator.macroExporter.statusMessage)
+                            .font(.caption2)
+                            .foregroundStyle(TacticalTheme.textSecondary)
+
+                        HStack(spacing: 10) {
+                            if let exportURL = coordinator.macroExporter.writeTemporaryExportFile(
+                                profile: coordinator.profile,
+                                meals: coordinator.mealsToday,
+                                targets: targets,
+                                hydrationOunces: coordinator.hydrationOuncesLogged,
+                                readiness: coordinator.readiness
+                            ) {
+                                ShareLink(item: exportURL) {
+                                    Label("Export \(coordinator.macroExporter.schedule.format.rawValue.uppercased())", systemImage: "square.and.arrow.up")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(TacticalTheme.olive)
+                            }
+
+                            Button(coordinator.macroExporter.isDispatching ? "Sending..." : "Send Webhook") {
+                                Task {
+                                    await coordinator.macroExporter.dispatchWebhook(
+                                        profile: coordinator.profile,
+                                        meals: coordinator.mealsToday,
+                                        targets: targets,
+                                        hydrationOunces: coordinator.hydrationOuncesLogged,
+                                        readiness: coordinator.readiness,
+                                        offlineOnly: coordinator.profile.offlineOnlyMode
+                                    )
+                                }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(TacticalTheme.scarlet)
+                            .disabled(coordinator.macroExporter.isDispatching)
+                        }
+                    }
+                    .tacticalCard(borderColor: TacticalTheme.gold.opacity(0.4))
                 }
                 .padding()
             }
             .background(TacticalTheme.background)
             .navigationTitle("Nutrition & Macros")
+            .onAppear {
+                coordinator.dispatchScheduledExportIfNeeded()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

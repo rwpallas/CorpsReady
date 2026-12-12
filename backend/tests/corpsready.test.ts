@@ -295,6 +295,123 @@ test("Plated meal vision analyzer rejects unstripped EXIF payloads and returns s
   assert.ok(ok.proteinGrams >= 40);
 });
 
+test("Wearable export file parser ingests Garmin CSV, WHOOP CSV, Shortcuts JSON, and TCX while stripping GPS", async () => {
+  const { parseWearableExportFile } = await import("../src/providers/registry.ts");
+
+  const garminCsv = [
+    "Activity Type,Title,Distance,Calories,Duration,Latitude,Longitude",
+    "Rucking,Heavy Pack Hike 55lb,6.2,890,78,33.2145,-117.3891",
+  ].join("\n");
+  const gRes = parseWearableExportFile(garminCsv, "garmin-connect.csv");
+  assert.equal(gRes.opsecGPSStripped, true);
+  assert.equal(gRes.workouts.length, 1);
+  assert.equal(gRes.workouts[0].modality, "rucking");
+  assert.equal(gRes.workouts[0].durationMinutes, 78);
+  assert.equal(gRes.workouts[0].distanceMiles, 6.2);
+  assert.equal(containsLocationKeys(gRes), false);
+
+  const whoopCsv = [
+    "Cycle start time,Resting heart rate (bpm),Heart rate variability (ms),Day Strain,Energy burned (cal),Sleep hours",
+    "2026-12-12,47,85,15.4,1140,8.1",
+  ].join("\n");
+  const wRes = parseWearableExportFile(whoopCsv, "whoop-cycles.csv");
+  assert.equal(wRes.biometrics.hrvMs, 85);
+  assert.equal(wRes.biometrics.restingHeartRateBpm, 47);
+  assert.equal(wRes.biometrics.sleepHours, 8.1);
+  assert.equal(wRes.biometrics.dailyStrain, 15.4);
+
+  const shortcutsJson = JSON.stringify({
+    hrv: 79,
+    rhr: 49,
+    sleepHours: 7.7,
+    activeCalories: 940,
+    latitude: 33.3046,
+    longitude: -117.3506,
+    summary_polyline: "secret_base_route",
+  });
+  const jRes = parseWearableExportFile(shortcutsJson, "apple-shortcuts.json");
+  assert.equal(jRes.opsecGPSStripped, true);
+  assert.equal(jRes.biometrics.hrvMs, 79);
+  assert.equal(containsLocationKeys(jRes), false);
+
+  const tcxXml = `<TrainingCenterDatabase><Activities><Activity Sport="Running"><Lap><TotalTimeSeconds>2400</TotalTimeSeconds><DistanceMeters>8046.7</DistanceMeters><Calories>620</Calories><Track><Trackpoint><Position><LatitudeDegrees>34.6789</LatitudeDegrees><LongitudeDegrees>-77.3456</LongitudeDegrees></Position></Trackpoint></Track></Lap></Activity></Activities></TrainingCenterDatabase>`;
+  const tRes = parseWearableExportFile(tcxXml, "field-run.tcx");
+  assert.equal(tRes.opsecGPSStripped, true);
+  assert.equal(tRes.workouts[0].modality, "running");
+  assert.equal(tRes.workouts[0].durationMinutes, 40);
+  assert.equal(tRes.workouts[0].distanceMiles, 5.0);
+  assert.equal(containsLocationKeys(tRes), false);
+});
+
+test("OAuth2 code exchange returns clear sandbox metadata when provider secrets are unset", async () => {
+  const { exchangeOAuthCode } = await import("../src/providers/registry.ts");
+  const result = await exchangeOAuthCode({
+    slug: "oura",
+    code: "test-auth-code",
+    baseUrl: "https://sentinel-api.example.com",
+  });
+  assert.equal(result.mode, "sandbox");
+  assert.equal(result.configured, false);
+  assert.equal(result.provider, "oura");
+});
+
+test("Macro exporter builds OPSEC-sanitized CSV and JSON with advisory notices and DAILY TOTAL row", async () => {
+  const { buildMacroExportCSV, buildMacroExportJSON } = await import("../src/nutrition/exporter.ts");
+  const samplePayload = {
+    serviceBranch: "usmc",
+    exportedAtISO: "2026-12-12T15:00:00Z",
+    targets: { calories: 3100, proteinGrams: 185, carbsGrams: 370, fatGrams: 85, hydrationOz: 112, sodiumMg: 3400 },
+    hydrationLoggedOz: 80,
+    readiness: { score: 88, hrvMs: 78, restingHeartRateBpm: 49, sleepHours: 7.8, dailyStrain: 14.1 },
+    meals: [
+      { name: "DFAC Chicken, Rice & Broccoli", category: "Lunch", calories: 640, proteinGrams: 54, carbsGrams: 72, fatGrams: 12 },
+      { name: "4-Egg Omelet + Oatmeal", category: "Breakfast", calories: 690, proteinGrams: 42, carbsGrams: 64, fatGrams: 28 },
+    ],
+  };
+
+  const csv = buildMacroExportCSV(samplePayload);
+  assert.ok(csv.includes('"DFAC Chicken, Rice & Broccoli"'));
+  assert.ok(csv.includes("DAILY TOTAL,Summary,1330,96,136,40"));
+
+  const json = buildMacroExportJSON(samplePayload);
+  assert.equal(json.app, "SENTINEL");
+  assert.equal(json.advisoryOnly, true);
+  assert.equal(json.notMedicalAdvice, true);
+  assert.equal(json.opsecGPSStripped, true);
+  assert.equal(json.totals.calories, 1330);
+  assert.equal(json.totals.proteinGrams, 96);
+});
+
+test("Macro export scheduler evaluates due frequencies and enforces HTTPS-only OPSEC webhook policy", async () => {
+  const { isExportDue, computeNextExportISO, dispatchAutomatedExport } = await import("../src/nutrition/exporter.ts");
+  const now = new Date("2026-12-12T21:00:00Z");
+
+  assert.equal(isExportDue({ enabled: false, frequency: "daily", format: "csv", scheduledHourLocal: 21 }, now), false);
+  assert.equal(isExportDue({ enabled: true, frequency: "manual", format: "csv", scheduledHourLocal: 21 }, now), false);
+  assert.equal(isExportDue({ enabled: true, frequency: "onMeal", format: "json", scheduledHourLocal: 21 }, now), true);
+  assert.equal(isExportDue({ enabled: true, frequency: "daily", format: "csv", scheduledHourLocal: 21, lastExportedAtISO: "2026-12-12T10:00:00Z" }, now), false);
+  assert.equal(isExportDue({ enabled: true, frequency: "daily", format: "csv", scheduledHourLocal: 21, lastExportedAtISO: "2026-12-11T10:00:00Z" }, now), true);
+  assert.equal(isExportDue({ enabled: true, frequency: "rolling7d", format: "csv", scheduledHourLocal: 21, lastExportedAtISO: "2026-12-01T10:00:00Z" }, now), true);
+
+  assert.ok(computeNextExportISO({ enabled: true, frequency: "daily", format: "csv", scheduledHourLocal: 21 }, now));
+
+  const payload = {
+    serviceBranch: "navy",
+    targets: { calories: 2900, proteinGrams: 170, carbsGrams: 340, fatGrams: 80, hydrationOz: 100, sodiumMg: 3000 },
+    hydrationLoggedOz: 64,
+    meals: [{ name: "Ship Galley Salmon", category: "Dinner", calories: 580, proteinGrams: 46, carbsGrams: 42, fatGrams: 22 }],
+  };
+
+  await assert.rejects(
+    () => dispatchAutomatedExport({ enabled: true, frequency: "daily", format: "csv", scheduledHourLocal: 21, webhookUrl: "http://insecure.example.com/hook" }, payload),
+    /OPSEC_WEBHOOK_POLICY/
+  );
+
+  const localRes = await dispatchAutomatedExport({ enabled: true, frequency: "daily", format: "csv", scheduledHourLocal: 21 }, payload);
+  assert.equal(localRes.webhookDelivered, false);
+  assert.ok(localRes.csv.includes("DAILY TOTAL"));
+});
+
 
 
 

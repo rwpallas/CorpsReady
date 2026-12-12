@@ -535,13 +535,33 @@
         targetServiceScores: { army: 450, navy: 90, airForce: 90, spaceForce: 90, coastGuard: 90 }
       },
       wearables: [
-        { id: "apple", name: "Apple Health / Watch", transport: "On-Device HealthKit", connected: true, metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Just now" },
-        { id: "whoop", name: "WHOOP", transport: "OAuth2 PKCE", connected: true, metrics: "Recovery • Strain • HRV • Sleep", lastSync: "12m ago" },
-        { id: "garmin", name: "Garmin Connect", transport: "OAuth2 PKCE", connected: true, metrics: "Body Battery • VO2 • Ruck (GPS Stripped)", lastSync: "28m ago" },
-        { id: "oura", name: "Oura Ring", transport: "OAuth2 PKCE", connected: false, metrics: "Readiness • HRV Balance • Temp Delta", lastSync: "Not linked" },
-        { id: "strava", name: "Strava", transport: "OAuth2 PKCE", connected: false, metrics: "Runs • Rucks • Pace (GPS Stripped)", lastSync: "Not linked" },
-        { id: "coros", name: "COROS", transport: "OAuth2 PKCE", connected: false, metrics: "EvoLab Load • Base Fitness • Pace", lastSync: "Not linked" }
+        { id: "apple", slug: "apple_health", name: "Apple Health / Watch", transport: "HealthKit / iOS Shortcuts", connected: true, linkMode: "On-Device", metrics: "HRV • RHR • Sleep • VO2 • Macros", lastSync: "Just now" },
+        { id: "whoop", slug: "whoop", name: "WHOOP", transport: "API v1 / CSV / Guided", connected: false, linkMode: "Not linked", metrics: "Recovery • Strain • HRV • Sleep", lastSync: "Tap Link to setup" },
+        { id: "garmin", slug: "garmin", name: "Garmin Connect", transport: "CSV / TCX / GPX / Guided", connected: false, linkMode: "Not linked", metrics: "Body Battery • VO2 • Ruck (GPS Stripped)", lastSync: "Tap Link to setup" },
+        { id: "oura", slug: "oura", name: "Oura Ring", transport: "API v2 PAT / JSON / Guided", connected: false, linkMode: "Not linked", metrics: "Readiness • HRV Balance • Temp Delta", lastSync: "Tap Link to setup" },
+        { id: "strava", slug: "strava", name: "Strava", transport: "Live API v3 / CSV / GPX", connected: false, linkMode: "Not linked", metrics: "Runs • Rucks • Pace (GPS Stripped)", lastSync: "Tap Link to setup" },
+        { id: "coros", slug: "coros", name: "COROS", transport: "CSV / TCX / GPX / Guided", connected: false, linkMode: "Not linked", metrics: "EvoLab Load • Base Fitness • Pace", lastSync: "Tap Link to setup" }
       ],
+      wearableHub: {
+        backendUrl: "",
+        activeId: null,
+        setupMode: "api",
+        tokenInput: "",
+        statusMsg: "",
+        isFetching: false,
+        showShortcutsBridge: false
+      },
+      macroExport: {
+        enabled: false,
+        frequency: "daily",
+        scheduledHourLocal: 21,
+        format: "csv",
+        webhookUrl: "",
+        lastExportedAtISO: null,
+        statusMsg: "",
+        isSending: false,
+        history: []
+      },
       meals: [
         { id: 1, name: "Chow Hall 4-Egg Omelet + Oatmeal", cat: "Breakfast", kcal: 690, p: 42, c: 64, f: 28 },
         { id: 2, name: "DFAC Grilled Chicken, Rice & Broccoli", cat: "Lunch / Chow", kcal: 640, p: 54, c: 72, f: 12 }
@@ -1494,8 +1514,28 @@
         `;
       };
 
+      const me = state.macroExport || { enabled: false, frequency: "daily", scheduledHourLocal: 21, format: "csv", webhookUrl: "", lastExportedAtISO: null, statusMsg: "", isSending: false, history: [] };
+      const exportDue = isMacroExportDue();
+      const freqLabels = {
+        manual: "Manual Only",
+        onMeal: "After Every Meal (Auto)",
+        daily: "Daily Scheduled",
+        weekly: "Weekly Scheduled",
+        rolling7d: "Rolling 7-Day Rollup"
+      };
+
       return `
         <div class="space-y-4">
+          ${exportDue ? `
+            <div class="tac-surface rounded-xl p-3 border-[#d6b244] bg-[#241f12] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#f0be67] uppercase tracking-wider">Scheduled Macro Export Due</div>
+                <div class="text-[11px] text-[#d8cdb1]">${freqLabels[me.frequency] || me.frequency} (${me.format.toUpperCase()}) ready to export.</div>
+              </div>
+              <button onclick="runMacroExportNow('scheduled')" class="shrink-0 px-3 py-1.5 rounded-lg bg-tac-gold text-[#0e1110] text-xs font-bold">Export Now</button>
+            </div>
+          ` : ''}
+
           <!-- Live Macro Budget -->
           <div class="tac-surface rounded-2xl p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -1671,6 +1711,62 @@
               <input id="customF" type="number" placeholder="Fat g" value="14" class="px-2.5 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2] font-mono"/>
             </div>
             <button onclick="addCustomMeal()" class="w-full py-2 rounded-xl bg-tac-scarlet text-white text-xs font-bold tracking-wide">LOG MEAL TO DAILY MACROS</button>
+          </div>
+
+          <!-- Automated Macro & Readiness Export Scheduler -->
+          <div class="tac-surface rounded-2xl p-4 space-y-3 border-[#4c4222]">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[#d6b244]">Automated Macro Export &amp; Schedule</div>
+                <div class="text-[11px] text-[#9ca69f]">Auto-export CSV/JSON to Sheets, Notion, Zapier/Make, or local files (GPS stripped).</div>
+              </div>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                <input type="checkbox" ${me.enabled ? 'checked' : ''} onchange="updateMacroExport('enabled', this.checked)" class="accent-[#6b7f47] w-4 h-4"/>
+                <span class="text-xs font-bold ${me.enabled ? 'text-[#6ce09e]' : 'text-[#8e9992]'}">${me.enabled ? 'AUTO ON' : 'OFF'}</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] text-[#8e9992] block mb-1">Export Frequency</label>
+                <select onchange="updateMacroExport('frequency', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] text-xs text-[#f2f4f2]">
+                  ${Object.entries(freqLabels).map(([val, lbl]) => `<option value="${val}" ${me.frequency === val ? 'selected' : ''}>${lbl}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] text-[#8e9992] block mb-1">Format</label>
+                <div class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#101312] border border-[#2d3631]">
+                  <button onclick="updateMacroExport('format', 'csv')" class="py-1 rounded-md text-xs font-bold ${me.format === 'csv' ? 'bg-tac-olive text-white' : 'text-[#9ca69f]'}">CSV</button>
+                  <button onclick="updateMacroExport('format', 'json')" class="py-1 rounded-md text-xs font-bold ${me.format === 'json' ? 'bg-tac-olive text-white' : 'text-[#9ca69f]'}">JSON</button>
+                </div>
+              </div>
+            </div>
+
+            ${(me.frequency === 'daily' || me.frequency === 'weekly' || me.frequency === 'rolling7d') ? `
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="text-[#9ca69f]">Scheduled Local Hour</span>
+                <select onchange="updateMacroExport('scheduledHourLocal', Number(this.value))" class="px-2.5 py-1 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]">
+                  ${Array.from({length: 24}, (_, h) => `<option value="${h}" ${me.scheduledHourLocal === h ? 'selected' : ''}>${String(h).padStart(2,'0')}:00 LCL</option>`).join("")}
+                </select>
+              </div>
+            ` : ''}
+
+            <div>
+              <label class="text-[11px] text-[#8e9992] block mb-1">Optional HTTPS Webhook URL (Zapier / Make / n8n / Google Sheets)</label>
+              <input type="url" value="${(me.webhookUrl || '').replace(/"/g, '&quot;')}" oninput="updateMacroExportSilent('webhookUrl', this.value)" placeholder="https://hooks.zapier.com/hooks/catch/..." class="w-full px-3 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]"/>
+              <div class="text-[10px] text-[#7f8a83] mt-1">OPSEC Policy: HTTPS-only. Pauses automatically when Offline-Only Field Mode is ON.</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="runMacroExportNow('download')" class="py-2 rounded-xl bg-tac-olive hover:bg-[#668039] text-white text-[11px] font-bold">Download ${me.format.toUpperCase()}</button>
+              <button onclick="copyMacroExport()" class="py-2 rounded-xl bg-[#232b26] hover:bg-[#2d3731] text-[#d5ddd8] text-[11px] font-bold border border-[#323d37]">Copy ${me.format.toUpperCase()}</button>
+              <button onclick="runMacroExportNow('webhook')" class="py-2 rounded-xl bg-tac-scarlet text-white text-[11px] font-bold">${me.isSending ? 'Sending...' : 'Send Webhook'}</button>
+            </div>
+
+            <div class="text-[11px] font-mono text-[#9ec16a] space-y-0.5">
+              <div>Next: ${describeNextMacroExport()} • Last: ${me.lastExportedAtISO ? new Date(me.lastExportedAtISO).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : 'Never'}</div>
+              ${me.statusMsg ? `<div class="text-[#d6b244]">${me.statusMsg}</div>` : ''}
+            </div>
           </div>
 
           <!-- Logged Today -->
@@ -2002,35 +2098,147 @@
     }
 
     function renderWearablesTab() {
+      const hub = state.wearableHub || { backendUrl: "", activeId: null, setupMode: "api", tokenInput: "", statusMsg: "", isFetching: false, showShortcutsBridge: false };
+      const b = state.biometrics;
+      const shortcutExample = `https://rwpallas.github.io/CorpsReady/?sentinel_sync=${encodeURIComponent(JSON.stringify({ source: "apple", hrv: 78, rhr: 49, sleep: 7.8, restorativePct: 42, kcal: 960, strain: 14.5 }))}`;
+
       return `
         <div class="space-y-4">
-          <div class="tac-surface rounded-2xl p-4 border-[#3e522d] space-y-1.5">
-            <div class="flex items-center justify-between">
+          <div class="tac-surface rounded-2xl p-4 border-[#3e522d] space-y-2">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">Hybrid OPSEC Telemetry Pipeline</span>
               <button onclick="syncAllWearables()" class="px-2.5 py-1 rounded-lg bg-[#25311d] hover:bg-[#314226] text-[#9ec16a] text-xs font-bold border border-[#425739]">Sync All</button>
             </div>
-            <p class="text-xs text-[#aeb8b1]">Apple HealthKit operates 100% on-device. WHOOP, Garmin, Oura, Strava, and COROS use OAuth2 PKCE with automatic GPS &amp; route polyline stripping.</p>
-            ${state.profile.offlineOnly ? `<p class="text-xs text-[#f0be67] font-semibold">Offline-Only Field Mode is ON in Profile: cloud OAuth APIs paused; HealthKit active.</p>` : ''}
+            <p class="text-xs text-[#aeb8b1]">Connect wearables 3 ways: <strong>Live API / Token</strong> (Strava v3 direct, or Oura/WHOOP via SENTINEL API), <strong>File Import</strong> (Garmin/WHOOP/Strava CSV, TCX, GPX, JSON — GPS stripped on-device), or <strong>Guided Biometric Check-In</strong>.</p>
+            ${state.profile.offlineOnly ? `<p class="text-xs text-[#f0be67] font-semibold">Offline-Only Field Mode is ON in Profile: cloud API fetches paused; File Import &amp; Guided Input work 100% offline.</p>` : ''}
+            ${hub.statusMsg ? `<div class="text-xs font-mono text-[#d6b244] bg-[#141916] border border-[#3a3622] rounded-lg px-2.5 py-1.5">${hub.statusMsg}</div>` : ''}
           </div>
 
+          <!-- Optional SENTINEL Backend Connector URL -->
+          <div class="tac-surface rounded-2xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-[#d6b244]">SENTINEL API Proxy URL (Optional — Oura / WHOOP OAuth)</label>
+              <span class="text-[10px] font-mono text-[#8e9992]">GPS STRIPPED</span>
+            </div>
+            <input type="url" value="${(hub.backendUrl || '').replace(/"/g, '&quot;')}" oninput="updateWearableHubSilent('backendUrl', this.value)" placeholder="https://your-sentinel-backend.example.com (leave blank for direct Strava / File / Guided)" class="w-full px-3 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]"/>
+          </div>
+
+          <!-- Wearables List + Expandable 3-Mode Setup Drawer -->
           <div class="space-y-2.5">
-            ${state.wearables.map(w => `
-              <div class="tac-surface rounded-xl p-3.5 flex items-center justify-between gap-3">
-                <div class="min-w-0 space-y-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-bold text-[#f2f4f2]">${w.name}</span>
-                    <span class="text-[11px] font-mono px-2 py-0.5 rounded-full ${w.connected ? 'bg-[#1d3124] text-[#6ce09e] border border-[#31583e]' : 'bg-[#222825] text-[#8c9690]'}">
-                      ${w.connected ? 'CONNECTED' : 'DISCONNECTED'}
-                    </span>
+            ${state.wearables.map(w => {
+              const isOpen = hub.activeId === w.id;
+              const isPartnerOnly = w.id === "garmin" || w.id === "coros";
+              return `
+                <div class="tac-surface rounded-xl p-3.5 space-y-3 ${isOpen ? 'border-[#c9a227]/70' : ''}">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0 space-y-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-bold text-[#f2f4f2]">${w.name}</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full ${w.connected ? 'bg-[#1d3124] text-[#6ce09e] border border-[#31583e]' : 'bg-[#222825] text-[#8c9690]'}">
+                          ${w.connected ? `LINKED • ${w.linkMode || 'Active'}` : 'NOT LINKED'}
+                        </span>
+                      </div>
+                      <div class="text-xs font-mono text-[#d6b244]">${w.transport} • ${w.lastSync}</div>
+                      <div class="text-xs text-[#9ca69f]">${w.metrics}</div>
+                    </div>
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                      <button onclick="openWearableSetup('${w.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${isOpen ? 'bg-[#323b36] text-white' : 'bg-tac-scarlet text-white'}">
+                        ${isOpen ? 'Close' : (w.connected ? 'Configure' : 'Link')}
+                      </button>
+                      ${w.connected ? `<button onclick="disconnectWearable('${w.id}')" class="text-[11px] text-[#8e9992] hover:text-[#e05260]">Disconnect</button>` : ''}
+                    </div>
                   </div>
-                  <div class="text-xs font-mono text-[#d6b244]">${w.transport} • ${w.lastSync}</div>
-                  <div class="text-xs text-[#9ca69f]">${w.metrics}</div>
+
+                  ${isOpen ? `
+                    <div class="pt-2.5 border-t border-[#26302a] space-y-3">
+                      <!-- 3-Mode Link Switcher -->
+                      <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#101312] border border-[#28312c] text-[11px]">
+                        <button onclick="setWearableSetupMode('api')" class="py-1.5 rounded-lg font-bold transition ${hub.setupMode === 'api' ? 'bg-tac-olive text-white' : 'text-[#9ca69f]'}">Live API</button>
+                        <button onclick="setWearableSetupMode('file')" class="py-1.5 rounded-lg font-bold transition ${hub.setupMode === 'file' ? 'bg-tac-olive text-white' : 'text-[#9ca69f]'}">Import File</button>
+                        <button onclick="setWearableSetupMode('guided')" class="py-1.5 rounded-lg font-bold transition ${hub.setupMode === 'guided' ? 'bg-tac-olive text-white' : 'text-[#9ca69f]'}">Guided Input</button>
+                      </div>
+
+                      ${hub.setupMode === 'api' ? `
+                        <div class="space-y-2.5 text-xs">
+                          ${w.id === 'apple' ? `
+                            <p class="text-[#aeb8b1]">In the native iOS app, Apple HealthKit connects natively on-device. On iPhone Safari / PWA, use the <strong>Apple Shortcuts Bridge</strong> below to push HealthKit HRV, RHR, Sleep, and Active Calories automatically every morning.</p>
+                            <button onclick="toggleShortcutsBridge()" class="w-full py-2 rounded-xl bg-tac-olive text-white text-xs font-bold">Open Apple Health / Shortcuts Bridge</button>
+                          ` : isPartnerOnly ? `
+                            <p class="text-[#f0be67]">${w.name} requires formal enterprise partner approval for direct OAuth API keys. For instant OPSEC-safe syncing today, import your ${w.name} CSV / TCX / GPX export or use Guided Input.</p>
+                            <div class="grid grid-cols-2 gap-2">
+                              <button onclick="setWearableSetupMode('file')" class="py-2 rounded-xl bg-tac-olive text-white text-xs font-bold">Import ${w.name} File</button>
+                              <button onclick="setWearableSetupMode('guided')" class="py-2 rounded-xl bg-[#252d28] text-[#e5ebe7] text-xs font-bold border border-[#344039]">Guided Check-In</button>
+                            </div>
+                          ` : `
+                            <p class="text-[#aeb8b1]">
+                              ${w.id === 'strava' ? 'Enter a Strava v3 Bearer Access Token (works directly from browser or via SENTINEL Backend). GPS maps & coordinates are stripped automatically.' :
+                                w.id === 'oura' ? 'Enter your Oura v2 Personal Access Token (PAT). Uses your SENTINEL Backend URL above to bypass browser CORS and strip location fields.' :
+                                'Enter your WHOOP v1 OAuth2 Access Token (routed via SENTINEL Backend URL above with GPS stripped).'}
+                            </p>
+                            <input id="wearableTokenInput" type="password" value="${(hub.tokenInput || '').replace(/"/g, '&quot;')}" oninput="updateWearableHubSilent('tokenInput', this.value)" placeholder="Paste ${w.name} Access Token / PAT" class="w-full px-3 py-2 rounded-lg bg-[#101312] border border-[#2d3631] text-xs font-mono text-[#f2f4f2]"/>
+                            <button onclick="fetchLiveWearable('${w.id}')" class="w-full py-2 rounded-xl bg-tac-scarlet text-white text-xs font-bold">
+                              ${hub.isFetching ? 'PULLING LIVE TELEMETRY...' : `FETCH LIVE ${w.name.toUpperCase()} TELEMETRY`}
+                            </button>
+                          `}
+                        </div>
+                      ` : hub.setupMode === 'file' ? `
+                        <div class="space-y-2.5 text-xs">
+                          <p class="text-[#aeb8b1]">Upload an exported <strong>CSV</strong> (Garmin Connect, WHOOP Cycles, Strava), <strong>JSON</strong> (Apple Shortcuts / Oura), or <strong>TCX / GPX</strong> file. 100% parsed on-device with GPS trackpoints stripped.</p>
+                          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#1d2520] hover:bg-[#253029] border border-dashed border-[#6b7f47] text-xs font-bold text-[#e7ede9] cursor-pointer">
+                            <span>Choose CSV / JSON / TCX / GPX File</span>
+                            <input type="file" accept=".csv,.json,.tcx,.gpx,.xml,.txt" onchange="handleWearableFileImport(event, '${w.id}')" class="hidden"/>
+                          </label>
+                          <div class="flex flex-wrap gap-1.5">
+                            <button onclick="loadSampleWearableFile('garmin_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test Garmin CSV</button>
+                            <button onclick="loadSampleWearableFile('whoop_csv', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test WHOOP CSV</button>
+                            <button onclick="loadSampleWearableFile('tcx_gps', '${w.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c231f] border border-[#324234] text-[11px] text-[#9ec16a] font-semibold">Test TCX (Strips GPS)</button>
+                          </div>
+                        </div>
+                      ` : `
+                        <div class="space-y-2.5 text-xs">
+                          <p class="text-[#aeb8b1]">Enter your latest ${w.name} readings to recalculate SENTINEL Readiness, Macros, and Training Load right away (100% on-device).</p>
+                          <div class="grid grid-cols-2 gap-2">
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">HRV (ms)</label><input id="gHrv" type="number" value="${b.hrvMs}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">Resting HR (bpm)</label><input id="gRhr" type="number" value="${b.rhrBpm}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">Sleep (hrs)</label><input id="gSleep" type="number" step="0.1" value="${b.sleepHours}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">REM + Deep (%)</label><input id="gRestorative" type="number" value="${b.restorativePct}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">Daily Strain (0-21)</label><input id="gStrain" type="number" step="0.1" value="${b.dailyStrain}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                            <div><label class="text-[10px] text-[#8e9992] block mb-0.5">Active Calories</label><input id="gKcal" type="number" value="${b.activeCalories}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                          </div>
+                          <div><label class="text-[10px] text-[#8e9992] block mb-0.5">VO2 Max (mL/kg/min)</label><input id="gVo2" type="number" step="0.1" value="${b.vo2Max}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#101312] border border-[#2d3631] font-mono text-xs text-[#f2f4f2]"/></div>
+                          <button onclick="saveGuidedTelemetry('${w.id}')" class="w-full py-2 rounded-xl bg-tac-scarlet text-white text-xs font-bold">SAVE TELEMETRY &amp; RECALCULATE READINESS</button>
+                        </div>
+                      `}
+                    </div>
+                  ` : ''}
                 </div>
-                <button onclick="toggleWearable('${w.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${w.connected ? 'bg-[#252c28] hover:bg-[#323b36] text-[#d3dbd6]' : 'bg-tac-scarlet text-white'}">
-                  ${w.connected ? 'Disconnect' : 'Connect'}
-                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Apple Health / iOS Shortcuts Automation Bridge -->
+          <div class="tac-surface rounded-2xl p-4 space-y-2.5 border-[#384a36]">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-[#9ec16a]">iPhone Apple Health Bridge (iOS Shortcuts)</div>
+                <div class="text-[11px] text-[#9ca69f]">Automate daily Apple Watch HRV, RHR, Sleep &amp; Active kcal sync into the iPhone Web App with zero paid APIs.</div>
               </div>
-            `).join("")}
+              <button onclick="toggleShortcutsBridge()" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#222b25] text-xs font-bold text-[#d6b244] border border-[#344039]">${hub.showShortcutsBridge ? 'Hide' : 'Setup'}</button>
+            </div>
+            ${hub.showShortcutsBridge ? `
+              <div class="space-y-2 text-xs pt-1 border-t border-[#25302a]">
+                <ol class="list-decimal list-inside space-y-1 text-[#c2ccc6]">
+                  <li>Open Apple <strong>Shortcuts</strong> on iPhone → Automation → <em>Time of Day</em> (e.g., 06:30).</li>
+                  <li>Add <strong>Find Health Samples</strong> for HRV, Resting HR, Sleep, and Active Energy.</li>
+                  <li>Add <strong>Open URLs</strong> pointing to SENTINEL with <code class="text-[#d6b244]">?sentinel_sync={...}</code> JSON.</li>
+                </ol>
+                <div class="p-2 rounded-lg bg-[#0f1311] border border-[#26302a] font-mono text-[10px] text-[#9ec16a] break-all">${shortcutExample}</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="copyShortcutTemplate()" class="py-1.5 rounded-lg bg-[#232b26] text-[#e5ebe7] text-[11px] font-bold border border-[#323d37]">Copy URL Template</button>
+                  <button onclick="testShortcutSync()" class="py-1.5 rounded-lg bg-tac-olive text-white text-[11px] font-bold">Test Shortcuts Sync</button>
+                </div>
+              </div>
+            ` : ''}
           </div>
         </div>
       `;
@@ -2302,6 +2510,7 @@
     window.quickAddMeal = (idx) => {
       const p = MEAL_PRESETS[idx];
       state.meals.push({ id: Date.now() + Math.random(), ...p });
+      maybeAutoExportOnMeal();
       render();
     };
     window.addCustomMeal = () => {
@@ -2310,6 +2519,7 @@
       const c = Math.max(0, Number(document.getElementById("customC").value) || 0);
       const f = Math.max(0, Number(document.getElementById("customF").value) || 0);
       state.meals.push({ id: Date.now(), name, cat: "Custom", kcal: p*4 + c*4 + f*9, p, c, f });
+      maybeAutoExportOnMeal();
       render();
     };
     window.removeMeal = (id) => { state.meals = state.meals.filter(m => m.id !== id); render(); };
@@ -2550,23 +2760,513 @@
       state.scanner.photoPreviewUrl = null;
       state.scanner.portionMult = 1.0;
       state.scanner.statusMsg = "Logged scanned meal to today's macros ✓";
+      maybeAutoExportOnMeal();
       render();
     };
 
-    window.toggleWearable = (id) => {
-      const w = state.wearables.find(x => x.id === id);
-      if (!w) return;
-      if (!w.connected && w.id !== "apple" && state.profile.offlineOnly) {
-        alert("Offline-Only Field Mode is enabled in Profile. Disable it to authorize cloud OAuth2 wearables.");
-        return;
+    // ===== AUTOMATED MACRO & READINESS EXPORT ENGINE (CSV / JSON / HTTPS WEBHOOK) =====
+    function isMacroExportDue(now = new Date()) {
+      const me = state.macroExport;
+      if (!me || !me.enabled) return false;
+      if (me.frequency === "manual" || me.frequency === "onMeal") return false;
+      if (!me.lastExportedAtISO) return true;
+      const last = new Date(me.lastExportedAtISO).getTime();
+      if (Number.isNaN(last)) return true;
+      const elapsedHrs = (now.getTime() - last) / 3600000;
+      if (me.frequency === "daily") return elapsedHrs >= 23.5;
+      if (me.frequency === "weekly" || me.frequency === "rolling7d") return elapsedHrs >= 166;
+      return false;
+    }
+
+    function describeNextMacroExport() {
+      const me = state.macroExport;
+      if (!me || !me.enabled) return "Automation Off";
+      const hr = String(clamp(Number(me.scheduledHourLocal) || 21, 0, 23)).padStart(2, "0") + ":00 LCL";
+      if (me.frequency === "manual") return "Manual On-Demand";
+      if (me.frequency === "onMeal") return "Auto after every logged meal";
+      if (me.frequency === "daily") return `Daily @ ${hr}`;
+      if (me.frequency === "weekly") return `Weekly @ ${hr}`;
+      return `Rolling 7-Day @ ${hr}`;
+    }
+
+    function escapeCsvCell(val) {
+      const s = String(val ?? "");
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function buildClientMacroPayload() {
+      const t = computeMacros();
+      const r = computeReadiness();
+      const sums = state.meals.reduce((acc, m) => ({
+        kcal: acc.kcal + m.kcal, p: acc.p + m.p, c: acc.c + m.c, f: acc.f + m.f
+      }), { kcal: 0, p: 0, c: 0, f: 0 });
+      return {
+        app: "SENTINEL",
+        generatedAt: new Date().toISOString(),
+        advisoryOnly: true,
+        notMedicalAdvice: true,
+        opsec: { gpsStripped: true, containsLocationData: false },
+        serviceBranch: getBranchMeta().short,
+        frequency: state.macroExport.frequency,
+        totals: { calories: sums.kcal, proteinGrams: sums.p, carbsGrams: sums.c, fatGrams: sums.f },
+        targets: { calories: t.calories, proteinGrams: t.protein, carbsGrams: t.carbs, fatGrams: t.fat, hydrationOunces: t.hydrationOz, sodiumMg: t.sodium },
+        hydrationOunces: state.hydrationOz,
+        readiness: { score: r.score, band: r.band, acwr: Number(r.acwr.toFixed(2)) },
+        meals: state.meals.map(m => ({ name: m.name, category: m.cat, calories: m.kcal, proteinGrams: m.p, carbsGrams: m.c, fatGrams: m.f }))
+      };
+    }
+
+    function buildClientMacroCSV() {
+      const p = buildClientMacroPayload();
+      const header = ["date_iso","service_branch","meal_name","category","calories_kcal","protein_g","carbs_g","fat_g","target_kcal","target_protein_g","target_carbs_g","target_fat_g","hydration_oz","hydration_target_oz","readiness_score","readiness_band","advisory_notice"];
+      const notice = "Advisory only - not medical advice - OPSEC GPS stripped";
+      const rows = [header.join(",")];
+      p.meals.forEach(m => {
+        rows.push([p.generatedAt, p.serviceBranch, m.name, m.category, m.calories, m.proteinGrams, m.carbsGrams, m.fatGrams, p.targets.calories, p.targets.proteinGrams, p.targets.carbsGrams, p.targets.fatGrams, p.hydrationOunces, p.targets.hydrationOunces, p.readiness.score, p.readiness.band, notice].map(escapeCsvCell).join(","));
+      });
+      rows.push([p.generatedAt, p.serviceBranch, "DAILY TOTAL", "Summary", p.totals.calories, p.totals.proteinGrams, p.totals.carbsGrams, p.totals.fatGrams, p.targets.calories, p.targets.proteinGrams, p.targets.carbsGrams, p.targets.fatGrams, p.hydrationOunces, p.targets.hydrationOunces, p.readiness.score, p.readiness.band, notice].map(escapeCsvCell).join(","));
+      return rows.join("\n");
+    }
+
+    window.updateMacroExport = (key, val) => {
+      state.macroExport[key] = val;
+      if (key === "enabled" && val) {
+        state.macroExport.statusMsg = `Automated export armed (${describeNextMacroExport()}).`;
       }
-      w.connected = !w.connected;
-      w.lastSync = w.connected ? "Just now" : "Not linked";
       render();
     };
+    window.updateMacroExportSilent = (key, val) => {
+      state.macroExport[key] = val;
+    };
+
+    window.copyMacroExport = async () => {
+      const content = state.macroExport.format === "csv" ? buildClientMacroCSV() : JSON.stringify(buildClientMacroPayload(), null, 2);
+      try {
+        await navigator.clipboard.writeText(content);
+        state.macroExport.statusMsg = `Copied ${state.macroExport.format.toUpperCase()} macro export to clipboard ✓`;
+      } catch (e) {
+        state.macroExport.statusMsg = `Clipboard restricted — use Download ${state.macroExport.format.toUpperCase()} instead.`;
+      }
+      render();
+    };
+
+    window.runMacroExportNow = async (mode) => {
+      const me = state.macroExport;
+      const fmt = me.format === "json" ? "json" : "csv";
+      const content = fmt === "csv" ? buildClientMacroCSV() : JSON.stringify(buildClientMacroPayload(), null, 2);
+      const stamp = new Date().toISOString().slice(0, 10);
+
+      if (mode === "download" || (mode === "scheduled" && !(me.webhookUrl || "").trim())) {
+        try {
+          const blob = new Blob([content], { type: fmt === "csv" ? "text/csv;charset=utf-8;" : "application/json;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `SENTINEL-macros-${stamp}.${fmt}`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          me.lastExportedAtISO = new Date().toISOString();
+          me.statusMsg = `Downloaded SENTINEL-macros-${stamp}.${fmt} (GPS stripped) ✓`;
+        } catch (err) {
+          me.statusMsg = `Export prepared (${fmt.toUpperCase()}). Tap Copy if browser blocked auto-download.`;
+        }
+        render();
+        return;
+      }
+
+      const webhook = (me.webhookUrl || "").trim();
+      if (!webhook) {
+        me.statusMsg = "Add an HTTPS Webhook URL (Zapier / Make / Sheets) or tap Download.";
+        render();
+        return;
+      }
+      if (state.profile.offlineOnly) {
+        me.statusMsg = "Offline-Only Field Mode ON — webhook paused. Use Download CSV/JSON locally.";
+        render();
+        return;
+      }
+      if (!webhook.toLowerCase().startsWith("https://")) {
+        me.statusMsg = "OPSEC Blocked: Automated webhook URL must use HTTPS (https://...).";
+        render();
+        return;
+      }
+
+      me.isSending = true;
+      me.statusMsg = `Dispatching ${fmt.toUpperCase()} macro payload to HTTPS webhook...`;
+      render();
+      try {
+        const res = await fetch(webhook, {
+          method: "POST",
+          headers: { "Content-Type": fmt === "csv" ? "text/csv; charset=utf-8" : "application/json" },
+          body: content
+        });
+        me.lastExportedAtISO = new Date().toISOString();
+        me.statusMsg = res.ok
+          ? `Automated ${fmt.toUpperCase()} webhook delivered (HTTP ${res.status}) ✓`
+          : `Webhook returned HTTP ${res.status}. Verify endpoint accepts ${fmt.toUpperCase()}.`;
+      } catch (err) {
+        me.statusMsg = `Webhook request blocked by CORS or network (${err.message}). Tip: Use SENTINEL Backend /api/v1/exports/macros or Download.`;
+      } finally {
+        me.isSending = false;
+        render();
+      }
+    };
+
+    function maybeAutoExportOnMeal() {
+      const me = state.macroExport;
+      if (!me || !me.enabled || me.frequency !== "onMeal") return;
+      if ((me.webhookUrl || "").trim() && !state.profile.offlineOnly) {
+        window.runMacroExportNow("webhook");
+      } else {
+        me.lastExportedAtISO = new Date().toISOString();
+        me.statusMsg = `Meal captured into ${me.format.toUpperCase()} export queue (add HTTPS webhook for hands-free push).`;
+      }
+    }
+
+    // ===== EXTERNAL WEARABLES LINKING, LIVE API, FILE IMPORT (CSV/JSON/TCX/GPX) & SHORTCUTS BRIDGE =====
+    window.openWearableSetup = (id) => {
+      const hub = state.wearableHub;
+      if (hub.activeId === id) {
+        hub.activeId = null;
+      } else {
+        hub.activeId = id;
+        hub.tokenInput = "";
+        hub.setupMode = (id === "garmin" || id === "coros") ? "file" : "api";
+      }
+      render();
+    };
+
+    window.setWearableSetupMode = (mode) => {
+      state.wearableHub.setupMode = mode;
+      render();
+    };
+
+    window.updateWearableHubSilent = (key, val) => {
+      state.wearableHub[key] = val;
+    };
+
+    window.disconnectWearable = (id) => {
+      const w = state.wearables.find(x => x.id === id);
+      if (!w) return;
+      w.connected = false;
+      w.linkMode = "Not linked";
+      w.lastSync = "Tap Link to setup";
+      state.wearableHub.statusMsg = `Disconnected ${w.name}. Local biometric cache retained.`;
+      render();
+    };
+
+    function markWearableLinked(id, linkMode, msg) {
+      const w = state.wearables.find(x => x.id === id);
+      if (w) {
+        w.connected = true;
+        w.linkMode = linkMode;
+        w.lastSync = "Just now";
+      }
+      state.wearableHub.statusMsg = msg;
+      syncSimulatorInputs();
+      render();
+    }
+
+    function inferModalityClient(text) {
+      const lower = (text || "").toLowerCase();
+      if (lower.includes("ruck") || lower.includes("hike")) return "rucking";
+      if (lower.includes("swim")) return "swimming";
+      if (lower.includes("row")) return "rowing";
+      if (lower.includes("cycl") || lower.includes("ride") || lower.includes("bike")) return "cycling";
+      if (lower.includes("strength") || lower.includes("weight") || lower.includes("lift")) return "weightlifting";
+      if (lower.includes("yoga") || lower.includes("mobility")) return "yoga";
+      if (lower.includes("hiit") || lower.includes("cft")) return "hiit";
+      return "running";
+    }
+
+    function stripGpsFromObject(obj) {
+      if (!obj || typeof obj !== "object") return obj;
+      const blocked = new Set(["lat","lng","lon","latitude","longitude","gps","map","polyline","summary_polyline","start_latlng","end_latlng","route","trackpoints","location","coordinates"]);
+      const out = Array.isArray(obj) ? [] : {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (blocked.has(k.toLowerCase())) continue;
+        out[k] = (v && typeof v === "object") ? stripGpsFromObject(v) : v;
+      }
+      return out;
+    }
+
+    window.fetchLiveWearable = async (id) => {
+      const w = state.wearables.find(x => x.id === id);
+      const hub = state.wearableHub;
+      if (!w) return;
+      if (state.profile.offlineOnly) {
+        hub.statusMsg = "Offline-Only Field Mode ON — disable it in Profile to pull cloud APIs, or use File Import / Guided Input.";
+        render();
+        return;
+      }
+      const token = (hub.tokenInput || "").trim();
+      if (!token) {
+        hub.statusMsg = `Paste a valid ${w.name} Access Token / PAT first, or switch to Import File / Guided Input.`;
+        render();
+        return;
+      }
+
+      hub.isFetching = true;
+      hub.statusMsg = `Connecting to ${w.name} API (GPS stripping enabled)...`;
+      render();
+
+      const backend = (hub.backendUrl || "").trim().replace(/\/+$/, "");
+      try {
+        if (backend) {
+          const res = await fetch(`${backend}/api/v1/wearables/${encodeURIComponent(w.slug || w.id)}/live-fetch`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-OPSEC-Strip-GPS": "true" },
+            body: JSON.stringify({ accessToken: token })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const clean = stripGpsFromObject(data);
+          const tel = clean.telemetry || {};
+          if (typeof tel.hrvMs === "number") state.biometrics.hrvMs = clamp(Math.round(tel.hrvMs), 20, 180);
+          if (typeof tel.restingHeartRateBpm === "number") state.biometrics.rhrBpm = clamp(Math.round(tel.restingHeartRateBpm), 35, 100);
+          if (typeof tel.sleepHours === "number") state.biometrics.sleepHours = clamp(Number(tel.sleepHours), 2, 12);
+          if (typeof tel.dailyStrain === "number") state.biometrics.dailyStrain = clamp(Number(tel.dailyStrain), 0, 21);
+          if (typeof tel.activeCalories === "number") state.biometrics.activeCalories = clamp(Math.round(tel.activeCalories), 200, 3500);
+          hub.isFetching = false;
+          hub.tokenInput = "";
+          markWearableLinked(id, "Live API", `Synced live ${w.name} telemetry via SENTINEL API (GPS stripped) ✓`);
+          return;
+        }
+
+        if (id === "strava") {
+          const res = await fetch("https://www.strava.com/api/v3/athlete/activities?per_page=5", {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error(`Strava API HTTP ${res.status} — verify token has activity:read scope.`);
+          const acts = await res.json();
+          const sanitizedActs = stripGpsFromObject(acts);
+          let addedKcal = 0;
+          if (Array.isArray(sanitizedActs)) {
+            sanitizedActs.slice(0, 3).forEach((a, idx) => {
+              const mins = Math.max(10, Math.round((Number(a.moving_time) || 1800) / 60));
+              const dist = a.distance ? Number((Number(a.distance) / 1609.34).toFixed(1)) : 0;
+              const kcal = Math.round(Number(a.calories) || mins * 11);
+              addedKcal += idx === 0 ? kcal : 0;
+              state.workouts.push({
+                id: Date.now() + Math.random(),
+                daysAgo: Math.min(6, idx),
+                modality: inferModalityClient(a.sport_type || a.type || a.name),
+                title: a.name || "Strava Activity",
+                mins, kcal, dist, source: "Strava (Live)"
+              });
+            });
+          }
+          if (addedKcal > 0) state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + addedKcal, 250, 3500);
+          hub.isFetching = false;
+          hub.tokenInput = "";
+          markWearableLinked(id, "Live API", `Pulled ${Array.isArray(sanitizedActs) ? Math.min(3, sanitizedActs.length) : 0} live Strava workouts (GPS maps & coordinates stripped) ✓`);
+          return;
+        }
+
+        // Oura / WHOOP direct browser calls are typically blocked by vendor CORS unless routed through SENTINEL backend
+        hub.isFetching = false;
+        hub.statusMsg = `${w.name} blocks direct browser CORS requests. Enter your SENTINEL Backend Proxy URL above (Node server included in GitHub repo) — OR use Import File / Guided Input right now.`;
+        render();
+      } catch (err) {
+        hub.isFetching = false;
+        hub.statusMsg = `${w.name} live fetch error: ${err.message}. Verify token / backend URL, or use Import File / Guided Input.`;
+        render();
+      }
+    };
+
+    function parseWearableFileClient(content, filename, wearableId) {
+      const w = state.wearables.find(x => x.id === wearableId) || { name: "Wearable" };
+      const lower = (filename || "").toLowerCase();
+
+      // 1. TCX / GPX XML (strictly strips all LatitudeDegrees / LongitudeDegrees / lat / lon)
+      if (lower.endsWith(".tcx") || lower.endsWith(".gpx") || content.includes("<TrainingCenterDatabase") || content.includes("<gpx")) {
+        const latTags = (content.match(/LatitudeDegrees|lat="/gi) || []).length;
+        const grabTag = (tag) => {
+          const m = content.match(new RegExp(`<${tag}>\\s*([0-9.]+)\\s*</${tag}>`, "i"));
+          return m ? Number(m[1]) : null;
+        };
+        const secs = grabTag("TotalTimeSeconds") || 2700;
+        const kcal = Math.round(grabTag("Calories") || 540);
+        const distM = grabTag("DistanceMeters") || 0;
+        const distMi = distM > 0 ? Number((distM / 1609.34).toFixed(1)) : 0;
+        const mins = Math.max(10, Math.round(secs / 60));
+        state.workouts.push({
+          id: Date.now() + Math.random(),
+          daysAgo: 0,
+          modality: inferModalityClient(content),
+          title: `${w.name} Imported Session`,
+          mins, kcal, dist: distMi, source: w.name
+        });
+        state.biometrics.activeCalories = clamp(state.biometrics.activeCalories + kcal, 250, 3500);
+        state.biometrics.dailyStrain = clamp(Number((state.biometrics.dailyStrain + mins * 0.05).toFixed(1)), 0, 21);
+        markWearableLinked(wearableId, "TCX/GPX Import", `Imported ${filename} (${mins} min, ${kcal} kcal${distMi ? `, ${distMi} mi` : ""}). Stripped ${latTags} GPS coordinates ✓`);
+        return;
+      }
+
+      // 2. JSON (Apple Shortcuts / Oura / Strava)
+      if (lower.endsWith(".json") || content.trim().startsWith("{")) {
+        try {
+          const clean = stripGpsFromObject(JSON.parse(content));
+          const num = (...keys) => {
+            for (const k of keys) { if (clean[k] !== undefined && !Number.isNaN(Number(clean[k]))) return Number(clean[k]); }
+            return null;
+          };
+          const hrv = num("hrv", "hrvMs", "hrv_ms");
+          const rhr = num("rhr", "restingHeartRate", "restingHeartRateBpm");
+          const sleep = num("sleep", "sleepHours", "sleep_hours");
+          const rest = num("restorativePct", "restorativeSleepPercent");
+          const kcal = num("kcal", "activeCalories", "activeKcal");
+          const strain = num("strain", "dailyStrain");
+          const vo2 = num("vo2Max", "vo2_max");
+          if (hrv !== null) state.biometrics.hrvMs = clamp(Math.round(hrv), 20, 180);
+          if (rhr !== null) state.biometrics.rhrBpm = clamp(Math.round(rhr), 35, 100);
+          if (sleep !== null) state.biometrics.sleepHours = clamp(sleep, 2, 12);
+          if (rest !== null) state.biometrics.restorativePct = clamp(Math.round(rest), 10, 75);
+          if (kcal !== null) state.biometrics.activeCalories = clamp(Math.round(kcal), 200, 3500);
+          if (strain !== null) state.biometrics.dailyStrain = clamp(strain, 0, 21);
+          if (vo2 !== null) state.biometrics.vo2Max = clamp(vo2, 25, 85);
+          markWearableLinked(wearableId, "JSON Import", `Imported ${filename} (HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm, Sleep ${state.biometrics.sleepHours}h). GPS stripped ✓`);
+          return;
+        } catch (e) {
+          state.wearableHub.statusMsg = `Invalid JSON in ${filename}.`;
+          render();
+          return;
+        }
+      }
+
+      // 3. CSV (Garmin Connect / WHOOP Cycles / Strava Activities)
+      const lines = content.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) {
+        state.wearableHub.statusMsg = `Could not parse ${filename}. Expected CSV, JSON, TCX, or GPX export.`;
+        render();
+        return;
+      }
+      const headers = lines[0].toLowerCase().split(",").map(h => h.replace(/"/g, "").trim());
+      const vals = lines[1].split(",").map(v => v.replace(/"/g, "").trim());
+      const grabCol = (keys) => {
+        for (const k of keys) {
+          const idx = headers.findIndex(h => h.includes(k));
+          if (idx >= 0 && vals[idx]) {
+            const n = Number(vals[idx].replace(/[^0-9.\-]/g, ""));
+            if (!Number.isNaN(n)) return n;
+          }
+        }
+        return null;
+      };
+      const hrv = grabCol(["hrv", "heart rate variability", "rmssd"]);
+      const rhr = grabCol(["resting heart", "rhr"]);
+      const sleep = grabCol(["sleep hours", "asleep", "sleep duration"]);
+      const strain = grabCol(["day strain", "strain", "training load"]);
+      const kcal = grabCol(["calories", "energy burned"]);
+      const vo2 = grabCol(["vo2"]);
+      const minsRaw = grabCol(["duration", "moving time", "time"]);
+      const dist = grabCol(["distance"]);
+
+      if (hrv !== null) state.biometrics.hrvMs = clamp(Math.round(hrv), 20, 180);
+      if (rhr !== null) state.biometrics.rhrBpm = clamp(Math.round(rhr), 35, 100);
+      if (sleep !== null) state.biometrics.sleepHours = clamp(sleep, 2, 12);
+      if (strain !== null) state.biometrics.dailyStrain = clamp(strain, 0, 21);
+      if (kcal !== null) state.biometrics.activeCalories = clamp(Math.round(kcal), 200, 3500);
+      if (vo2 !== null) state.biometrics.vo2Max = clamp(vo2, 25, 85);
+
+      if (minsRaw !== null) {
+        const mins = minsRaw > 300 ? Math.round(minsRaw / 60) : Math.max(10, Math.round(minsRaw));
+        state.workouts.push({
+          id: Date.now() + Math.random(),
+          daysAgo: 0,
+          modality: inferModalityClient(lines[1]),
+          title: `${w.name} CSV Session`,
+          mins, kcal: Math.round(kcal || mins * 10), dist: dist || 0, source: w.name
+        });
+      }
+      markWearableLinked(wearableId, "CSV Import", `Imported ${filename} — HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm, Sleep ${state.biometrics.sleepHours}h. GPS columns discarded ✓`);
+    }
+
+    window.handleWearableFileImport = (event, wearableId) => {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => parseWearableFileClient(String(e.target.result || ""), file.name, wearableId);
+      reader.readAsText(file);
+    };
+
+    window.loadSampleWearableFile = (sampleKind, wearableId) => {
+      if (sampleKind === "garmin_csv") {
+        const csv = "Activity Type,Date,Title,Distance,Calories,Duration,Avg HR,VO2 Max,Latitude,Longitude\nRucking,2026-12-12,Heavy Pack Hike 55lb,6.2,890,78,146,54.8,33.2145,-117.3891";
+        parseWearableFileClient(csv, "garmin-connect-export.csv", wearableId);
+      } else if (sampleKind === "whoop_csv") {
+        const csv = "Cycle start time,Recovery score %,Resting heart rate (bpm),Heart rate variability (ms),Day Strain,Energy burned (cal),Sleep hours\n2026-12-12,86,47,85,15.4,1140,8.1";
+        parseWearableFileClient(csv, "whoop-cycles.csv", wearableId);
+      } else {
+        const tcx = `<TrainingCenterDatabase><Activities><Activity Sport="Running"><Lap><TotalTimeSeconds>2460</TotalTimeSeconds><DistanceMeters>8046</DistanceMeters><Calories>615</Calories><Track><Trackpoint><Position><LatitudeDegrees>34.6789</LatitudeDegrees><LongitudeDegrees>-77.3456</LongitudeDegrees></Position></Trackpoint><Trackpoint><Position><LatitudeDegrees>34.6795</LatitudeDegrees><LongitudeDegrees>-77.3461</LongitudeDegrees></Position></Trackpoint></Track></Lap></Activity></Activities></TrainingCenterDatabase>`;
+        parseWearableFileClient(tcx, "field-run.tcx", wearableId);
+      }
+    };
+
+    window.saveGuidedTelemetry = (wearableId) => {
+      const val = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el && el.value !== "" && !Number.isNaN(Number(el.value)) ? Number(el.value) : fallback;
+      };
+      state.biometrics.hrvMs = clamp(Math.round(val("gHrv", state.biometrics.hrvMs)), 20, 180);
+      state.biometrics.rhrBpm = clamp(Math.round(val("gRhr", state.biometrics.rhrBpm)), 35, 100);
+      state.biometrics.sleepHours = clamp(val("gSleep", state.biometrics.sleepHours), 2, 12);
+      state.biometrics.restorativePct = clamp(Math.round(val("gRestorative", state.biometrics.restorativePct)), 10, 75);
+      state.biometrics.dailyStrain = clamp(val("gStrain", state.biometrics.dailyStrain), 0, 21);
+      state.biometrics.activeCalories = clamp(Math.round(val("gKcal", state.biometrics.activeCalories)), 200, 3500);
+      state.biometrics.vo2Max = clamp(val("gVo2", state.biometrics.vo2Max), 25, 85);
+      markWearableLinked(wearableId, "Guided Input", `Updated biometrics from guided entry (HRV ${state.biometrics.hrvMs}ms, Sleep ${state.biometrics.sleepHours}h, Active ${state.biometrics.activeCalories} kcal) ✓`);
+    };
+
+    window.toggleShortcutsBridge = () => {
+      state.wearableHub.showShortcutsBridge = !state.wearableHub.showShortcutsBridge;
+      render();
+    };
+
+    window.copyShortcutTemplate = async () => {
+      const tpl = `https://rwpallas.github.io/CorpsReady/?sentinel_sync=${encodeURIComponent(JSON.stringify({ source: "apple", hrv: 78, rhr: 49, sleep: 7.8, restorativePct: 42, kcal: 960, strain: 14.5 }))}`;
+      try {
+        await navigator.clipboard.writeText(tpl);
+        state.wearableHub.statusMsg = "Copied iOS Shortcuts URL template to clipboard ✓";
+      } catch (e) {
+        state.wearableHub.statusMsg = "Copy the URL shown in the iOS Shortcuts Bridge box above.";
+      }
+      render();
+    };
+
+    window.testShortcutSync = () => {
+      applyShortcutsPayload({ source: "apple", hrv: 82, rhr: 48, sleep: 8.0, restorativePct: 43, kcal: 1020, strain: 14.8, lat: 33.2, lon: -117.3 });
+    };
+
+    function applyShortcutsPayload(rawObj) {
+      const clean = stripGpsFromObject(rawObj || {});
+      if (clean.hrv !== undefined) state.biometrics.hrvMs = clamp(Math.round(Number(clean.hrv)), 20, 180);
+      if (clean.rhr !== undefined) state.biometrics.rhrBpm = clamp(Math.round(Number(clean.rhr)), 35, 100);
+      if (clean.sleep !== undefined) state.biometrics.sleepHours = clamp(Number(clean.sleep), 2, 12);
+      if (clean.restorativePct !== undefined) state.biometrics.restorativePct = clamp(Math.round(Number(clean.restorativePct)), 10, 75);
+      if (clean.kcal !== undefined) state.biometrics.activeCalories = clamp(Math.round(Number(clean.kcal)), 200, 3500);
+      if (clean.strain !== undefined) state.biometrics.dailyStrain = clamp(Number(clean.strain), 0, 21);
+      markWearableLinked(clean.source || "apple", "iOS Shortcuts", `Synced Apple Health via iOS Shortcuts (HRV ${state.biometrics.hrvMs}ms, RHR ${state.biometrics.rhrBpm}bpm, Sleep ${state.biometrics.sleepHours}h; GPS stripped) ✓`);
+    }
+
+    function ingestShortcutsUrlSync() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get("sentinel_sync");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        applyShortcutsPayload(parsed);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+    }
 
     window.syncAllWearables = () => {
       state.wearables.forEach(w => { if (w.connected) w.lastSync = "Just now"; });
+      state.wearableHub.statusMsg = "All linked wearables refreshed (GPS & route metadata stripped).";
       render();
     };
 
@@ -2612,7 +3312,7 @@
     };
 
 
-    // ===== IPHONE PWA LOCALSTORAGE PERSISTENCE & FIRST-LAUNCH DISCLAIMER =====
+    // ===== IPHONE PWA LOCALSTORAGE PERSISTENCE, SHORTCUTS SYNC & AUTO-EXPORT =====
     const SENTINEL_STORAGE_KEY = "sentinel_iphone_state_v1";
     (function hydrateSavedState() {
       try {
@@ -2639,7 +3339,26 @@
         if (Array.isArray(saved.meals)) state.meals = saved.meals;
         if (typeof saved.hydrationOz === "number") state.hydrationOz = saved.hydrationOz;
         if (Array.isArray(saved.workouts)) state.workouts = saved.workouts;
-        if (Array.isArray(saved.wearables)) state.wearables = saved.wearables;
+        if (Array.isArray(saved.wearables)) {
+          // Merge by id so new metadata fields stay intact
+          saved.wearables.forEach(sw => {
+            const target = state.wearables.find(w => w.id === sw.id);
+            if (target) Object.assign(target, sw);
+          });
+        }
+        if (saved.wearableHub && typeof saved.wearableHub.backendUrl === "string") {
+          state.wearableHub.backendUrl = saved.wearableHub.backendUrl;
+        }
+        if (saved.macroExport) {
+          Object.assign(state.macroExport, {
+            enabled: Boolean(saved.macroExport.enabled),
+            frequency: saved.macroExport.frequency || "daily",
+            scheduledHourLocal: typeof saved.macroExport.scheduledHourLocal === "number" ? saved.macroExport.scheduledHourLocal : 21,
+            format: saved.macroExport.format === "json" ? "json" : "csv",
+            webhookUrl: saved.macroExport.webhookUrl || "",
+            lastExportedAtISO: saved.macroExport.lastExportedAtISO || null
+          });
+        }
       } catch (e) {}
     })();
 
@@ -2658,13 +3377,28 @@
           meals: state.meals,
           hydrationOz: state.hydrationOz,
           workouts: state.workouts,
-          wearables: state.wearables
+          wearables: state.wearables,
+          wearableHub: { backendUrl: state.wearableHub.backendUrl || "" },
+          macroExport: {
+            enabled: state.macroExport.enabled,
+            frequency: state.macroExport.frequency,
+            scheduledHourLocal: state.macroExport.scheduledHourLocal,
+            format: state.macroExport.format,
+            webhookUrl: state.macroExport.webhookUrl,
+            lastExportedAtISO: state.macroExport.lastExportedAtISO
+          }
         }));
       } catch (e) {}
     };
 
+    ingestShortcutsUrlSync();
     syncSimulatorInputs();
     render();
+
+    if (isMacroExportDue() && (state.macroExport.webhookUrl || "").trim() && !state.profile.offlineOnly) {
+      window.runMacroExportNow("scheduled");
+    }
+
     try {
       if (localStorage.getItem("sentinel_disclaimer_accepted_v1") !== "true") {
         window.openDisclaimerModal();
@@ -2672,7 +3406,6 @@
     } catch (e) {
       window.openDisclaimerModal();
     }
-
   </script>
 </body>
 </html>
