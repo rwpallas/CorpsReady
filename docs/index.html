@@ -129,9 +129,9 @@
       </div>
 
       <!-- First-Launch / Review Advisory & Medical Disclaimer Modal -->
-      <div id="disclaimerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md rounded-2xl bg-[#141816] border border-[#c9a227]/60 shadow-2xl p-5 space-y-4">
-          <div class="flex items-center gap-3">
+      <div id="disclaimerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start sm:items-center justify-center overflow-y-auto px-4 sm:p-4" style="padding-top: max(1.25rem, env(safe-area-inset-top)); padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4rem));">
+        <div class="w-full max-w-md rounded-2xl bg-[#141816] border border-[#c9a227]/60 shadow-2xl p-4 sm:p-5 flex flex-col gap-3.5" style="max-height: 85vh; max-height: 85dvh;">
+          <div class="flex items-center gap-3 shrink-0">
             <div class="w-9 h-9 rounded-xl bg-[#a6192e] flex items-center justify-center border border-[#d6b244]/60 shrink-0">
               <svg class="w-5 h-5 text-[#f7e7b4]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M12 3l9 16H3L12 3z"/>
@@ -143,17 +143,17 @@
             </div>
           </div>
 
-          <div class="space-y-2.5 text-xs text-[#cfd8d2] leading-relaxed">
+          <button onclick="acceptDisclaimer()" class="w-full py-3 min-h-[44px] rounded-xl bg-tac-scarlet active:scale-[0.99] transition text-white text-xs font-bold tracking-wide shadow-lg shrink-0">
+            I UNDERSTAND — CONTINUE TO MARCH
+          </button>
+
+          <div class="space-y-2.5 text-xs text-[#cfd8d2] leading-relaxed overflow-y-auto pr-1 min-h-0 flex-1 border-t border-[#28302b] pt-3">
             <p><strong class="text-[#d6b244]">Advisory Tool Only — Not Medical Advice:</strong> MARCH provides informational sleep, fitness, nutrition, and longevity analytics for advisory purposes only. It does <strong>NOT</strong> constitute medical advice, diagnosis, or treatment. Always consult a qualified physician, Military Medical Officer, Corpsman, or Medic before making major training or dietary changes—especially following injury or illness.</p>
             <p><strong class="text-[#d6b244]">Independent / Unofficial Application:</strong> MARCH is an independent application and is NOT affiliated with, endorsed by, or sponsored by the Department of Defense (DoD), Department of Homeland Security (DHS), U.S. Marine Corps, U.S. Army, U.S. Navy, U.S. Air Force, U.S. Space Force, or U.S. Coast Guard. Official fitness and body composition scores of record always come from your command.</p>
             <p><strong class="text-[#9ec16a]">OPSEC &amp; Privacy:</strong> Do not enter classified, unit-identifying, or deployment-sensitive information, and avoid capturing sensitive screens or workspaces when using camera meal scanning.</p>
             <p><strong class="text-[#f07683]">Emergency Support:</strong> For medical emergencies call 911. For 24/7 confidential military crisis support, dial <strong>988 then Press 1</strong> (or text 838255).</p>
             <p class="text-[11px] text-[#9ca69f]"><strong class="text-[#cfd8d2]">Third-Party Trademarks Notice:</strong> Apple Watch, HealthKit, Garmin, WHOOP, Oura, Strava, COROS, Withings, and all other third-party product or service names are trademarks of their respective owners and are referenced solely to identify data compatibility; no affiliation or endorsement is implied.</p>
           </div>
-
-          <button onclick="acceptDisclaimer()" class="w-full py-2.5 rounded-xl bg-tac-scarlet text-white text-xs font-bold tracking-wide">
-            I UNDERSTAND — CONTINUE TO MARCH
-          </button>
         </div>
       </div>
 
